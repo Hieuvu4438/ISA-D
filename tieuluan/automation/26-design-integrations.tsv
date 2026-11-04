@@ -1,0 +1,21 @@
+26-design-integrations	CLASS_DIAGRAM	V3 design integrations
+N	PaymentService	Class	application.PaymentService	80	80	560	240	gateway:PaymentGateway;uow:UnitOfWork	
+O	PaymentService	initiate	str	order:Order;operation_key:str
+N	PaymentGateway	Class	ports.PaymentGateway	760	80	560	240		
+O	PaymentGateway	request_payment	str	order:Order;operation_key:str
+O	PaymentGateway	request_refund	str	refund:Refund
+N	ProviderPaymentAdapter	Class	infrastructure.ProviderPaymentAdapter	1440	80	560	240	client:object	
+O	ProviderPaymentAdapter	request_payment	str	order:Order;operation_key:str
+O	ProviderPaymentAdapter	request_refund	str	refund:Refund
+N	ReturnService	Class	application.ReturnService	760	480	560	240	uow:UnitOfWork	
+O	ReturnService	inspect	ReturnLine	line:ReturnLine;received:int;saleable:int
+N	ReturnLine	Class	domain.ReturnLine	80	480	560	240	id:str;order_line_id:str;quantity:int;received:int;saleable:int	
+N	UnitOfWork	Class	ports.UnitOfWork	1440	480	560	240		
+O	UnitOfWork	begin	None	
+O	UnitOfWork	commit	None	
+O	UnitOfWork	rollback	None	
+R	12	Dependency	PaymentService	PaymentGateway					640,140;760,140	665,120,70,18
+R	13	Dependency	PaymentService	UnitOfWork					640,260;660,260;660,460;1420,460;1420,540;1440,540	1005,440,70,18
+R	14	Dependency	ReturnService	ReturnLine					760,540;640,540	665,520,70,18
+R	15	Dependency	ReturnService	UnitOfWork					1320,600;1440,600	1345,580,70,18
+R	18	Realization	PaymentGateway	ProviderPaymentAdapter					1320,140;1440,140	1345,120,70,18

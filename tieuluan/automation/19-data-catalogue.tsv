@@ -1,0 +1,14 @@
+19-data-catalogue	CLASS_DIAGRAM	V3 relational schema - catalogue
+N	db-categories	Class	db.categories	80	80	340	200	id:PK VARCHAR(32);name:VARCHAR(120);created_at:INTEGER	
+N	db-size_charts	Class	db.size_charts	560	80	340	200	id:PK VARCHAR(32);name:VARCHAR(120);version:INTEGER	
+N	db-products	Class	db.products	1040	80	340	200	category_id:FK VARCHAR(32);size_chart_id:FK VARCHAR(32)?;id:PK VARCHAR(32);slug:VARCHAR(160);title:VARCHAR(160)	
+N	db-variants	Class	db.variants	80	400	340	200	sku:PK VARCHAR(64);product_id:FK VARCHAR(32);size:VARCHAR(20);colour:VARCHAR(40)	
+N	db-inventory	Class	db.inventory	560	400	340	200	sku:PK FK VARCHAR(64);on_hand:INTEGER;reserved:INTEGER	
+N	db-stock_movements	Class	db.stock_movements	1040	400	340	200	sku:FK VARCHAR(64);actor_id:FK VARCHAR(32)?;id:PK VARCHAR(32);quantity:INTEGER;damaged_quantity:INTEGER	
+N	db-users	Class	db.users	80	720	340	200	id:PK VARCHAR(32)	
+R	products-category_id	Dependency	db-products	db-categories					1040,120;920,120;920,60;440,60;440,120;420,120	645,40,70,18
+R	products-size_chart_id	Dependency	db-products	db-size_charts					1040,180;900,180	935,160,70,18
+R	variants-product_id	Dependency	db-variants	db-products					420,440;440,440;440,300;1020,300;1020,240;1040,240	695,280,70,18
+R	inventory-sku	Dependency	db-inventory	db-variants					560,500;420,500	455,480,70,18
+R	stock_movements-sku	Dependency	db-stock_movements	db-variants					1040,500;1000,500;1000,620;460,620;460,540;420,540	645,600,70,18
+R	stock_movements-actor_id	Dependency	db-stock_movements	db-users					1240,600;1240,760;420,760	645,740,70,18

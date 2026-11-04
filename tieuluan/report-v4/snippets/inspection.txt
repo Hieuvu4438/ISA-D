@@ -1,0 +1,38 @@
+def inspect_return(db, actor, request_id, data):
+    request = lock(db, ReturnRequest, request_id)
+    line = lock(db, ReturnLine, data.return_line_id)
+    if line.request_id != request.id:
+        fail(404, 'D\xf2ng nh\u1eadn h\xe0ng kh\xf4ng thu\u1ed9c y\xeau c\u1ea7u.')
+    old = db.scalar(select(Inspection).where(Inspection.return_line_id == line.id, Inspection.receipt_ref == data.receipt_ref))
+    if old:
+        if (old.received, old.accepted, old.saleable) != (data.received, data.accepted, data.saleable):
+            fail(409, 'M\xe3 bi\xean nh\u1eadn \u0111\xe3 \u0111\u01b0\u1ee3c s\u1eed d\u1ee5ng v\u1edbi s\u1ed1 l\u01b0\u1ee3ng kh\xe1c.')
+        return return_record(db, request)
+    if request.status not in ['Approved', 'Received']:
+        fail(409, 'Y\xeau c\u1ea7u ch\u01b0a \u0111\u01b0\u1ee3c duy\u1ec7t ho\u1eb7c \u0111\xe3 ki\u1ec3m \u0111\u1ee7 h\xe0ng.')
+    if not 0 <= data.saleable <= data.accepted <= data.received or line.received+data.received > line.quantity:
+        fail(409, 'S\u1ed1 l\u01b0\u1ee3ng nh\u1eadn, ch\u1ea5p nh\u1eadn v\xe0 b\xe1n l\u1ea1i kh\xf4ng h\u1ee3p l\u1ec7.')
+    original = db.get(OrderLine, line.order_line_id)
+    stock = lock(db, Inventory, original.sku)
+    stock.on_hand += data.saleable
+    stock.damaged += data.received-data.saleable
+    line.received += data.received
+    line.accepted += data.accepted
+    line.saleable += data.saleable
+    db.add(Inspection(return_line_id=line.id, receipt_ref=data.receipt_ref, received=data.received, accepted=data.accepted, saleable=data.saleable))
+    db.add(StockMovement(sku=original.sku, quantity=data.saleable, damaged_quantity=data.received-data.saleable,
+                         reference=f'return:{line.id}:{data.receipt_ref}', reason='Ki\u1ec3m h\xe0ng ho\xe0n', actor_id=actor.id))
+    db.flush()
+    all_lines = db.scalars(select(ReturnLine).where(ReturnLine.request_id == request.id)).all()
+    if all(x.received == x.quantity for x in all_lines):
+        request.status = 'Inspected'
+        if not any(x.accepted for x in all_lines):
+            request.status = 'Rejected'
+            request.decision = 'Kh\xf4ng c\xf3 \u0111\u01a1n v\u1ecb n\xe0o \u0111\u01b0\u1ee3c ch\u1ea5p nh\u1eadn sau ki\u1ec3m h\xe0ng.'
+        elif request.remedy == 'exchange':
+            allocate_exchange(db, request)
+    else:
+        request.status = 'Received'
+    audit(db, actor, 'return.inspected', request.id, receipt=data.receipt_ref)
+    db.flush()
+    return return_record(db, request)

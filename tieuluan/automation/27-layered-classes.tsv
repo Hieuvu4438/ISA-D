@@ -1,0 +1,80 @@
+27-layered-classes	CLASS_DIAGRAM	V3 layered classes
+N	pkg-presentation	Package	L1 Presentation	40	40	1500	180		
+N	pkg-application	Package	L2 Application	40	260	1500	180		
+N	pkg-ports	Package	L3 Port contracts	40	520	1500	180		
+N	pkg-infrastructure	Package	L4 Infrastructure	40	780	1500	180		
+N	pkg-domain	Package	Domain model	40	1060	1500	350		
+N	ProductVariant	Class	domain.ProductVariant	80	1120	320	80	sku:str;product_id:str;size:str;colour:str;price:int;active:bool	pkg-domain
+H	ProductVariant
+N	InventoryBalance	Class	domain.InventoryBalance	440	1120	320	80	sku:str;on_hand:int;reserved:int	pkg-domain
+O	InventoryBalance	available	int	
+O	InventoryBalance	reserve	None	quantity:int
+O	InventoryBalance	release	None	quantity:int
+H	InventoryBalance
+N	OrderLine	Class	domain.OrderLine	800	1120	320	80	sku:str;quantity:int;unit_price:int;discount:int	pkg-domain
+O	OrderLine	net_total	int	
+H	OrderLine
+N	Order	Class	domain.Order	1160	1120	320	80	id:str;customer_id:str;status:str;lines:list[OrderLine]	pkg-domain
+O	Order	merchandise_total	int	
+H	Order
+N	Reservation	Class	domain.Reservation	80	1260	320	80	id:str;order_id:str;sku:str;quantity:int;state:str;expires_at:int	pkg-domain
+H	Reservation
+N	Payment	Class	domain.Payment	440	1260	320	80	id:str;order_id:str;amount:int;currency:str;status:str;provider_ref:str	pkg-domain
+H	Payment
+N	ReturnLine	Class	domain.ReturnLine	800	1260	320	80	id:str;order_line_id:str;quantity:int;received:int;saleable:int	pkg-domain
+H	ReturnLine
+N	Refund	Class	domain.Refund	1160	1260	320	80	id:str;payment_id:str;amount:int;status:str;request_key:str	pkg-domain
+H	Refund
+N	CheckoutRepository	Class	ports.CheckoutRepository	80	580	400	80		pkg-ports
+O	CheckoutRepository	find_order	Order | None	customer_id:str;request_key:str
+O	CheckoutRepository	lock_inventory	list[InventoryBalance]	skus:list[str]
+O	CheckoutRepository	save_order	None	order:Order;request_key:str
+O	CheckoutRepository	enqueue_payment	None	order:Order
+H	CheckoutRepository
+N	UnitOfWork	Class	ports.UnitOfWork	560	580	400	80		pkg-ports
+O	UnitOfWork	begin	None	
+O	UnitOfWork	commit	None	
+O	UnitOfWork	rollback	None	
+H	UnitOfWork
+N	PaymentGateway	Class	ports.PaymentGateway	1040	580	400	80		pkg-ports
+O	PaymentGateway	request_payment	str	order:Order;operation_key:str
+O	PaymentGateway	request_refund	str	refund:Refund
+H	PaymentGateway
+N	CheckoutService	Class	application.CheckoutService	80	320	400	80	repository:CheckoutRepository;uow:UnitOfWork	pkg-application
+O	CheckoutService	place_order	Order	customer_id:str;request_key:str;lines:list[OrderLine]
+H	CheckoutService
+N	PaymentService	Class	application.PaymentService	560	320	400	80	gateway:PaymentGateway;uow:UnitOfWork	pkg-application
+O	PaymentService	initiate	str	order:Order;operation_key:str
+H	PaymentService
+N	ReturnService	Class	application.ReturnService	1040	320	400	80	uow:UnitOfWork	pkg-application
+O	ReturnService	inspect	ReturnLine	line:ReturnLine;received:int;saleable:int
+H	ReturnService
+N	CheckoutController	Class	presentation.CheckoutController	80	100	400	80	service:CheckoutService	pkg-presentation
+O	CheckoutController	submit	Order	customer_id:str;request_key:str;lines:list[OrderLine]
+H	CheckoutController
+N	SqlCheckoutRepository	Class	infrastructure.SqlCheckoutRepository	80	840	400	80	session:object	pkg-infrastructure
+O	SqlCheckoutRepository	find_order	Order | None	customer_id:str;request_key:str
+O	SqlCheckoutRepository	lock_inventory	list[InventoryBalance]	skus:list[str]
+O	SqlCheckoutRepository	save_order	None	order:Order;request_key:str
+O	SqlCheckoutRepository	enqueue_payment	None	order:Order
+H	SqlCheckoutRepository
+N	SqlUnitOfWork	Class	infrastructure.SqlUnitOfWork	560	840	400	80	session:object	pkg-infrastructure
+O	SqlUnitOfWork	begin	None	
+O	SqlUnitOfWork	commit	None	
+O	SqlUnitOfWork	rollback	None	
+H	SqlUnitOfWork
+N	ProviderPaymentAdapter	Class	infrastructure.ProviderPaymentAdapter	1040	840	400	80	client:object	pkg-infrastructure
+O	ProviderPaymentAdapter	request_payment	str	order:Order;operation_key:str
+O	ProviderPaymentAdapter	request_refund	str	refund:Refund
+H	ProviderPaymentAdapter
+R	8	Dependency	CheckoutController	CheckoutService					80,200;60,200;60,300;80,300	25,230,70,18
+R	9	Dependency	CheckoutService	CheckoutRepository					80,420;60,420;60,560;80,560	25,470,70,18
+R	10	Dependency	CheckoutService	UnitOfWork					480,420;500,420;500,560;560,560	465,470,70,18
+R	11	Dependency	CheckoutService	Order					480,300;1020,300;1020,1100;1160,1100	985,680,70,18
+R	12	Dependency	PaymentService	PaymentGateway					960,420;980,420;980,560;1040,560	945,470,70,18
+R	13	Dependency	PaymentService	UnitOfWork					700,400;700,580	665,470,70,18
+R	14	Dependency	ReturnService	ReturnLine					1040,420;1000,420;1000,1100;780,1100;780,1240;960,1240;960,1260	965,740,70,18
+R	15	Dependency	ReturnService	UnitOfWork					1040,360;980,360;980,420;820,420;820,580	865,400,70,18
+R	16	Realization	CheckoutRepository	SqlCheckoutRepository					80,680;60,680;60,820;80,820	25,730,70,18
+R	17	Realization	UnitOfWork	SqlUnitOfWork					560,680;540,680;540,820;560,820	505,730,70,18
+R	18	Realization	PaymentGateway	ProviderPaymentAdapter					1180,660;1180,840	1145,730,70,18

@@ -1,0 +1,20 @@
+{
+  "zip_crc": "passed",
+  "all_entries_equal_current_files": true,
+  "required_paths": "passed",
+  "source_entries": 374,
+  "files": {
+    "tieuluan_V4_03_02_HieuVD_036.pdf": {
+      "bytes": 5888471,
+      "sha256": "e37db512b8e203c3a3e51e9e1e3204ce7cdedf0d1051126cdb253dc867d424b9"
+    },
+    "tieuluan_V4_03_02_HieuVD_036_source.zip": {
+      "bytes": 20253391,
+      "sha256": "ce65dd89f0fb6d2e6f0b7dd9c8cb7a861a4e75c6595302e4d3ebfe6a6475ead2"
+    },
+    "Atelier_Fashion_System_V4_HieuVD_036.zip": {
+      "bytes": 5978633,
+      "sha256": "aa79719113a8bee59bb6c8334fd93abd779a372ae4d379b021feb8239863f38d"
+    }
+  }
+}

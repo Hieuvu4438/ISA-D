@@ -1,0 +1,1869 @@
+[
+  {
+    "table": "categories",
+    "columns": [
+      {
+        "name": "name",
+        "type": "VARCHAR(120)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "inbox_events",
+    "columns": [
+      {
+        "name": "provider",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "event_id",
+        "type": "VARCHAR(160)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "payload",
+        "type": "JSON",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "attempts",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "error",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "next_retry",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "login_attempts",
+    "columns": [
+      {
+        "name": "key",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "outbox_commands",
+    "columns": [
+      {
+        "name": "operation_key",
+        "type": "VARCHAR(180)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "kind",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "payload",
+        "type": "JSON",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "attempts",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "next_retry",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "error",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "policy_documents",
+    "columns": [
+      {
+        "name": "title",
+        "type": "VARCHAR(160)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "content",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "version",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "approved",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "search_indexes",
+    "columns": [
+      {
+        "name": "corpus_hash",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "model",
+        "type": "VARCHAR(160)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "product_ids",
+        "type": "JSON",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "size_charts",
+    "columns": [
+      {
+        "name": "name",
+        "type": "VARCHAR(120)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "version",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "measurements",
+        "type": "JSON",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "users",
+    "columns": [
+      {
+        "name": "email",
+        "type": "VARCHAR(254)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(120)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "password_hash",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "roles",
+        "type": "JSON",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "active",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "totp_secret",
+        "type": "VARCHAR(64)",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "pending_totp_secret",
+        "type": "VARCHAR(64)",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "last_totp_counter",
+        "type": "INTEGER",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "cart_revision",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "addresses",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "recipient",
+        "type": "VARCHAR(120)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "phone",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "line",
+        "type": "VARCHAR(500)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "city",
+        "type": "VARCHAR(120)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "ai_feedback",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "VARCHAR(32)",
+        "nullable": true,
+        "primary_key": false,
+        "references": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "feature",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "helpful",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "index_id",
+        "type": "VARCHAR(32)",
+        "nullable": true,
+        "primary_key": false,
+        "references": [
+          "search_indexes.id"
+        ]
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "audit_events",
+    "columns": [
+      {
+        "name": "actor_id",
+        "type": "VARCHAR(32)",
+        "nullable": true,
+        "primary_key": false,
+        "references": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "action",
+        "type": "VARCHAR(100)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "reference",
+        "type": "VARCHAR(180)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "detail",
+        "type": "JSON",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "notifications",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "operation_key",
+        "type": "VARCHAR(180)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "message",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "read",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "orders",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "request_key",
+        "type": "VARCHAR(100)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "fingerprint",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "address",
+        "type": "JSON",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "total",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "shipping",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "currency",
+        "type": "VARCHAR(3)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "expires_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "delivered_at",
+        "type": "INTEGER",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "version",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": [
+      "CheckConstraint(<sqlalchemy.sql.elements.TextClause object at 0x0000020B2B648490>, table=Table('orders', MetaData(), Column('user_id', String(length=32), ForeignKey('users.id'), table=<orders>, nullable=False), Column('request_key', String(length=100), table=<orders>, nullable=False), Column('fingerprint', String(length=64), table=<orders>, nullable=False), Column('status', String(length=30), table=<orders>, nullable=False, default=ScalarElementColumnDefault('PendingPayment')), Column('address', JSON(), table=<orders>, nullable=False), Column('total', Integer(), table=<orders>, nullable=False), Column('shipping', Integer(), table=<orders>, nullable=False), Column('currency', String(length=3), table=<orders>, nullable=False, default=ScalarElementColumnDefault('VND')), Column('expires_at', Integer(), table=<orders>, nullable=False), Column('delivered_at', Integer(), table=<orders>), Column('version', Integer(), table=<orders>, nullable=False, default=ScalarElementColumnDefault(1)), Column('id', String(length=32), table=<orders>, primary_key=True, nullable=False, default=CallableColumnDefault(<function uid at 0x0000020B2B5BAD40>)), Column('created_at', Integer(), table=<orders>, nullable=False, default=CallableColumnDefault(<function now at 0x0000020B2B5BAFC0>)), schema=None))"
+    ]
+  },
+  {
+    "table": "products",
+    "columns": [
+      {
+        "name": "slug",
+        "type": "VARCHAR(160)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "title",
+        "type": "VARCHAR(160)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "category_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "categories.id"
+        ]
+      },
+      {
+        "name": "size_chart_id",
+        "type": "VARCHAR(32)",
+        "nullable": true,
+        "primary_key": false,
+        "references": [
+          "size_charts.id"
+        ]
+      },
+      {
+        "name": "description",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "material",
+        "type": "VARCHAR(200)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "care",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "images",
+        "type": "JSON",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "published",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "revision",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "sessions",
+    "columns": [
+      {
+        "name": "token_hash",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "user_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "csrf",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "expires_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "mfa_verified",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "payments",
+    "columns": [
+      {
+        "name": "order_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "orders.id"
+        ]
+      },
+      {
+        "name": "provider_ref",
+        "type": "VARCHAR(160)",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "operation_key",
+        "type": "VARCHAR(160)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "amount",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "currency",
+        "type": "VARCHAR(3)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "hosted_url",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "captured_at",
+        "type": "INTEGER",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "error",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "return_requests",
+    "columns": [
+      {
+        "name": "order_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "orders.id"
+        ]
+      },
+      {
+        "name": "request_key",
+        "type": "VARCHAR(100)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "reason",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "decision",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "remedy",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "reviews",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "order_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "orders.id"
+        ]
+      },
+      {
+        "name": "product_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "products.id"
+        ]
+      },
+      {
+        "name": "rating",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "text",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "published",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": [
+      "CheckConstraint(<sqlalchemy.sql.elements.TextClause object at 0x0000020B2B705C70>, table=Table('reviews', MetaData(), Column('user_id', String(length=32), ForeignKey('users.id'), table=<reviews>, nullable=False), Column('order_id', String(length=32), ForeignKey('orders.id'), table=<reviews>, nullable=False), Column('product_id', String(length=32), ForeignKey('products.id'), table=<reviews>, nullable=False), Column('rating', Integer(), table=<reviews>, nullable=False), Column('text', Text(), table=<reviews>, nullable=False), Column('published', Boolean(), table=<reviews>, nullable=False, default=ScalarElementColumnDefault(False)), Column('id', String(length=32), table=<reviews>, primary_key=True, nullable=False, default=CallableColumnDefault(<function uid at 0x0000020B2B5BAD40>)), Column('created_at', Integer(), table=<reviews>, nullable=False, default=CallableColumnDefault(<function now at 0x0000020B2B5BAFC0>)), schema=None))"
+    ]
+  },
+  {
+    "table": "shipments",
+    "columns": [
+      {
+        "name": "order_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "orders.id"
+        ]
+      },
+      {
+        "name": "tracking_ref",
+        "type": "VARCHAR(160)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "variants",
+    "columns": [
+      {
+        "name": "sku",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "product_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "products.id"
+        ]
+      },
+      {
+        "name": "size",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "colour",
+        "type": "VARCHAR(40)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "price",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "active",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": [
+      "CheckConstraint(<sqlalchemy.sql.elements.TextClause object at 0x0000020B2B61C190>, table=Table('variants', MetaData(), Column('sku', String(length=64), table=<variants>, primary_key=True, nullable=False), Column('product_id', String(length=32), ForeignKey('products.id'), table=<variants>, nullable=False), Column('size', String(length=20), table=<variants>, nullable=False), Column('colour', String(length=40), table=<variants>, nullable=False), Column('price', Integer(), table=<variants>, nullable=False), Column('active', Boolean(), table=<variants>, nullable=False, default=ScalarElementColumnDefault(True)), schema=None))"
+    ]
+  },
+  {
+    "table": "cart_lines",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "sku",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "variants.sku"
+        ]
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": [
+      "CheckConstraint(<sqlalchemy.sql.elements.TextClause object at 0x0000020B2B582570>, table=Table('cart_lines', MetaData(), Column('user_id', String(length=32), ForeignKey('users.id'), table=<cart_lines>, nullable=False), Column('sku', String(length=64), ForeignKey('variants.sku'), table=<cart_lines>, nullable=False), Column('quantity', Integer(), table=<cart_lines>, nullable=False), Column('id', String(length=32), table=<cart_lines>, primary_key=True, nullable=False, default=CallableColumnDefault(<function uid at 0x0000020B2B5BAD40>)), Column('created_at', Integer(), table=<cart_lines>, nullable=False, default=CallableColumnDefault(<function now at 0x0000020B2B5BAFC0>)), schema=None))"
+    ]
+  },
+  {
+    "table": "inventory",
+    "columns": [
+      {
+        "name": "sku",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": true,
+        "references": [
+          "variants.sku"
+        ]
+      },
+      {
+        "name": "on_hand",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "reserved",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "damaged",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": [
+      "CheckConstraint(<sqlalchemy.sql.elements.TextClause object at 0x0000020B2B624770>, table=Table('inventory', MetaData(), Column('sku', String(length=64), ForeignKey('variants.sku'), table=<inventory>, primary_key=True, nullable=False), Column('on_hand', Integer(), table=<inventory>, nullable=False, default=ScalarElementColumnDefault(0)), Column('reserved', Integer(), table=<inventory>, nullable=False, default=ScalarElementColumnDefault(0)), Column('damaged', Integer(), table=<inventory>, nullable=False, default=ScalarElementColumnDefault(0)), schema=None))"
+    ]
+  },
+  {
+    "table": "order_lines",
+    "columns": [
+      {
+        "name": "order_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "orders.id"
+        ]
+      },
+      {
+        "name": "sku",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "variants.sku"
+        ]
+      },
+      {
+        "name": "snapshot",
+        "type": "JSON",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "unit_price",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "discount",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": [
+      "CheckConstraint(<sqlalchemy.sql.elements.TextClause object at 0x0000020B2B63E550>, table=Table('order_lines', MetaData(), Column('order_id', String(length=32), ForeignKey('orders.id'), table=<order_lines>, nullable=False), Column('sku', String(length=64), ForeignKey('variants.sku'), table=<order_lines>, nullable=False), Column('snapshot', JSON(), table=<order_lines>, nullable=False), Column('quantity', Integer(), table=<order_lines>, nullable=False), Column('unit_price', Integer(), table=<order_lines>, nullable=False), Column('discount', Integer(), table=<order_lines>, nullable=False, default=ScalarElementColumnDefault(0)), Column('id', String(length=32), table=<order_lines>, primary_key=True, nullable=False, default=CallableColumnDefault(<function uid at 0x0000020B2B5BAD40>)), Column('created_at', Integer(), table=<order_lines>, nullable=False, default=CallableColumnDefault(<function now at 0x0000020B2B5BAFC0>)), schema=None))"
+    ]
+  },
+  {
+    "table": "refunds",
+    "columns": [
+      {
+        "name": "payment_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "payments.id"
+        ]
+      },
+      {
+        "name": "request_id",
+        "type": "VARCHAR(32)",
+        "nullable": true,
+        "primary_key": false,
+        "references": [
+          "return_requests.id"
+        ]
+      },
+      {
+        "name": "operation_key",
+        "type": "VARCHAR(160)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "provider_ref",
+        "type": "VARCHAR(160)",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "amount",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "reason",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "completed_at",
+        "type": "INTEGER",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "error",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": [
+      "CheckConstraint(<sqlalchemy.sql.elements.TextClause object at 0x0000020B2B664DD0>, table=Table('refunds', MetaData(), Column('payment_id', String(length=32), ForeignKey('payments.id'), table=<refunds>, nullable=False), Column('request_id', String(length=32), ForeignKey('return_requests.id'), table=<refunds>), Column('operation_key', String(length=160), table=<refunds>, nullable=False), Column('provider_ref', String(length=160), table=<refunds>), Column('amount', Integer(), table=<refunds>, nullable=False), Column('status', String(length=30), table=<refunds>, nullable=False, default=ScalarElementColumnDefault('Requested')), Column('reason', Text(), table=<refunds>, nullable=False), Column('completed_at', Integer(), table=<refunds>), Column('error', Text(), table=<refunds>), Column('id', String(length=32), table=<refunds>, primary_key=True, nullable=False, default=CallableColumnDefault(<function uid at 0x0000020B2B5BAD40>)), Column('created_at', Integer(), table=<refunds>, nullable=False, default=CallableColumnDefault(<function now at 0x0000020B2B5BAFC0>)), schema=None))"
+    ]
+  },
+  {
+    "table": "reservations",
+    "columns": [
+      {
+        "name": "order_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "orders.id"
+        ]
+      },
+      {
+        "name": "sku",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "variants.sku"
+        ]
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "kind",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "operation",
+        "type": "VARCHAR(100)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": [
+      "CheckConstraint(<sqlalchemy.sql.elements.TextClause object at 0x0000020B2B655130>, table=Table('reservations', MetaData(), Column('order_id', String(length=32), ForeignKey('orders.id'), table=<reservations>, nullable=False), Column('sku', String(length=64), ForeignKey('variants.sku'), table=<reservations>, nullable=False), Column('quantity', Integer(), table=<reservations>, nullable=False), Column('kind', String(length=20), table=<reservations>, nullable=False, default=ScalarElementColumnDefault('purchase')), Column('operation', String(length=100), table=<reservations>, nullable=False), Column('status', String(length=20), table=<reservations>, nullable=False, default=ScalarElementColumnDefault('Active')), Column('id', String(length=32), table=<reservations>, primary_key=True, nullable=False, default=CallableColumnDefault(<function uid at 0x0000020B2B5BAD40>)), Column('created_at', Integer(), table=<reservations>, nullable=False, default=CallableColumnDefault(<function now at 0x0000020B2B5BAFC0>)), schema=None))"
+    ]
+  },
+  {
+    "table": "stock_movements",
+    "columns": [
+      {
+        "name": "sku",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "variants.sku"
+        ]
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "damaged_quantity",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "reference",
+        "type": "VARCHAR(200)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "reason",
+        "type": "VARCHAR(200)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "actor_id",
+        "type": "VARCHAR(32)",
+        "nullable": true,
+        "primary_key": false,
+        "references": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "tracking_events",
+    "columns": [
+      {
+        "name": "shipment_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "shipments.id"
+        ]
+      },
+      {
+        "name": "event_id",
+        "type": "VARCHAR(160)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "occurred_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "refund_allocations",
+    "columns": [
+      {
+        "name": "refund_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "refunds.id"
+        ]
+      },
+      {
+        "name": "order_line_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "order_lines.id"
+        ]
+      },
+      {
+        "name": "ordinal",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "amount",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": [
+      "CheckConstraint(<sqlalchemy.sql.elements.TextClause object at 0x0000020B2B5473E0>, table=Table('refund_allocations', MetaData(), Column('refund_id', String(length=32), ForeignKey('refunds.id'), table=<refund_allocations>, nullable=False), Column('order_line_id', String(length=32), ForeignKey('order_lines.id'), table=<refund_allocations>, nullable=False), Column('ordinal', Integer(), table=<refund_allocations>, nullable=False), Column('amount', Integer(), table=<refund_allocations>, nullable=False), Column('id', String(length=32), table=<refund_allocations>, primary_key=True, nullable=False, default=CallableColumnDefault(<function uid at 0x0000020B2B5BAD40>)), Column('created_at', Integer(), table=<refund_allocations>, nullable=False, default=CallableColumnDefault(<function now at 0x0000020B2B5BAFC0>)), schema=None))"
+    ]
+  },
+  {
+    "table": "return_lines",
+    "columns": [
+      {
+        "name": "request_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "return_requests.id"
+        ]
+      },
+      {
+        "name": "order_line_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "order_lines.id"
+        ]
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "received",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "accepted",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "saleable",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "replacement_sku",
+        "type": "VARCHAR(64)",
+        "nullable": true,
+        "primary_key": false,
+        "references": [
+          "variants.sku"
+        ]
+      },
+      {
+        "name": "ordinals",
+        "type": "JSON",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": [
+      "CheckConstraint(<sqlalchemy.sql.elements.TextClause object at 0x0000020B2B6A6C10>, table=Table('return_lines', MetaData(), Column('request_id', String(length=32), ForeignKey('return_requests.id'), table=<return_lines>, nullable=False), Column('order_line_id', String(length=32), ForeignKey('order_lines.id'), table=<return_lines>, nullable=False), Column('quantity', Integer(), table=<return_lines>, nullable=False), Column('received', Integer(), table=<return_lines>, nullable=False, default=ScalarElementColumnDefault(0)), Column('accepted', Integer(), table=<return_lines>, nullable=False, default=ScalarElementColumnDefault(0)), Column('saleable', Integer(), table=<return_lines>, nullable=False, default=ScalarElementColumnDefault(0)), Column('replacement_sku', String(length=64), ForeignKey('variants.sku'), table=<return_lines>), Column('ordinals', JSON(), table=<return_lines>, nullable=False), Column('id', String(length=32), table=<return_lines>, primary_key=True, nullable=False, default=CallableColumnDefault(<function uid at 0x0000020B2B5BAD40>)), Column('created_at', Integer(), table=<return_lines>, nullable=False, default=CallableColumnDefault(<function now at 0x0000020B2B5BAFC0>)), schema=None))"
+    ]
+  },
+  {
+    "table": "exchanges",
+    "columns": [
+      {
+        "name": "return_line_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "return_lines.id"
+        ]
+      },
+      {
+        "name": "sku",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "variants.sku"
+        ]
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "tracking_ref",
+        "type": "VARCHAR(160)",
+        "nullable": true,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "table": "inspections",
+    "columns": [
+      {
+        "name": "return_line_id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "references": [
+          "return_lines.id"
+        ]
+      },
+      {
+        "name": "receipt_ref",
+        "type": "VARCHAR(160)",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "received",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "accepted",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "saleable",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      },
+      {
+        "name": "id",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": true,
+        "references": []
+      },
+      {
+        "name": "created_at",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "references": []
+      }
+    ],
+    "constraints": []
+  }
+]

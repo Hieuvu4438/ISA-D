@@ -1,0 +1,22 @@
+24-design-domain	CLASS_DIAGRAM	V3 design domain
+N	ProductVariant	Class	domain.ProductVariant	520	40	360	230	sku:str;product_id:str;size:str;colour:str;price:int;active:bool	
+N	InventoryBalance	Class	domain.InventoryBalance	40	40	360	230	sku:str;on_hand:int;reserved:int	
+O	InventoryBalance	available	int	
+O	InventoryBalance	reserve	None	quantity:int
+O	InventoryBalance	release	None	quantity:int
+N	OrderLine	Class	domain.OrderLine	1000	40	360	230	sku:str;quantity:int;unit_price:int;discount:int	
+O	OrderLine	net_total	int	
+N	Order	Class	domain.Order	40	440	360	230	id:str;customer_id:str;status:str;lines:list[OrderLine]	
+O	Order	merchandise_total	int	
+N	Reservation	Class	domain.Reservation	520	440	360	230	id:str;order_id:str;sku:str;quantity:int;state:str;expires_at:int	
+N	Payment	Class	domain.Payment	40	840	360	230	id:str;order_id:str;amount:int;currency:str;status:str;provider_ref:str	
+N	ReturnLine	Class	domain.ReturnLine	1000	440	360	230	id:str;order_line_id:str;quantity:int;received:int;saleable:int	
+N	Refund	Class	domain.Refund	520	840	360	230	id:str;payment_id:str;amount:int;status:str;request_key:str	
+R	0	Association	Order	OrderLine	contains	1	1..*		40,500;0,500;0,0;1400,0;1400,150;1360,150	
+R	1	Association	OrderLine	ProductVariant	identifies	0..*	1		1000,150;880,150	
+R	2	Association	InventoryBalance	ProductVariant	balances	1	1		400,150;520,150	
+R	3	Association	Reservation	Order	holds for	0..*	1		520,550;400,550	
+R	4	Association	Reservation	ProductVariant	allocates	0..*	1		700,440;700,270	
+R	5	Association	Payment	Order	attempt for	0..*	1		220,840;220,670	
+R	6	Association	ReturnLine	OrderLine	original line	0..*	1		1180,440;1180,270	
+R	7	Association	Refund	Payment	remedies	0..*	1		520,950;400,950	

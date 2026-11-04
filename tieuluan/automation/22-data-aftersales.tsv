@@ -1,0 +1,15 @@
+22-data-aftersales	CLASS_DIAGRAM	V3 relational schema - aftersales
+N	db-return_requests	Class	db.return_requests	80	80	340	200	order_id:FK VARCHAR(32);id:PK VARCHAR(32);request_key:VARCHAR(100);status:VARCHAR(30)	
+N	db-return_lines	Class	db.return_lines	560	80	340	200	request_id:FK VARCHAR(32);order_line_id:FK VARCHAR(32);replacement_sku:FK VARCHAR(64)?;id:PK VARCHAR(32);quantity:INTEGER;received:INTEGER	
+N	db-inspections	Class	db.inspections	1040	80	340	200	return_line_id:FK VARCHAR(32);id:PK VARCHAR(32);receipt_ref:VARCHAR(160);received:INTEGER	
+N	db-exchanges	Class	db.exchanges	80	400	340	200	return_line_id:FK VARCHAR(32);sku:FK VARCHAR(64);id:PK VARCHAR(32);quantity:INTEGER;status:VARCHAR(30)	
+N	db-order_lines	Class	db.order_lines	560	400	340	200	id:PK VARCHAR(32)	
+N	db-orders	Class	db.orders	1040	400	340	200	id:PK VARCHAR(32)	
+N	db-variants	Class	db.variants	80	720	340	200	sku:PK VARCHAR(64)	
+R	return_requests-order_id	Dependency	db-return_requests	db-orders					420,240;440,240;440,380;1020,380;1020,440;1040,440	695,360,70,18
+R	return_lines-request_id	Dependency	db-return_lines	db-return_requests					560,120;420,120	455,100,70,18
+R	return_lines-order_line_id	Dependency	db-return_lines	db-order_lines					660,280;660,400	625,320,70,18
+R	return_lines-replacement_sku	Dependency	db-return_lines	db-variants					560,240;460,240;460,760;420,760	425,480,70,18
+R	inspections-return_line_id	Dependency	db-inspections	db-return_lines					1040,120;900,120	935,100,70,18
+R	exchanges-return_line_id	Dependency	db-exchanges	db-return_lines					420,440;440,440;440,400;540,400;540,180;560,180	505,270,70,18
+R	exchanges-sku	Dependency	db-exchanges	db-variants					180,600;180,720	145,640,70,18

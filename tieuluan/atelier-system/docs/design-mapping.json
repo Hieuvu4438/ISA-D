@@ -1,0 +1,128 @@
+[
+  {
+    "design_class": "ProductVariant",
+    "file": "backend/app/models.py",
+    "symbol": "Variant",
+    "line": 82,
+    "explanation": "ORM entity; design ProductVariant is named Variant in code."
+  },
+  {
+    "design_class": "InventoryBalance",
+    "file": "backend/app/models.py",
+    "symbol": "Inventory",
+    "line": 93,
+    "explanation": "ORM entity; availability and reserve/release run in transaction services."
+  },
+  {
+    "design_class": "OrderLine",
+    "file": "backend/app/models.py",
+    "symbol": "OrderLine",
+    "line": 137,
+    "explanation": "ORM entity with saved JSON snapshot; net unit arithmetic is services.unit_net."
+  },
+  {
+    "design_class": "Order",
+    "file": "backend/app/models.py",
+    "symbol": "Order",
+    "line": 121,
+    "explanation": "ORM entity uses user_id instead of customer_id; lines are selected by order_id."
+  },
+  {
+    "design_class": "Reservation",
+    "file": "backend/app/models.py",
+    "symbol": "Reservation",
+    "line": 148,
+    "explanation": "status replaces state; expiry is held on its order, not duplicated per reservation."
+  },
+  {
+    "design_class": "Payment",
+    "file": "backend/app/models.py",
+    "symbol": "Payment",
+    "line": 159,
+    "explanation": "Concrete persisted payment attempt; optional provider_ref before provider creation."
+  },
+  {
+    "design_class": "ReturnLine",
+    "file": "backend/app/models.py",
+    "symbol": "ReturnLine",
+    "line": 198,
+    "explanation": "Adds accepted quantity, request identity and original unit ordinals."
+  },
+  {
+    "design_class": "Refund",
+    "file": "backend/app/models.py",
+    "symbol": "Refund",
+    "line": 230,
+    "explanation": "operation_key replaces request_key; financial entitlement allocations are separate rows."
+  },
+  {
+    "design_class": "CheckoutRepository",
+    "file": "backend/app/services.py",
+    "symbol": "checkout",
+    "line": 132,
+    "explanation": "Responsibility implemented with SQLAlchemy queries; generated Protocol is not imported by runtime."
+  },
+  {
+    "design_class": "UnitOfWork",
+    "file": "backend/app/db.py",
+    "symbol": "get_db",
+    "line": 31,
+    "explanation": "Request dependency commits or rolls back one session; workers use SessionLocal.begin."
+  },
+  {
+    "design_class": "PaymentGateway",
+    "file": "backend/app/adapters.py",
+    "symbol": "payment_adapter",
+    "line": 81,
+    "explanation": "Runtime factory selects MockPayment or StripePayment; concrete adapter methods differ from scaffold."
+  },
+  {
+    "design_class": "CheckoutService",
+    "file": "backend/app/services.py",
+    "symbol": "checkout",
+    "line": 132,
+    "explanation": "Functional service accepts authenticated user, address, quote hash, revision and idempotency key."
+  },
+  {
+    "design_class": "PaymentService",
+    "file": "backend/app/worker.py",
+    "symbol": "perform",
+    "line": 22,
+    "explanation": "Worker performs network I/O after reading/detaching payment and order; services.apply_payment_event applies events."
+  },
+  {
+    "design_class": "ReturnService",
+    "file": "backend/app/services.py",
+    "symbol": "inspect_return",
+    "line": 422,
+    "explanation": "Transactional function persists inspection; validates received/accepted/saleable and restores only saleable units."
+  },
+  {
+    "design_class": "CheckoutController",
+    "file": "backend/app/main.py",
+    "symbol": "place_order",
+    "line": 223,
+    "explanation": "FastAPI route with typed CheckoutInput, authenticated user and transaction dependency."
+  },
+  {
+    "design_class": "SqlCheckoutRepository",
+    "file": "backend/app/services.py",
+    "symbol": "lock",
+    "line": 17,
+    "explanation": "Concrete query and row-lock functions share the request session; no separate repository class."
+  },
+  {
+    "design_class": "SqlUnitOfWork",
+    "file": "backend/app/db.py",
+    "symbol": "get_db",
+    "line": 31,
+    "explanation": "SQLAlchemy session implements commit/rollback rather than generated wrapper class."
+  },
+  {
+    "design_class": "ProviderPaymentAdapter",
+    "file": "backend/app/adapters.py",
+    "symbol": "StripePayment",
+    "line": 32,
+    "explanation": "Concrete provider adapter uses create/refund/cancel/reconcile; mock alternative requires no credentials."
+  }
+]

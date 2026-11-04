@@ -1,0 +1,28 @@
+  async function submit() {
+    if (!quote || !consent) return;
+    setBusy(true);
+    setError("");
+    const cacheKey = `checkout:${quote.quote_hash}`;
+    let requestKey = sessionStorage.getItem(cacheKey);
+    if (!requestKey) {
+      requestKey = key();
+      sessionStorage.setItem(cacheKey, requestKey);
+    }
+    try {
+      const order = await api<Order>("/checkout", "POST", {
+        address_id: addressId,
+        quote_hash: quote.quote_hash,
+        revision: quote.revision,
+        request_key: requestKey,
+      });
+      navigate(`/orders/${order.id}`);
+    } catch (e) {
+      setError((e as Error).message);
+      if (e instanceof ApiError && e.status === 409) {
+        setQuote(null);
+        setConsent(false);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }

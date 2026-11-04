@@ -1,0 +1,85 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.5",
+  "commands": [
+    {
+      "name": "backend",
+      "cwd": "backend",
+      "command": [
+        "C:\\Users\\Admin\\anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml=../evidence/v4/backend-tests.xml"
+      ],
+      "started_at_utc": "2026-11-04T15:37:49.568818+00:00",
+      "finished_at_utc": "2026-11-04T15:38:06.705259+00:00",
+      "exit_code": 0,
+      "log_sha256": "fba49613457d0b79c8d57da2c37655f454aa22010f5fe90d8b10a3eca92a7e33"
+    },
+    {
+      "name": "frontend-build",
+      "cwd": "frontend",
+      "command": [
+        "npm.cmd",
+        "run",
+        "build"
+      ],
+      "started_at_utc": "2026-11-04T15:38:06.755173+00:00",
+      "finished_at_utc": "2026-11-04T15:38:09.756284+00:00",
+      "exit_code": 0,
+      "log_sha256": "59c5131554cc2aec4ab33f315458d7181c9fb887754aa2a479adab3baf45c1df"
+    },
+    {
+      "name": "browser",
+      "cwd": "frontend",
+      "command": [
+        "npx.cmd",
+        "playwright",
+        "test",
+        "--config=playwright.v4.config.ts"
+      ],
+      "started_at_utc": "2026-11-04T15:38:09.756733+00:00",
+      "finished_at_utc": "2026-11-04T15:38:19.587210+00:00",
+      "exit_code": 0,
+      "log_sha256": "8c2163827973d2c6c5061dbe6c4b180dc5f1ef2f72614f83d3225d339a2a375e"
+    },
+    {
+      "name": "benchmark",
+      "cwd": ".",
+      "command": [
+        "C:\\Users\\Admin\\anaconda3\\python.exe",
+        "scripts/benchmark.py"
+      ],
+      "started_at_utc": "2026-11-04T15:38:19.587489+00:00",
+      "finished_at_utc": "2026-11-04T15:38:23.130760+00:00",
+      "exit_code": 0,
+      "log_sha256": "76ced9c91fef4226fd1df2ce45a7c260e8252d0c7fc45428e70d8f4addad4605"
+    },
+    {
+      "name": "schema",
+      "cwd": ".",
+      "command": [
+        "C:\\Users\\Admin\\anaconda3\\python.exe",
+        "scripts/verify_schema.py"
+      ],
+      "started_at_utc": "2026-11-04T15:38:23.131141+00:00",
+      "finished_at_utc": "2026-11-04T15:38:24.016950+00:00",
+      "exit_code": 0,
+      "log_sha256": "186a3caf9f11ce6712757f805b974393696939fc9edc8c36bb6d1f17894a3c89"
+    },
+    {
+      "name": "dependency-audit",
+      "cwd": "frontend",
+      "command": [
+        "npm.cmd",
+        "audit",
+        "--json"
+      ],
+      "started_at_utc": "2026-11-04T15:38:24.017210+00:00",
+      "finished_at_utc": "2026-11-04T15:38:24.811371+00:00",
+      "exit_code": 0,
+      "log_sha256": "68cb1d3cbb1400c60d5beab23a2d7d41bebaa75b0fec781339fc32b87bfeb5e2"
+    }
+  ]
+}

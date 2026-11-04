@@ -126,6 +126,152 @@ VIEW	4B6S3IWAUtAAEBMH	mJ6S3IWAUtAAEBMT	Association
 VIEW	4B6S3IWAUtAAEBMH	JJ6S3IWAUtAAEBMa	Association	
 VIEW	4B6S3IWAUtAAEBMH	LJ6S3IWAUtAAEBMh	Association	
 VIEW	4B6S3IWAUtAAEBMH	fJ6S3IWAUtAAEBMo	Association	
+DIAGRAM	JyxIwYWGAqBwARZO	V3 design domain	16
+DIAGRAM	jUOowYWGAqBwARgL	V3 relational schema - identity	10
+VIEW	jUOowYWGAqBwARgL	Fd_IwYWGAqBwARbG	Class	db.users
+VIEW	jUOowYWGAqBwARgL	Pm8owYWGAqBwARcw	Class	db.sessions
+VIEW	jUOowYWGAqBwARgL	cW8owYWGAqBwARc3	Class	db.login_attempts
+VIEW	jUOowYWGAqBwARgL	mW8owYWGAqBwARc9	Class	db.addresses
+VIEW	jUOowYWGAqBwARgL	JW8owYWGAqBwARdE	Class	db.cart_lines
+VIEW	jUOowYWGAqBwARgL	Kd_IwYWGAqBwARax	Class	db.variants
+VIEW	jUOowYWGAqBwARgL	U0OowYWGAqBwARgZ	Dependency	
+VIEW	jUOowYWGAqBwARgL	G0OowYWGAqBwARgc	Dependency	
+VIEW	jUOowYWGAqBwARgL	50OowYWGAqBwARgf	Dependency	
+VIEW	jUOowYWGAqBwARgL	v0OowYWGAqBwARgi	Dependency	
+DIAGRAM	9RRowYWGAqBwARg5	V3 relational schema - purchase	16
+VIEW	9RRowYWGAqBwARg5	IaSowYWGAqBwARdw	Class	db.orders
+VIEW	9RRowYWGAqBwARg5	KaSowYWGAqBwARd3	Class	db.order_lines
+VIEW	9RRowYWGAqBwARg5	RaSowYWGAqBwARd_	Class	db.payments
+VIEW	9RRowYWGAqBwARg5	taSowYWGAqBwAReG	Class	db.reservations
+VIEW	9RRowYWGAqBwARg5	HaSowYWGAqBwAReO	Class	db.shipments
+VIEW	9RRowYWGAqBwARg5	w6SowYWGAqBwAReV	Class	db.tracking_events
+VIEW	9RRowYWGAqBwARg5	Fd_IwYWGAqBwARbG	Class	db.users
+VIEW	9RRowYWGAqBwARg5	Kd_IwYWGAqBwARax	Class	db.variants
+VIEW	9RRowYWGAqBwARg5	_RRowYWGAqBwARhL	Dependency	
+VIEW	9RRowYWGAqBwARg5	YxRowYWGAqBwARhO	Dependency	
+VIEW	9RRowYWGAqBwARg5	sxRowYWGAqBwARhR	Dependency	
+VIEW	9RRowYWGAqBwARg5	qxRowYWGAqBwARhU	Dependency	
+VIEW	9RRowYWGAqBwARg5	BxRowYWGAqBwARhX	Dependency	
+VIEW	9RRowYWGAqBwARg5	1xRowYWGAqBwARha	Dependency	
+VIEW	9RRowYWGAqBwARg5	bxRowYWGAqBwARhd	Dependency	
+VIEW	9RRowYWGAqBwARg5	_xRowYWGAqBwARhg	Dependency	
+DIAGRAM	SnFowYWGAqBwARj2	V3 relational schema - support	18
+VIEW	SnFowYWGAqBwARj2	KnFowYWGAqBwARj4	Class	db.inbox_events
+VIEW	SnFowYWGAqBwARj2	enFowYWGAqBwARj.	Class	db.outbox_commands
+VIEW	SnFowYWGAqBwARj2	FnFowYWGAqBwARkE	Class	db.audit_events
+VIEW	SnFowYWGAqBwARj2	TnFowYWGAqBwARkL	Class	db.notifications
+VIEW	SnFowYWGAqBwARj2	PnFowYWGAqBwARkS	Class	db.reviews
+VIEW	SnFowYWGAqBwARj2	UXFowYWGAqBwARkb	Class	db.policy_documents
+VIEW	SnFowYWGAqBwARj2	GXFowYWGAqBwARkh	Class	db.search_indexes
+VIEW	SnFowYWGAqBwARj2	hXFowYWGAqBwARkn	Class	db.ai_feedback
+VIEW	SnFowYWGAqBwARj2	IaSowYWGAqBwARdw	Class	db.orders
+VIEW	SnFowYWGAqBwARj2	sd_IwYWGAqBwARap	Class	db.products
+VIEW	SnFowYWGAqBwARj2	Fd_IwYWGAqBwARbG	Class	db.users
+VIEW	SnFowYWGAqBwARj2	nXFowYWGAqBwARk1	Dependency	
+VIEW	SnFowYWGAqBwARj2	A3FowYWGAqBwARk4	Dependency	
+VIEW	SnFowYWGAqBwARj2	E3FowYWGAqBwARk7	Dependency	
+VIEW	SnFowYWGAqBwARj2	C3FowYWGAqBwARk.	Dependency	
+VIEW	SnFowYWGAqBwARj2	R3FowYWGAqBwARlB	Dependency	
+VIEW	SnFowYWGAqBwARj2	l3FowYWGAqBwARlE	Dependency	
+VIEW	SnFowYWGAqBwARj2	r3FowYWGAqBwARlH	Dependency	
+DIAGRAM	HztowYWGAqBwARlm	V3 relational schema - catalogue	13
+VIEW	HztowYWGAqBwARlm	3t_IwYWGAqBwARad	Class	db.categories
+VIEW	HztowYWGAqBwARlm	wd_IwYWGAqBwARaj	Class	db.size_charts
+VIEW	HztowYWGAqBwARlm	sd_IwYWGAqBwARap	Class	db.products
+VIEW	HztowYWGAqBwARlm	Kd_IwYWGAqBwARax	Class	db.variants
+VIEW	HztowYWGAqBwARlm	Wd_IwYWGAqBwARa4	Class	db.inventory
+VIEW	HztowYWGAqBwARlm	hd_IwYWGAqBwARa.	Class	db.stock_movements
+VIEW	HztowYWGAqBwARlm	Fd_IwYWGAqBwARbG	Class	db.users
+VIEW	HztowYWGAqBwARlm	_ztowYWGAqBwARl2	Dependency	
+VIEW	HztowYWGAqBwARlm	qLtowYWGAqBwARl5	Dependency	
+VIEW	HztowYWGAqBwARlm	VLtowYWGAqBwARl8	Dependency	
+VIEW	HztowYWGAqBwARlm	DLtowYWGAqBwARl_	Dependency	
+VIEW	HztowYWGAqBwARlm	3LtowYWGAqBwARmC	Dependency	
+VIEW	HztowYWGAqBwARlm	wrtowYWGAqBwARmF	Dependency	
+DIAGRAM	45CYwYWGAqBwARmf	V3 design services	11
+VIEW	45CYwYWGAqBwARmf	M5CYwYWGAqBwARmh	Class	presentation.CheckoutController
+VIEW	45CYwYWGAqBwARmf	h5CYwYWGAqBwARmp	Class	application.CheckoutService
+VIEW	45CYwYWGAqBwARmf	X5CYwYWGAqBwARmy	Class	ports.CheckoutRepository
+VIEW	45CYwYWGAqBwARmf	aFCYwYWGAqBwARm_	Class	ports.UnitOfWork
+VIEW	45CYwYWGAqBwARmf	hFCYwYWGAqBwARnF	Class	infrastructure.SqlCheckoutRepository
+VIEW	45CYwYWGAqBwARmf	DFCYwYWGAqBwARnT	Class	infrastructure.SqlUnitOfWork
+VIEW	45CYwYWGAqBwARmf	XFCYwYWGAqBwARna	Dependency	
+VIEW	45CYwYWGAqBwARmf	olCYwYWGAqBwARnd	Dependency	
+VIEW	45CYwYWGAqBwARmf	clCYwYWGAqBwARng	Dependency	
+VIEW	45CYwYWGAqBwARmf	alCYwYWGAqBwARnj	Realization	
+VIEW	45CYwYWGAqBwARmf	elCYwYWGAqBwARnm	Realization	
+DIAGRAM	KIyYwYWGAqBwARn_	V3 design integrations	11
+VIEW	KIyYwYWGAqBwARn_	uIyYwYWGAqBwARoB	Class	application.PaymentService
+VIEW	KIyYwYWGAqBwARn_	yoyYwYWGAqBwARoJ	Class	ports.PaymentGateway
+VIEW	KIyYwYWGAqBwARn_	uoyYwYWGAqBwARoR	Class	infrastructure.ProviderPaymentAdapter
+VIEW	KIyYwYWGAqBwARn_	FoyYwYWGAqBwARoa	Class	application.ReturnService
+VIEW	KIyYwYWGAqBwARn_	zoyYwYWGAqBwARoi	Class	domain.ReturnLine
+VIEW	KIyYwYWGAqBwARn_	aFCYwYWGAqBwARm_	Class	ports.UnitOfWork
+VIEW	KIyYwYWGAqBwARn_	qYyYwYWGAqBwARos	Dependency	
+VIEW	KIyYwYWGAqBwARn_	1YyYwYWGAqBwARov	Dependency	
+VIEW	KIyYwYWGAqBwARn_	jYyYwYWGAqBwARoy	Dependency	
+VIEW	KIyYwYWGAqBwARn_	nYyYwYWGAqBwARo1	Dependency	
+VIEW	KIyYwYWGAqBwARn_	g4yYwYWGAqBwARo4	Realization	
+DIAGRAM	wuWYwYWGAqBwARpQ	V3 relational schema - aftersales	14
+VIEW	wuWYwYWGAqBwARpQ	qOZowYWGAqBwARh_	Class	db.return_requests
+VIEW	wuWYwYWGAqBwARpQ	HOZowYWGAqBwARiG	Class	db.return_lines
+VIEW	wuWYwYWGAqBwARpQ	muZowYWGAqBwARiP	Class	db.inspections
+VIEW	wuWYwYWGAqBwARpQ	duZowYWGAqBwARiW	Class	db.exchanges
+VIEW	wuWYwYWGAqBwARpQ	KaSowYWGAqBwARd3	Class	db.order_lines
+VIEW	wuWYwYWGAqBwARpQ	IaSowYWGAqBwARdw	Class	db.orders
+VIEW	wuWYwYWGAqBwARpQ	Kd_IwYWGAqBwARax	Class	db.variants
+VIEW	wuWYwYWGAqBwARpQ	suWYwYWGAqBwARpg	Dependency	
+VIEW	wuWYwYWGAqBwARpQ	KuWYwYWGAqBwARpj	Dependency	
+VIEW	wuWYwYWGAqBwARpQ	WuWYwYWGAqBwARpm	Dependency	
+VIEW	wuWYwYWGAqBwARpQ	.uWYwYWGAqBwARpp	Dependency	
+VIEW	wuWYwYWGAqBwARpQ	puWYwYWGAqBwARps	Dependency	
+VIEW	wuWYwYWGAqBwARpQ	1uWYwYWGAqBwARpv	Dependency	
+VIEW	wuWYwYWGAqBwARpQ	juWYwYWGAqBwARpy	Dependency	
+DIAGRAM	D7OYwYWGAqBwARqN	V3 relational schema - refunds	9
+VIEW	D7OYwYWGAqBwARqN	YeZowYWGAqBwARie	Class	db.refunds
+VIEW	D7OYwYWGAqBwARqN	aeZowYWGAqBwARim	Class	db.refund_allocations
+VIEW	D7OYwYWGAqBwARqN	KaSowYWGAqBwARd3	Class	db.order_lines
+VIEW	D7OYwYWGAqBwARqN	RaSowYWGAqBwARd_	Class	db.payments
+VIEW	D7OYwYWGAqBwARqN	qOZowYWGAqBwARh_	Class	db.return_requests
+VIEW	D7OYwYWGAqBwARqN	f7OYwYWGAqBwARqZ	Dependency	
+VIEW	D7OYwYWGAqBwARqN	kHOYwYWGAqBwARqc	Dependency	
+VIEW	D7OYwYWGAqBwARqN	qHOYwYWGAqBwARqf	Dependency	
+VIEW	D7OYwYWGAqBwARqN	2HOYwYWGAqBwARqi	Dependency	
+DIAGRAM	Bk84wYWGAqBwAQwf	V3 layered classes	34
+VIEW	Bk84wYWGAqBwAQwf	e084wYWGAqBwAQwh	Package	L1 Presentation
+VIEW	Bk84wYWGAqBwAQwf	l084wYWGAqBwAQwr	Package	L2 Application
+VIEW	Bk84wYWGAqBwAQwf	N084wYWGAqBwAQwu	Package	L3 Port contracts
+VIEW	Bk84wYWGAqBwAQwf	9084wYWGAqBwAQwx	Package	L4 Infrastructure
+VIEW	Bk84wYWGAqBwAQwf	T084wYWGAqBwAQw0	Package	Domain model
+VIEW	Bk84wYWGAqBwAQwf	ip_YwYWGAqBwAREB	Class	domain.ProductVariant
+VIEW	Bk84wYWGAqBwAQwf	Zp_YwYWGAqBwAREK	Class	domain.InventoryBalance
+VIEW	Bk84wYWGAqBwAQwf	7p_YwYWGAqBwAREV	Class	domain.OrderLine
+VIEW	Bk84wYWGAqBwAQwf	QZ_YwYWGAqBwAREd	Class	domain.Order
+VIEW	Bk84wYWGAqBwAQwf	sZ_YwYWGAqBwAREl	Class	domain.Reservation
+VIEW	Bk84wYWGAqBwAQwf	WZ_YwYWGAqBwAREu	Class	domain.Payment
+VIEW	Bk84wYWGAqBwAQwf	zoyYwYWGAqBwARoi	Class	domain.ReturnLine
+VIEW	Bk84wYWGAqBwAQwf	VZ_YwYWGAqBwARFE	Class	domain.Refund
+VIEW	Bk84wYWGAqBwAQwf	X5CYwYWGAqBwARmy	Class	ports.CheckoutRepository
+VIEW	Bk84wYWGAqBwAQwf	aFCYwYWGAqBwARm_	Class	ports.UnitOfWork
+VIEW	Bk84wYWGAqBwAQwf	yoyYwYWGAqBwARoJ	Class	ports.PaymentGateway
+VIEW	Bk84wYWGAqBwAQwf	h5CYwYWGAqBwARmp	Class	application.CheckoutService
+VIEW	Bk84wYWGAqBwAQwf	uIyYwYWGAqBwARoB	Class	application.PaymentService
+VIEW	Bk84wYWGAqBwAQwf	FoyYwYWGAqBwARoa	Class	application.ReturnService
+VIEW	Bk84wYWGAqBwAQwf	M5CYwYWGAqBwARmh	Class	presentation.CheckoutController
+VIEW	Bk84wYWGAqBwAQwf	hFCYwYWGAqBwARnF	Class	infrastructure.SqlCheckoutRepository
+VIEW	Bk84wYWGAqBwAQwf	DFCYwYWGAqBwARnT	Class	infrastructure.SqlUnitOfWork
+VIEW	Bk84wYWGAqBwAQwf	uoyYwYWGAqBwARoR	Class	infrastructure.ProviderPaymentAdapter
+VIEW	Bk84wYWGAqBwAQwf	YC84wYWGAqBwARJO	Dependency	
+VIEW	Bk84wYWGAqBwAQwf	SC84wYWGAqBwARJR	Dependency	
+VIEW	Bk84wYWGAqBwAQwf	2C84wYWGAqBwARJU	Dependency	
+VIEW	Bk84wYWGAqBwAQwf	JC84wYWGAqBwARJX	Dependency	
+VIEW	Bk84wYWGAqBwAQwf	1C84wYWGAqBwARJa	Dependency	
+VIEW	Bk84wYWGAqBwAQwf	TC84wYWGAqBwARJd	Dependency	
+VIEW	Bk84wYWGAqBwAQwf	XC84wYWGAqBwARJg	Dependency	
+VIEW	Bk84wYWGAqBwAQwf	gi84wYWGAqBwARJj	Dependency	
+VIEW	Bk84wYWGAqBwAQwf	ki84wYWGAqBwARJm	Realization	
+VIEW	Bk84wYWGAqBwAQwf	Si84wYWGAqBwARJp	Realization	
+VIEW	Bk84wYWGAqBwAQwf	mi84wYWGAqBwARJs	Realization	
 DIAGRAM	3gWU3IWAUtAAEAg0	UC04 Successful checkout allocation before provider interaction	12
 VIEW	3gWU3IWAUtAAEAg0	SIWU3IWAUtAAEAg3	InteractionLifeLine	customer:Customer
 VIEW	3gWU3IWAUtAAEAg0	NIWU3IWAUtAAEAhD	InteractionLifeLine	checkout:CheckoutService
@@ -529,6 +675,48 @@ MODEL	PLhS3IWAUtAAEBNb	State2	Delivered
 MODEL	wrhS3IWAUtAAEBNe	State2	Cancelled
 MODEL	MrhS3IWAUtAAEBNh	State2	Expired
 MODEL	yrhS3IWAUtAAEBNk	State2	DeliveryFailed
+MODEL	3t_IwYWGAqBwARad	Class	db.categories
+MODEL	wd_IwYWGAqBwARaj	Class	db.size_charts
+MODEL	sd_IwYWGAqBwARap	Class	db.products
+MODEL	Kd_IwYWGAqBwARax	Class	db.variants
+MODEL	Wd_IwYWGAqBwARa4	Class	db.inventory
+MODEL	hd_IwYWGAqBwARa.	Class	db.stock_movements
+MODEL	Fd_IwYWGAqBwARbG	Class	db.users
+MODEL	Pm8owYWGAqBwARcw	Class	db.sessions
+MODEL	cW8owYWGAqBwARc3	Class	db.login_attempts
+MODEL	mW8owYWGAqBwARc9	Class	db.addresses
+MODEL	JW8owYWGAqBwARdE	Class	db.cart_lines
+MODEL	IaSowYWGAqBwARdw	Class	db.orders
+MODEL	KaSowYWGAqBwARd3	Class	db.order_lines
+MODEL	RaSowYWGAqBwARd_	Class	db.payments
+MODEL	taSowYWGAqBwAReG	Class	db.reservations
+MODEL	HaSowYWGAqBwAReO	Class	db.shipments
+MODEL	w6SowYWGAqBwAReV	Class	db.tracking_events
+MODEL	qOZowYWGAqBwARh_	Class	db.return_requests
+MODEL	HOZowYWGAqBwARiG	Class	db.return_lines
+MODEL	muZowYWGAqBwARiP	Class	db.inspections
+MODEL	duZowYWGAqBwARiW	Class	db.exchanges
+MODEL	YeZowYWGAqBwARie	Class	db.refunds
+MODEL	aeZowYWGAqBwARim	Class	db.refund_allocations
+MODEL	KnFowYWGAqBwARj4	Class	db.inbox_events
+MODEL	enFowYWGAqBwARj.	Class	db.outbox_commands
+MODEL	FnFowYWGAqBwARkE	Class	db.audit_events
+MODEL	TnFowYWGAqBwARkL	Class	db.notifications
+MODEL	PnFowYWGAqBwARkS	Class	db.reviews
+MODEL	UXFowYWGAqBwARkb	Class	db.policy_documents
+MODEL	GXFowYWGAqBwARkh	Class	db.search_indexes
+MODEL	hXFowYWGAqBwARkn	Class	db.ai_feedback
+MODEL	Jh_YwYWGAqBwAQrh	Package	presentation
+MODEL	zh_YwYWGAqBwAQrr	Package	application
+MODEL	Hh_YwYWGAqBwAQru	Package	ports
+MODEL	fh_YwYWGAqBwAQrx	Package	infrastructure
+MODEL	wR_YwYWGAqBwAQr0	Package	domain
+MODEL	7Z_YwYWGAqBwARFZ	Stereotype	interface
+MODEL	e084wYWGAqBwAQwh	Package	L1 Presentation
+MODEL	l084wYWGAqBwAQwr	Package	L2 Application
+MODEL	N084wYWGAqBwAQwu	Package	L3 Port contracts
+MODEL	9084wYWGAqBwAQwx	Package	L4 Infrastructure
+MODEL	T084wYWGAqBwAQw0	Package	Domain model
 MODEL	gRjI3IWAUtAAEAkD	PMStatus	Proposed
 MODEL	gRjI3IWAUtAAEAkE	PMStatus	Approved
 MODEL	QRjI3IWAUtAAEAkF	PMStatus	Planned
@@ -1181,6 +1369,7 @@ MODEL	KdQo3IWAUtAAEA4D	ModelRelationshipContainer	ControlFlow
 MODEL	P9dE3IWAUtAAEBEt	ModelRelationshipContainer	Transition2
 MODEL	8cWU3IWAUtAAEAiW	ModelRelationshipContainer	Message
 MODEL	JFPU3IWAUtAAEAkB	ModelRelationshipContainer	Dependency
+MODEL	G_CYwYWGAqBwARn.	ModelRelationshipContainer	Realization
 MODEL	Rn0o3IWAUtAAEA4N	ActivityPartition	Customer
 MODEL	1n0o3IWAUtAAEA4R	ActivityPartition	Atelier system
 MODEL	Dn0o3IWAUtAAEA4V	ActivityPartition	Payment Provider
@@ -1247,6 +1436,24 @@ MODEL	ZY.s3IWAUtAAEAkc	InteractionLifeLine	adapter:WebhookAdapter
 MODEL	NY.s3IWAUtAAEAkf	InteractionLifeLine	payment:PaymentService
 MODEL	jY.s3IWAUtAAEAki	InteractionLifeLine	db:TransactionalStore
 MODEL	x4.s3IWAUtAAEAlP	CombinedFragment	CombinedFragment
+MODEL	M5CYwYWGAqBwARmh	Class	presentation.CheckoutController
+MODEL	h5CYwYWGAqBwARmp	Class	application.CheckoutService
+MODEL	uIyYwYWGAqBwARoB	Class	application.PaymentService
+MODEL	FoyYwYWGAqBwARoa	Class	application.ReturnService
+MODEL	X5CYwYWGAqBwARmy	Class	ports.CheckoutRepository
+MODEL	aFCYwYWGAqBwARm_	Class	ports.UnitOfWork
+MODEL	yoyYwYWGAqBwARoJ	Class	ports.PaymentGateway
+MODEL	hFCYwYWGAqBwARnF	Class	infrastructure.SqlCheckoutRepository
+MODEL	DFCYwYWGAqBwARnT	Class	infrastructure.SqlUnitOfWork
+MODEL	uoyYwYWGAqBwARoR	Class	infrastructure.ProviderPaymentAdapter
+MODEL	ip_YwYWGAqBwAREB	Class	domain.ProductVariant
+MODEL	Zp_YwYWGAqBwAREK	Class	domain.InventoryBalance
+MODEL	7p_YwYWGAqBwAREV	Class	domain.OrderLine
+MODEL	QZ_YwYWGAqBwAREd	Class	domain.Order
+MODEL	sZ_YwYWGAqBwAREl	Class	domain.Reservation
+MODEL	WZ_YwYWGAqBwAREu	Class	domain.Payment
+MODEL	zoyYwYWGAqBwARoi	Class	domain.ReturnLine
+MODEL	VZ_YwYWGAqBwARFE	Class	domain.Refund
 MODEL	J0O43IWAUtAAEA4N	Generalization		hwTI3IWAUtAAEAyY	ZwTI3IWAUtAAEAyb
 MODEL	90O43IWAUtAAEA4Q	Association		hwTI3IWAUtAAEAyY	VwTI3IWAUtAAEAyh		
 MODEL	H0O43IWAUtAAEA4X	Association		ZwTI3IWAUtAAEAyb	TwTI3IWAUtAAEAyt		
@@ -1390,4 +1597,113 @@ MODEL	ESS83IWAUtAAEBAR	Dependency	shipments	nRPU3IWAUtAAEAjB	wxPU3IWAUtAAEAjH
 MODEL	CSS83IWAUtAAEBAU	Dependency	provider API	fRPU3IWAUtAAEAjE	ExPU3IWAUtAAEAjK
 MODEL	GSS83IWAUtAAEBAX	Dependency	carrier API	wxPU3IWAUtAAEAjH	sxPU3IWAUtAAEAjN
 MODEL	.SS83IWAUtAAEBAa	Dependency	outbox/inbox	dRPU3IWAUtAAEAi7	nRPU3IWAUtAAEAjB
+MODEL	td_IwYWGAqBwARbK	Dependency	FK01	sd_IwYWGAqBwARap	3t_IwYWGAqBwARad
+MODEL	Td_IwYWGAqBwARbN	Dependency	FK02	sd_IwYWGAqBwARap	wd_IwYWGAqBwARaj
+MODEL	7d_IwYWGAqBwARbQ	Dependency	FK03	Kd_IwYWGAqBwARax	sd_IwYWGAqBwARap
+MODEL	Pd_IwYWGAqBwARbT	Dependency	FK04	Wd_IwYWGAqBwARa4	Kd_IwYWGAqBwARax
+MODEL	g9_IwYWGAqBwARbW	Dependency	FK05	hd_IwYWGAqBwARa.	Kd_IwYWGAqBwARax
+MODEL	o9_IwYWGAqBwARbZ	Dependency	FK06	hd_IwYWGAqBwARa.	Fd_IwYWGAqBwARbG
+MODEL	D.MowYWGAqBwARcF	Dependency		sd_IwYWGAqBwARap	3t_IwYWGAqBwARad
+MODEL	H.MowYWGAqBwARcI	Dependency		sd_IwYWGAqBwARap	wd_IwYWGAqBwARaj
+MODEL	ABMowYWGAqBwARcL	Dependency		Kd_IwYWGAqBwARax	sd_IwYWGAqBwARap
+MODEL	EBMowYWGAqBwARcO	Dependency		Wd_IwYWGAqBwARa4	Kd_IwYWGAqBwARax
+MODEL	sBMowYWGAqBwARcR	Dependency		hd_IwYWGAqBwARa.	Kd_IwYWGAqBwARax
+MODEL	yBMowYWGAqBwARcU	Dependency		hd_IwYWGAqBwARa.	Fd_IwYWGAqBwARbG
+MODEL	tW8owYWGAqBwARdO	Dependency		Pm8owYWGAqBwARcw	Fd_IwYWGAqBwARbG
+MODEL	rW8owYWGAqBwARdR	Dependency		mW8owYWGAqBwARc9	Fd_IwYWGAqBwARbG
+MODEL	PW8owYWGAqBwARdU	Dependency		JW8owYWGAqBwARdE	Fd_IwYWGAqBwARbG
+MODEL	w28owYWGAqBwARdX	Dependency		JW8owYWGAqBwARdE	Kd_IwYWGAqBwARax
+MODEL	i6SowYWGAqBwAReg	Dependency		IaSowYWGAqBwARdw	Fd_IwYWGAqBwARbG
+MODEL	m6SowYWGAqBwARej	Dependency		KaSowYWGAqBwARd3	IaSowYWGAqBwARdw
+MODEL	R6SowYWGAqBwARem	Dependency		KaSowYWGAqBwARd3	Kd_IwYWGAqBwARax
+MODEL	l6SowYWGAqBwARep	Dependency		RaSowYWGAqBwARd_	IaSowYWGAqBwARdw
+MODEL	D6SowYWGAqBwARes	Dependency		taSowYWGAqBwAReG	IaSowYWGAqBwARdw
+MODEL	76SowYWGAqBwARev	Dependency		taSowYWGAqBwAReG	Kd_IwYWGAqBwARax
+MODEL	_6SowYWGAqBwARey	Dependency		HaSowYWGAqBwAReO	IaSowYWGAqBwARdw
+MODEL	YGSowYWGAqBwARe1	Dependency		w6SowYWGAqBwAReV	HaSowYWGAqBwAReO
+MODEL	JtmowYWGAqBwARfi	Dependency		sd_IwYWGAqBwARap	3t_IwYWGAqBwARad
+MODEL	ttmowYWGAqBwARfl	Dependency		sd_IwYWGAqBwARap	wd_IwYWGAqBwARaj
+MODEL	LtmowYWGAqBwARfo	Dependency		Kd_IwYWGAqBwARax	sd_IwYWGAqBwARap
+MODEL	PtmowYWGAqBwARfr	Dependency		Wd_IwYWGAqBwARa4	Kd_IwYWGAqBwARax
+MODEL	IdmowYWGAqBwARfu	Dependency		hd_IwYWGAqBwARa.	Kd_IwYWGAqBwARax
+MODEL	MdmowYWGAqBwARfx	Dependency		hd_IwYWGAqBwARa.	Fd_IwYWGAqBwARbG
+MODEL	U0OowYWGAqBwARgZ	Dependency		Pm8owYWGAqBwARcw	Fd_IwYWGAqBwARbG
+MODEL	G0OowYWGAqBwARgc	Dependency		mW8owYWGAqBwARc9	Fd_IwYWGAqBwARbG
+MODEL	50OowYWGAqBwARgf	Dependency		JW8owYWGAqBwARdE	Fd_IwYWGAqBwARbG
+MODEL	v0OowYWGAqBwARgi	Dependency		JW8owYWGAqBwARdE	Kd_IwYWGAqBwARax
+MODEL	_RRowYWGAqBwARhL	Dependency		IaSowYWGAqBwARdw	Fd_IwYWGAqBwARbG
+MODEL	YxRowYWGAqBwARhO	Dependency		KaSowYWGAqBwARd3	IaSowYWGAqBwARdw
+MODEL	sxRowYWGAqBwARhR	Dependency		KaSowYWGAqBwARd3	Kd_IwYWGAqBwARax
+MODEL	qxRowYWGAqBwARhU	Dependency		RaSowYWGAqBwARd_	IaSowYWGAqBwARdw
+MODEL	BxRowYWGAqBwARhX	Dependency		taSowYWGAqBwAReG	IaSowYWGAqBwARdw
+MODEL	1xRowYWGAqBwARha	Dependency		taSowYWGAqBwAReG	Kd_IwYWGAqBwARax
+MODEL	bxRowYWGAqBwARhd	Dependency		HaSowYWGAqBwAReO	IaSowYWGAqBwARdw
+MODEL	_xRowYWGAqBwARhg	Dependency		w6SowYWGAqBwAReV	HaSowYWGAqBwAReO
+MODEL	NeZowYWGAqBwARi2	Dependency		qOZowYWGAqBwARh_	IaSowYWGAqBwARdw
+MODEL	7eZowYWGAqBwARi5	Dependency		HOZowYWGAqBwARiG	qOZowYWGAqBwARh_
+MODEL	veZowYWGAqBwARi8	Dependency		HOZowYWGAqBwARiG	KaSowYWGAqBwARd3
+MODEL	C.ZowYWGAqBwARi_	Dependency		HOZowYWGAqBwARiG	Kd_IwYWGAqBwARax
+MODEL	x.ZowYWGAqBwARjC	Dependency		muZowYWGAqBwARiP	HOZowYWGAqBwARiG
+MODEL	d.ZowYWGAqBwARjF	Dependency		duZowYWGAqBwARiW	HOZowYWGAqBwARiG
+MODEL	b.ZowYWGAqBwARjI	Dependency		duZowYWGAqBwARiW	Kd_IwYWGAqBwARax
+MODEL	P.ZowYWGAqBwARjL	Dependency		YeZowYWGAqBwARie	RaSowYWGAqBwARd_
+MODEL	wBZowYWGAqBwARjO	Dependency		YeZowYWGAqBwARie	qOZowYWGAqBwARh_
+MODEL	0BZowYWGAqBwARjR	Dependency		aeZowYWGAqBwARim	YeZowYWGAqBwARie
+MODEL	iBZowYWGAqBwARjU	Dependency		aeZowYWGAqBwARim	KaSowYWGAqBwARd3
+MODEL	nXFowYWGAqBwARk1	Dependency		FnFowYWGAqBwARkE	Fd_IwYWGAqBwARbG
+MODEL	A3FowYWGAqBwARk4	Dependency		TnFowYWGAqBwARkL	Fd_IwYWGAqBwARbG
+MODEL	E3FowYWGAqBwARk7	Dependency		PnFowYWGAqBwARkS	Fd_IwYWGAqBwARbG
+MODEL	C3FowYWGAqBwARk.	Dependency		PnFowYWGAqBwARkS	IaSowYWGAqBwARdw
+MODEL	R3FowYWGAqBwARlB	Dependency		PnFowYWGAqBwARkS	sd_IwYWGAqBwARap
+MODEL	l3FowYWGAqBwARlE	Dependency		hXFowYWGAqBwARkn	Fd_IwYWGAqBwARbG
+MODEL	r3FowYWGAqBwARlH	Dependency		hXFowYWGAqBwARkn	GXFowYWGAqBwARkh
+MODEL	_ztowYWGAqBwARl2	Dependency		sd_IwYWGAqBwARap	3t_IwYWGAqBwARad
+MODEL	qLtowYWGAqBwARl5	Dependency		sd_IwYWGAqBwARap	wd_IwYWGAqBwARaj
+MODEL	VLtowYWGAqBwARl8	Dependency		Kd_IwYWGAqBwARax	sd_IwYWGAqBwARap
+MODEL	DLtowYWGAqBwARl_	Dependency		Wd_IwYWGAqBwARa4	Kd_IwYWGAqBwARax
+MODEL	3LtowYWGAqBwARmC	Dependency		hd_IwYWGAqBwARa.	Kd_IwYWGAqBwARax
+MODEL	wrtowYWGAqBwARmF	Dependency		hd_IwYWGAqBwARa.	Fd_IwYWGAqBwARbG
+MODEL	XFCYwYWGAqBwARna	Dependency		M5CYwYWGAqBwARmh	h5CYwYWGAqBwARmp
+MODEL	olCYwYWGAqBwARnd	Dependency		h5CYwYWGAqBwARmp	X5CYwYWGAqBwARmy
+MODEL	clCYwYWGAqBwARng	Dependency		h5CYwYWGAqBwARmp	aFCYwYWGAqBwARm_
+MODEL	qYyYwYWGAqBwARos	Dependency		uIyYwYWGAqBwARoB	yoyYwYWGAqBwARoJ
+MODEL	1YyYwYWGAqBwARov	Dependency		uIyYwYWGAqBwARoB	aFCYwYWGAqBwARm_
+MODEL	jYyYwYWGAqBwARoy	Dependency		FoyYwYWGAqBwARoa	zoyYwYWGAqBwARoi
+MODEL	nYyYwYWGAqBwARo1	Dependency		FoyYwYWGAqBwARoa	aFCYwYWGAqBwARm_
+MODEL	suWYwYWGAqBwARpg	Dependency		qOZowYWGAqBwARh_	IaSowYWGAqBwARdw
+MODEL	KuWYwYWGAqBwARpj	Dependency		HOZowYWGAqBwARiG	qOZowYWGAqBwARh_
+MODEL	WuWYwYWGAqBwARpm	Dependency		HOZowYWGAqBwARiG	KaSowYWGAqBwARd3
+MODEL	.uWYwYWGAqBwARpp	Dependency		HOZowYWGAqBwARiG	Kd_IwYWGAqBwARax
+MODEL	puWYwYWGAqBwARps	Dependency		muZowYWGAqBwARiP	HOZowYWGAqBwARiG
+MODEL	1uWYwYWGAqBwARpv	Dependency		duZowYWGAqBwARiW	HOZowYWGAqBwARiG
+MODEL	juWYwYWGAqBwARpy	Dependency		duZowYWGAqBwARiW	Kd_IwYWGAqBwARax
+MODEL	f7OYwYWGAqBwARqZ	Dependency		YeZowYWGAqBwARie	RaSowYWGAqBwARd_
+MODEL	kHOYwYWGAqBwARqc	Dependency		YeZowYWGAqBwARie	qOZowYWGAqBwARh_
+MODEL	qHOYwYWGAqBwARqf	Dependency		aeZowYWGAqBwARim	YeZowYWGAqBwARie
+MODEL	2HOYwYWGAqBwARqi	Dependency		aeZowYWGAqBwARim	KaSowYWGAqBwARd3
+MODEL	e5_YwYWGAqBwARFs	Dependency		M5CYwYWGAqBwARmh	h5CYwYWGAqBwARmp
+MODEL	15_YwYWGAqBwARFv	Dependency		h5CYwYWGAqBwARmp	X5CYwYWGAqBwARmy
+MODEL	T5_YwYWGAqBwARFy	Dependency		h5CYwYWGAqBwARmp	aFCYwYWGAqBwARm_
+MODEL	n5_YwYWGAqBwARF1	Dependency		h5CYwYWGAqBwARmp	QZ_YwYWGAqBwAREd
+MODEL	QF_YwYWGAqBwARF4	Dependency		uIyYwYWGAqBwARoB	yoyYwYWGAqBwARoJ
+MODEL	UF_YwYWGAqBwARF7	Dependency		uIyYwYWGAqBwARoB	aFCYwYWGAqBwARm_
+MODEL	SF_YwYWGAqBwARF.	Dependency		FoyYwYWGAqBwARoa	zoyYwYWGAqBwARoi
+MODEL	mF_YwYWGAqBwARGB	Dependency		FoyYwYWGAqBwARoa	aFCYwYWGAqBwARm_
+MODEL	YC84wYWGAqBwARJO	Dependency		M5CYwYWGAqBwARmh	h5CYwYWGAqBwARmp
+MODEL	SC84wYWGAqBwARJR	Dependency		h5CYwYWGAqBwARmp	X5CYwYWGAqBwARmy
+MODEL	2C84wYWGAqBwARJU	Dependency		h5CYwYWGAqBwARmp	aFCYwYWGAqBwARm_
+MODEL	JC84wYWGAqBwARJX	Dependency		h5CYwYWGAqBwARmp	QZ_YwYWGAqBwAREd
+MODEL	1C84wYWGAqBwARJa	Dependency		uIyYwYWGAqBwARoB	yoyYwYWGAqBwARoJ
+MODEL	TC84wYWGAqBwARJd	Dependency		uIyYwYWGAqBwARoB	aFCYwYWGAqBwARm_
+MODEL	XC84wYWGAqBwARJg	Dependency		FoyYwYWGAqBwARoa	zoyYwYWGAqBwARoi
+MODEL	gi84wYWGAqBwARJj	Dependency		FoyYwYWGAqBwARoa	aFCYwYWGAqBwARm_
+MODEL	alCYwYWGAqBwARnj	Realization		X5CYwYWGAqBwARmy	hFCYwYWGAqBwARnF
+MODEL	elCYwYWGAqBwARnm	Realization		aFCYwYWGAqBwARm_	DFCYwYWGAqBwARnT
+MODEL	g4yYwYWGAqBwARo4	Realization		yoyYwYWGAqBwARoJ	uoyYwYWGAqBwARoR
+MODEL	hF_YwYWGAqBwARGE	Realization		X5CYwYWGAqBwARmy	hFCYwYWGAqBwARnF
+MODEL	lF_YwYWGAqBwARGH	Realization		aFCYwYWGAqBwARm_	DFCYwYWGAqBwARnT
+MODEL	TF_YwYWGAqBwARGK	Realization		yoyYwYWGAqBwARoJ	uoyYwYWGAqBwARoR
+MODEL	ki84wYWGAqBwARJm	Realization		X5CYwYWGAqBwARmy	hFCYwYWGAqBwARnF
+MODEL	Si84wYWGAqBwARJp	Realization		aFCYwYWGAqBwARm_	DFCYwYWGAqBwARnT
+MODEL	mi84wYWGAqBwARJs	Realization		yoyYwYWGAqBwARoJ	uoyYwYWGAqBwARoR
 MODEL	Z4.s3IWAUtAAEAlQ	InteractionOperand	Operand

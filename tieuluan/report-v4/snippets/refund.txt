@@ -1,0 +1,23 @@
+def refund_return(db, actor, request_id, key):
+    request = lock(db, ReturnRequest, request_id)
+    order = lock(db, Order, request.order_id)
+    old = db.scalar(select(Refund).where(Refund.request_id == request.id))
+    if old:
+        return record(old)
+    if request.status != 'Inspected' or request.remedy != 'refund':
+        fail(409, 'Ch\u1ec9 ho\xe0n ti\u1ec1n sau ki\u1ec3m h\xe0ng v\u1edbi ph\u01b0\u01a1ng \xe1n ho\xe0n ti\u1ec1n.')
+    allocations = []
+    for returned in db.scalars(select(ReturnLine).where(ReturnLine.request_id == request.id).order_by(ReturnLine.order_line_id)):
+        line = lock(db, OrderLine, returned.order_line_id)
+        for ordinal in returned.ordinals[:returned.accepted]:
+            if db.scalar(select(RefundAllocation).where(RefundAllocation.order_line_id == line.id, RefundAllocation.ordinal == ordinal)):
+                fail(409, '\u0110\u01a1n v\u1ecb h\xe0ng n\xe0y \u0111\xe3 c\xf3 cam k\u1ebft ho\xe0n ti\u1ec1n.')
+            allocations.append((line.id, ordinal, unit_net(line, ordinal)))
+    payment = db.scalar(select(Payment).where(Payment.order_id == order.id, Payment.status == 'Succeeded').order_by(Payment.captured_at))
+    if not payment:
+        fail(409, 'Ch\u01b0a c\xf3 thanh to\xe1n \u0111\u01b0\u1ee3c x\xe1c th\u1ef1c.')
+    refund = refund_commit(db, payment, f'return-refund:{request.id}:{key}', sum(x[2] for x in allocations),
+                           'Ho\xe0n gi\xe1 tr\u1ecb h\xe0ng \u0111\u01b0\u1ee3c ch\u1ea5p nh\u1eadn sau ki\u1ec3m h\xe0ng', request.id, allocations)
+    audit(db, actor, 'refund.requested', refund.id, amount=refund.amount)
+    db.flush()
+    return record(refund)

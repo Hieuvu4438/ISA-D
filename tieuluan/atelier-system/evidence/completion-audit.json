@@ -1,0 +1,12 @@
+{
+  "tables": 31,
+  "openapi_paths": 62,
+  "backend_passed": 25,
+  "browser_passed": 4,
+  "screenshots": 8,
+  "benchmark_cases": 4,
+  "frontend_build": true,
+  "postgresql_ddl_compiles": true,
+  "postgresql_runtime_tested": false,
+  "real_external_providers_tested": false
+}

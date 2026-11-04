@@ -1,0 +1,23 @@
+@app.post('/api/webhooks/stripe')
+async def stripe_webhook(request: Request, db=Depends(get_db)):
+    raw = await request.body()
+    try:
+        event = verify_stripe(raw, request.headers.get('stripe-signature', ''))
+    except (ValueError, KeyError):
+        fail(400, 'Ch\u1eef k\xfd webhook kh\xf4ng h\u1ee3p l\u1ec7.')
+    obj = event['data']['object']
+    event_type = event['type']
+    if event_type in ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed']:
+        status = 'Succeeded' if obj.get('payment_status') == 'paid' else 'Failed' if event_type.endswith('failed') else 'Processing'
+        payload = {'payment_id': obj.get('metadata', {}).get('payment_id'), 'provider_ref': obj['id'],
+                   'amount': obj['amount_total'], 'currency': obj['currency'].upper(), 'status': status}
+        provider = 'payment'
+    elif event_type in ['refund.updated', 'refund.created', 'refund.failed']:
+        payload = {'provider_ref': obj['id'], 'amount': obj['amount'], 'currency': obj['currency'].upper(),
+                   'status': {'succeeded': 'Succeeded', 'failed': 'Failed', 'canceled': 'Failed'}.get(obj['status'], 'Pending')}
+        provider = 'refund'
+    else:
+        return {'received': True, 'ignored': True}
+    if not db.scalar(select(InboxEvent).where(InboxEvent.provider == provider, InboxEvent.event_id == event['id'])):
+        db.add(InboxEvent(provider=provider, event_id=event['id'], payload=payload))
+    return {'received': True}

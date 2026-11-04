@@ -37,7 +37,7 @@ Signature verification precedes inbox persistence; the step-2 message includes p
 Compensation first records a pending refund commitment and durable command in the transaction that recognises the late capture. The call shown in the optional fragment is issued through the payment adapter by retryable work after that commit. It does not mark the refund Succeeded. An unavailable provider leaves a visible pending/failed exception until verified resolution. Idempotent API requests are a provider integration pattern\cite{stripeidempotent}; local unique constraints and transaction guards are still required to protect application effects.
 
 \section{Relational mapping and data integrity}
-The relational mapping below translates concepts into a persistence design. PK denotes primary key, FK denotes foreign key, and UQ denotes uniqueness. It is a design specification; no deployed database or generated application is claimed.
+The relational mapping below translates concepts into a persistence design. PK denotes primary key, FK denotes foreign key, and UQ denotes uniqueness. Chapter~\ref{chap:implementation} identifies the corresponding implemented schema and its local verification; this table alone is a design specification rather than deployment evidence.
 \begin{longtable}{P{.2\linewidth}P{.35\linewidth}P{.34\linewidth}}
 \caption{Core relational entities and constraints}\label{tab:db}\\
 \toprule Entity & Keys and principal links & Integrity rule \\\midrule\endfirsthead

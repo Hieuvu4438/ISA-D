@@ -1,0 +1,2 @@
+# Preserve exact source/evidence bytes used by the report's checksum manifests.
+* -text

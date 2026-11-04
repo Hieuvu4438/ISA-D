@@ -1,0 +1,28 @@
+25-design-services	CLASS_DIAGRAM	V3 design services
+N	CheckoutController	Class	presentation.CheckoutController	80	80	560	240	service:CheckoutService	
+O	CheckoutController	submit	Order	customer_id:str;request_key:str;lines:list[OrderLine]
+N	CheckoutService	Class	application.CheckoutService	760	80	560	240	repository:CheckoutRepository;uow:UnitOfWork	
+O	CheckoutService	place_order	Order	customer_id:str;request_key:str;lines:list[OrderLine]
+N	CheckoutRepository	Class	ports.CheckoutRepository	760	480	560	240		
+O	CheckoutRepository	find_order	Order | None	customer_id:str;request_key:str
+O	CheckoutRepository	lock_inventory	list[InventoryBalance]	skus:list[str]
+O	CheckoutRepository	save_order	None	order:Order;request_key:str
+O	CheckoutRepository	enqueue_payment	None	order:Order
+N	UnitOfWork	Class	ports.UnitOfWork	1440	80	560	240		
+O	UnitOfWork	begin	None	
+O	UnitOfWork	commit	None	
+O	UnitOfWork	rollback	None	
+N	SqlCheckoutRepository	Class	infrastructure.SqlCheckoutRepository	80	480	560	240	session:object	
+O	SqlCheckoutRepository	find_order	Order | None	customer_id:str;request_key:str
+O	SqlCheckoutRepository	lock_inventory	list[InventoryBalance]	skus:list[str]
+O	SqlCheckoutRepository	save_order	None	order:Order;request_key:str
+O	SqlCheckoutRepository	enqueue_payment	None	order:Order
+N	SqlUnitOfWork	Class	infrastructure.SqlUnitOfWork	1440	480	560	240	session:object	
+O	SqlUnitOfWork	begin	None	
+O	SqlUnitOfWork	commit	None	
+O	SqlUnitOfWork	rollback	None	
+R	8	Dependency	CheckoutController	CheckoutService					640,140;760,140	665,120,70,18
+R	9	Dependency	CheckoutService	CheckoutRepository					980,320;980,480	945,380,70,18
+R	10	Dependency	CheckoutService	UnitOfWork					1320,140;1440,140	1345,120,70,18
+R	16	Realization	CheckoutRepository	SqlCheckoutRepository					760,540;640,540	665,520,70,18
+R	17	Realization	UnitOfWork	SqlUnitOfWork					1660,320;1660,480	1625,380,70,18

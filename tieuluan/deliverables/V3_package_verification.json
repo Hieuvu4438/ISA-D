@@ -1,0 +1,16 @@
+{
+  "zip_crc": "passed",
+  "every_entry_equals_source": true,
+  "required_paths": "passed",
+  "entries": 272,
+  "files": {
+    "tieuluan_V3_03_02_HieuVD_036.pdf": {
+      "bytes": 5429231,
+      "sha256": "e987f7161c50e795cc57a22775e9c69447bf981607a87ea291e2108ff28c17f4"
+    },
+    "tieuluan_V3_03_02_HieuVD_036_source.zip": {
+      "bytes": 15551920,
+      "sha256": "f7bc03e83e6f3938283dcd6b55ddcfd25cc3c84fad844c7b4cf38f9ec7930962"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Read-only database evidence</title><style>body{font:17px Arial;margin:32px;color:#222;background:#fff}h1{font-size:27px}h2{font-size:20px;margin-top:24px}p{line-height:1.6}pre{white-space:pre-wrap;font:15px Consolas;background:#f3f3f3;padding:12px;line-height:1.35}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:10px;text-align:left}th{background:#eee}</style><h1>Atelier — SQLite evidence viewer (read only)</h1><p>Browser execution database: runtime-v4-1793806690609.db<br>Captured: 2026-11-04T15:39:03.310775+00:00</p><p><b>Synthetic demonstration data · Mock payment/carrier · 31 tables · integrity_check = ok · FK violations = 0</b></p><h2>Saved order, original SKU and verified mock payment</h2><pre>SELECT substr(o.id,1,8) AS order_ref, o.status, l.sku, l.quantity, o.total, p.status AS payment_status FROM orders o JOIN order_lines l ON l.order_id=o.id JOIN payments p ON p.order_id=o.id</pre><table><tr><th>order_ref</th><th>status</th><th>sku</th><th>quantity</th><th>total</th><th>payment_status</th></tr><tr><td>c32db486</td><td>Delivered</td><td>AT-01-M-1</td><td>1</td><td>479000</td><td>Succeeded</td></tr></table><h2>Stock after dispatch</h2><pre>SELECT sku,on_hand,reserved,on_hand-reserved AS available FROM inventory WHERE sku=&#x27;AT-01-M-1&#x27;</pre><table><tr><th>sku</th><th>on_hand</th><th>reserved</th><th>available</th></tr><tr><td>AT-01-M-1</td><td>7</td><td>0</td><td>7</td></tr></table><h2>Actual CREATE TABLE: order_lines</h2><pre>CREATE TABLE order_lines (
+	order_id VARCHAR(32) NOT NULL, 
+	sku VARCHAR(64) NOT NULL, 
+	snapshot JSON NOT NULL, 
+	quantity INTEGER NOT NULL, 
+	unit_price INTEGER NOT NULL, 
+	discount INTEGER NOT NULL, 
+	id VARCHAR(32) NOT NULL, 
+	created_at INTEGER NOT NULL, 
+	PRIMARY KEY (id), 
+	UNIQUE (order_id, sku), 
+	CHECK (quantity &gt; 0 AND unit_price &gt;= 0 AND discount &gt;= 0 AND discount &lt;= quantity * unit_price), 
+	FOREIGN KEY(order_id) REFERENCES orders (id), 
+	FOREIGN KEY(sku) REFERENCES variants (sku)
+)</pre>

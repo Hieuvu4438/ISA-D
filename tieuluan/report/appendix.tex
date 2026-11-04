@@ -1,6 +1,6 @@
 \chapter{Visual Paradigm Modelling and Reproduction Guide}
 \section{Native project and workflow}
-The editable project is \texttt{diagrams/AtelierFashion.vpp}, created in Visual Paradigm 18 Community Edition. Every report diagram is composed of native UML shapes and relationships in that application. The local Open API plugin creates the models, arranges their bounds, saves the project, and invokes Visual Paradigm's own PNG export at scale 2. No diagram is substituted by PlantUML, Mermaid, drawing-library output, or an externally generated raster. Colour, font, and connector-style settings are left at the application's defaults; only positions, dimensions, caption placement, and necessary UML semantics are adjusted. The Community Edition watermark is retained.
+The editable project is \texttt{diagrams/AtelierFashion.vpp}, created in Visual Paradigm 18 Community Edition. The eighteen core UML diagrams are composed of native shapes and relationships in that application. The local Open API plugin creates the models, arranges their bounds, saves the project, and invokes Visual Paradigm's own PNG export at scale 2. These UML exports are not substituted by an external renderer. Colour, font, and connector-style settings are left at the application's defaults; only positions, dimensions, caption placement, and necessary UML semantics are adjusted. The Community Edition watermark is retained. The additional logical AI pipeline in Chapter~\ref{chap:ai} is a vector figure defined directly in the LaTeX source and is not a native UML diagram in this project.
 
 For manual editing, open the VPP file, select the named diagram in Diagram Navigator, edit model properties and shape bounds, and save. Export with Project $>$ Export $>$ Diagrams as Image, choosing PNG. Inspect the exported image as well as the in-application canvas: labels must be complete, nodes must not overlap, connectors must reach their intended endpoints, and unrelated connectors/labels must not collide. Review the inserted image again at PDF page size. Wide class and interaction diagrams use landscape report pages for legibility.
 
@@ -33,16 +33,13 @@ For manual editing, open the VPP file, select the named diagram in Diagram Navig
 \section{Local automation and report rebuild}
 The modelling source is in \texttt{automation/FashionPlugin.java}; diagram specifications and generators are in \texttt{automation/}. The plugin runs inside Visual Paradigm and consumes a tab-separated job file. Completion and errors are written separately; a generator exit is not itself proof that Visual Paradigm completed a diagram. After each completed export, the image is reviewed and any defects are corrected before the next model is accepted. The native model audit records diagram/model identifiers and associations independently of the PNGs.
 
-The report source is \texttt{report/main.tex} with separate chapter files. From the report directory, run the locally provided Tectonic executable:
+The report source is \texttt{report/main.tex} with separate chapter files. From the report directory, run Tectonic after installing it:
 \begin{verbatim}
-..\automation\tectonic\tectonic.exe --keep-logs main.tex
+tectonic --keep-logs main.tex
 \end{verbatim}
 Tectonic retrieves required LaTeX packages on its first run and caches them. The source archive excludes tool binaries; install Tectonic and run \texttt{tectonic main.tex} when rebuilding elsewhere. A standard TeX installation may alternatively build the same source with repeated pdfLaTeX runs until references stabilise. Keep the sibling \texttt{diagrams} folder because figures are included by relative paths. The final review checks compilation messages, reference resolution, page layout, and actual rendered figures; the report does not equate this artifact check with implementation testing.
 
-\chapter{Source Use and Assumption Register}
-\section{Use of the supplied examples}
-The supplied files are retained unchanged in \texttt{third\_party}. Their section structures informed coverage, while their domain choices were assessed against the retailer boundary. The fashion example suggested variant, sizing, and after-sales concerns; the marketplace example highlighted the need to distinguish stock commitments, transaction status, and fixed order evidence. Independent seller payouts and perishable expiry management were excluded. Wording, student identity, and diagrams from those reports were not adopted as the final report's own artifacts. They are local examples, not authoritative standards.
-
+\chapter{Sources and Assumption Register}
 \section{Theory and commercial references}
 OMG UML 2.5.1 supplies modelling notation. Shopify's public product/variant model supports the design/SKU distinction as an industry example. Stripe's payment, webhook, and idempotency documentation informs the handling of uncertain outcomes and repeated/out-of-order messages. OWASP ASVS and W3C WCAG 2.2 define review references for security and accessibility targets. Visual Paradigm's own Open API documentation supports native model creation and export. These references are cited where their ideas are used; the proposed policies and architecture remain the author's case-design decisions.
 

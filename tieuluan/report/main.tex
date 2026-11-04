@@ -8,17 +8,21 @@
 \usepackage{caption}
 \usepackage{fancyhdr}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
 \renewcommand{\arraystretch}{1.18}
 \setlength{\tabcolsep}{4pt}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Atelier Fashion Ecommerce}\fancyhead[R]{\small Systems Analysis and Design}\fancyfoot[C]{\thepage}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Atelier Fashion Ecommerce}\fancyhead[R]{\small Systems Analysis and Design -- V2}\fancyfoot[C]{\thepage}
 \setlength{\headheight}{16pt}
 \newcommand{\diagram}[3]{\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.78\textheight,keepaspectratio]{../diagrams/#1.png}\caption{#2}\label{#3}\end{figure}}
 \newcommand{\landdiagram}[3]{\clearpage\newgeometry{margin=20mm}\begin{landscape}\thispagestyle{plain}\begin{figure}[H]\centering\includegraphics[width=250mm,height=148mm,keepaspectratio]{../diagrams/#1.png}\caption{#2}\label{#3}\end{figure}\end{landscape}\restoregeometry}
+\newcommand{\systemshot}[3]{\clearpage\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{assets/system/#1.png}\caption{#2}\label{#3}\end{figure}}
 \begin{document}
+\hypersetup{pdftitle={Atelier Fashion Ecommerce -- Version 2},pdfauthor={Vu Dinh Hieu -- B23DCCE036},pdfsubject={Information System Analysis and Design}}
 \hypersetup{pageanchor=false}
 \begin{titlepage}
 \thispagestyle{empty}
@@ -43,14 +47,14 @@ INSTITUTE OF TECHNOLOGY\par}
 {\large\bfseries INFORMATION SYSTEM ANALYSIS\par
 AND DESIGN\par}
 \vspace{7mm}
-{\Large\bfseries COURSE REPORT\par}
+{\Large\bfseries COURSE REPORT -- VERSION 2\par}
 \vspace{7mm}
 {\huge\bfseries ATELIER FASHION\par}
 \vspace{3mm}
 {\LARGE\bfseries Ecommerce Information System\par}
 \vspace{6mm}
 {\large Requirements Identification, Requirements Analysis,\par
-and System Design\par}
+System Design, and AI for Ecommerce\par}
 \vspace{15mm}
 \begin{tabular}{@{}ll@{}}
 \textbf{Lecturer / Giang vien:} & Tran Dinh Que\\[3mm]
@@ -63,7 +67,7 @@ and System Design\par}
 \end{titlepage}
 \pagenumbering{roman}\hypersetup{pageanchor=true}
 \chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
-Fashion ecommerce requires the same size and colour identity to remain consistent from product discovery to warehouse picking and post-purchase service. This report specifies Atelier Fashion, a fictional direct-to-consumer retailer transitioning from disconnected catalogue, order, and inventory records to an integrated information system. The analysis establishes business activities, stakeholders, information needs, functional and nonfunctional requirements, priorities, and business rules. UML models describe actor goals, workflow responsibilities, transaction lifecycles, and domain relationships. The proposed design separates product designs from sellable variants, temporary carts from inventory reservations, and order fulfilment from payment and refund status. It uses immutable order snapshots, atomic stock allocation, authenticated provider notifications, and explicit return inspection to address overselling and inconsistent financial records. The report defines acceptance scenarios and requirement traceability for later implementation. It is a design study, not an implemented or performance-tested production system.
+Fashion ecommerce requires the same size and colour identity to remain consistent from product discovery to warehouse picking and post-purchase service. This report specifies Atelier Fashion, a fictional direct-to-consumer retailer transitioning from disconnected catalogue, order, and inventory records to an integrated information system. The analysis establishes business activities, stakeholders, information needs, functional and nonfunctional requirements, priorities, and business rules. UML models describe actor goals, workflow responsibilities, transaction lifecycles, and domain relationships. The proposed design separates product designs from sellable variants, temporary carts from inventory reservations, and order fulfilment from payment and refund status. It uses immutable order snapshots, atomic stock allocation, authenticated provider notifications, and explicit return inspection to address overselling and inconsistent financial records. The report defines acceptance scenarios and requirement traceability for later implementation. Version 2 adds AI-assisted discovery and recommendations with a reproducible synthetic-catalogue retrieval experiment. A separately packaged full-stack implementation supplies customer/staff interfaces, relational persistence and provider adapters. Selected local integration/browser tests and API timings are reported; unconfigured external integrations and production targets remain unverified.
 \tableofcontents\listoffigures\listoftables
 \clearpage\pagenumbering{arabic}
 \input{introduction}
@@ -71,12 +75,15 @@ Fashion ecommerce requires the same size and colour identity to remain consisten
 \input{analysis}
 \input{models}
 \input{design}
+\input{ai}
+\input{implementation}
 \input{validation}
 \input{conclusion}
 \appendix
 \input{appendix}
+\input{operations}
 \renewcommand{\bibname}{References}
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \phantomsection\addcontentsline{toc}{chapter}{References}
 \bibitem{uml} Object Management Group. \emph{Unified Modeling Language, Version 2.5.1}. 2017. \url{https://www.omg.org/spec/UML/2.5.1}.
 \bibitem{shopifyvariant} Shopify. \emph{ProductVariant: GraphQL Admin API}. Accessed 14 October 2026. \url{https://shopify.dev/docs/api/admin-graphql/latest/objects/ProductVariant}.
@@ -87,5 +94,10 @@ Fashion ecommerce requires the same size and colour identity to remain consisten
 \bibitem{asvs} OWASP Foundation. \emph{Application Security Verification Standard}. Accessed 14 October 2026. \url{https://owasp.org/projects/asvs}.
 \bibitem{wcag} World Wide Web Consortium. \emph{Web Content Accessibility Guidelines (WCAG) 2.2}. \url{https://www.w3.org/TR/WCAG22/}.
 \bibitem{vp} Visual Paradigm. \emph{Create Use Case Diagram using Open API; Export active diagram as image via Open API}. \url{https://knowhow.visual-paradigm.com/openapi/use-case-diagram/}; \url{https://knowhow.visual-paradigm.com/openapi/export-diagram-img-plugin/}.
+
+\bibitem{lsa} scikit-learn developers. \emph{TruncatedSVD API reference: latent semantic analysis on term matrices}. Accessed 21 October 2026. \url{https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.TruncatedSVD.html}.
+\bibitem{sbert} Sentence Transformers. \emph{Pretrained Models; Semantic Search}. Accessed 21 October 2026. \url{https://sbert.net/docs/sentence_transformer/pretrained_models.html}; \url{https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html}.
+\bibitem{clip} Radford, A., et al. \emph{Learning Transferable Visual Models From Natural Language Supervision}. 2021. \url{https://arxiv.org/abs/2103.00020}.
+\bibitem{phowhisper} VinAI Research. \emph{PhoWhisper-small model repository}. Accessed 21 October 2026. \url{https://huggingface.co/vinai/PhoWhisper-small}.
 \end{thebibliography}
 \end{document}

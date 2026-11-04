@@ -1,0 +1,17 @@
+21-data-purchase	CLASS_DIAGRAM	V3 relational schema - purchase
+N	db-orders	Class	db.orders	80	80	340	200	user_id:FK VARCHAR(32);id:PK VARCHAR(32);request_key:VARCHAR(100);fingerprint:VARCHAR(64)	
+N	db-order_lines	Class	db.order_lines	560	80	340	200	order_id:FK VARCHAR(32);sku:FK VARCHAR(64);id:PK VARCHAR(32);snapshot:JSON;quantity:INTEGER	
+N	db-payments	Class	db.payments	1040	80	340	200	order_id:FK VARCHAR(32);id:PK VARCHAR(32);provider_ref:VARCHAR(160)?;operation_key:VARCHAR(160)	
+N	db-reservations	Class	db.reservations	80	400	340	200	order_id:FK VARCHAR(32);sku:FK VARCHAR(64);id:PK VARCHAR(32);quantity:INTEGER;kind:VARCHAR(20)	
+N	db-shipments	Class	db.shipments	560	400	340	200	order_id:FK VARCHAR(32);id:PK VARCHAR(32);tracking_ref:VARCHAR(160);status:VARCHAR(30)	
+N	db-tracking_events	Class	db.tracking_events	1040	400	340	200	shipment_id:FK VARCHAR(32);id:PK VARCHAR(32);event_id:VARCHAR(160);status:VARCHAR(30)	
+N	db-users	Class	db.users	80	720	340	200	id:PK VARCHAR(32)	
+N	db-variants	Class	db.variants	560	720	340	200	sku:PK VARCHAR(64)	
+R	orders-user_id	Dependency	db-orders	db-users					80,240;60,240;60,760;80,760	25,480,70,18
+R	order_lines-order_id	Dependency	db-order_lines	db-orders					560,120;420,120	455,100,70,18
+R	order_lines-sku	Dependency	db-order_lines	db-variants					560,240;540,240;540,760;560,760	505,480,70,18
+R	payments-order_id	Dependency	db-payments	db-orders					1040,120;920,120;920,60;300,60;300,80	575,40,70,18
+R	reservations-order_id	Dependency	db-reservations	db-orders					180,400;180,280	145,320,70,18
+R	reservations-sku	Dependency	db-reservations	db-variants					420,560;440,560;440,820;560,820	405,670,70,18
+R	shipments-order_id	Dependency	db-shipments	db-orders					560,440;440,440;440,240;420,240	405,320,70,18
+R	tracking_events-shipment_id	Dependency	db-tracking_events	db-shipments					1040,440;900,440	935,420,70,18

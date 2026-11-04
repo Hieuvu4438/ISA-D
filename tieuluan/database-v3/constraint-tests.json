@@ -1,0 +1,43 @@
+{
+  "engine": "SQLite 3.45.3",
+  "ddl": "database-v3/schema.sqlite.sql",
+  "positive_fixture": "category, product, variant and inventory inserted",
+  "negative_cases": [
+    {
+      "case": "orphan product category",
+      "result": "rejected",
+      "reason": "FOREIGN KEY constraint failed"
+    },
+    {
+      "case": "duplicate product size colour",
+      "result": "rejected",
+      "reason": "UNIQUE constraint failed: variants.product_id, variants.size, variants.colour"
+    },
+    {
+      "case": "negative SKU price",
+      "result": "rejected",
+      "reason": "CHECK constraint failed: price >= 0"
+    },
+    {
+      "case": "over-reserved inventory",
+      "result": "rejected",
+      "reason": "CHECK constraint failed: on_hand >= 0 AND reserved >= 0 AND reserved <= on_hand AND damaged >= 0"
+    },
+    {
+      "case": "negative on-hand stock",
+      "result": "rejected",
+      "reason": "CHECK constraint failed: on_hand >= 0 AND reserved >= 0 AND reserved <= on_hand AND damaged >= 0"
+    },
+    {
+      "case": "delete referenced category",
+      "result": "rejected",
+      "reason": "FOREIGN KEY constraint failed"
+    },
+    {
+      "case": "missing required title",
+      "result": "rejected",
+      "reason": "NOT NULL constraint failed: products.title"
+    }
+  ],
+  "fixture_unchanged_after_rejections": true
+}

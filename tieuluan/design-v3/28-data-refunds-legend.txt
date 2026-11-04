@@ -1,0 +1,4 @@
+FK01: refunds.payment_id -> payments.id
+FK02: refunds.request_id -> return_requests.id
+FK03: refund_allocations.refund_id -> refunds.id
+FK04: refund_allocations.order_line_id -> order_lines.id

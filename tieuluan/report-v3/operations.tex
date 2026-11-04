@@ -1,0 +1,50 @@
+\chapter{Version 2 Operational Decisions and Reproduction}
+\section{Boundary decisions and unresolved-event handling}
+The following decision tables make the transaction guards reviewable without interpreting a diagram caption as a complete algorithm. They refine BR03, BR06--08, and BR12--15 and the acceptance scenarios AT05, AT07, AT09, and AT16. A remote timeout is an unknown outcome rather than evidence that a charge or refund failed.
+
+\begin{longtable}{P{.19\linewidth}P{.22\linewidth}P{.23\linewidth}P{.26\linewidth}}
+\caption{Payment-event decisions under the original order lock}\\
+\toprule Evidence & Order/allocation & Local decision & External or exception work \\\midrule\endfirsthead
+\toprule Evidence & Order/allocation & Local decision & External or exception work \\\midrule\endhead
+Bad signature or unknown provider object & Any & Never confirm an order; do not apply untrusted money facts. & Reject untrusted input; route reference mismatch to restricted reconciliation.\\
+Already applied event/object effect & Any & Return existing outcome without repeating stock or payment effect. & Acknowledge durable duplicate receipt.\\
+Verified matching capture & PendingPayment; hold active; before deadline & Record capture and Confirmed atomically; retain allocation. & Schedule notification through outbox.\\
+Verified matching capture & PendingPayment; deadline passed but expiry worker has not run & Apply expiry/release under lock; retain capture evidence and compensation commitment. & Schedule refund; do not resurrect a stale hold.\\
+Verified matching capture & Cancelled or Expired & Record captured funds independently; do not reallocate released stock. & Commit compensation command before provider refund call.\\
+Different actual extra capture & Original order already funded & Preserve new capture evidence; do not fund fulfilment twice. & Refund the excess capture through its own payment object and cap.\\
+Amount or currency mismatch & Any & Do not confirm fulfilment from a mismatched event. & Record verified financial evidence in a reconciliation exception; resolve/refund through authorised workflow.\\
+Verified failure on old attempt & A successful attempt already accepted & Preserve successful funds and order state. & Update only the relevant failed attempt; no backward transition.\\
+\bottomrule
+\end{longtable}
+
+The payment deadline uses the server's transaction clock. Confirmation requires both an active allocation and current time strictly before its payment deadline; at or after the deadline the order expires. This avoids a delayed expiry worker extending payment eligibility accidentally. Capture timestamps remain financial evidence, not permission to resurrect an expired allocation. After Confirmed, allocations have no initial-payment expiry and remain until permitted release or dispatch. Lock order first, then SKU rows in sorted order; all competing mutation paths follow the same order to reduce deadlocks. Deadlock/serialization retries retain the operation key.
+
+\begin{longtable}{P{.18\linewidth}P{.26\linewidth}P{.23\linewidth}P{.23\linewidth}}
+\caption{Stock and refund decisions for exceptional outcomes}\\
+\toprule Event & Required evidence & Stock effect & Financial effect \\\midrule\endfirsthead
+\toprule Event & Required evidence & Stock effect & Financial effect \\\midrule\endhead
+Cancel before packing & Owned order; PendingPayment/Confirmed; guarded transition wins & Release active allocation exactly once. & Refund verified capture including delivery; reconcile uncertain payment.\\
+Cancellation loses packing race & Packing already committed & No release. & No automatic cancellation refund; give policy explanation.\\
+Permanent non-delivery & Shipped; verified carrier outcome; authorised closure & No automatic restock; dispatched allocation already consumed. & Commit full captured-order refund, including delivery, once.\\
+Carrier parcel returns & Unique receipt tied to shipment; count/inspection & Add only saleable inspected quantity, once. & Does not repeat a previously committed non-delivery refund.\\
+Delivered item return & Approved line quantity; receipt/inspection; allocated remedy & Add only physically saleable units, once. & Commit original net unit entitlements, excluding delivery under baseline policy.\\
+Refund call times out & Existing refund key/payment link; commitment retained & No effect. & Keep unresolved commitment; query/retry same operation before new action.\\
+Refund provider confirms & Matching trusted object/amount/currency & No effect. & Mark existing refund Succeeded once; never create a second entitlement.\\
+\bottomrule
+\end{longtable}
+
+\section{Executable experiment and evidence boundary}
+The source bundle contains the catalogue, query fixtures, experiment script, and executed results in \texttt{prototype/}. Its experiment learns a low-rank representation from catalogue text, compares rankings with lexical retrieval, and exercises content-based recommendations. The fixture contains no personal information or records from a real shop. Product-level stock values are synthetic eligibility inputs; they do not implement InventoryBalance, Reservation, locking, or provider integrations.
+
+To reproduce the recorded environment, use Python 3.13 with NumPy 2.1.3 and scikit-learn 1.6.1, or consult the environment fields in the result file when using another supported installation. From the project root:
+\begin{verbatim}
+python prototype/experiment.py
+cd report
+tectonic --keep-logs main.tex
+\end{verbatim}
+The experiment regenerates the JSON rankings and the report's result-table rows. Changing the catalogue, query labels, algorithm, or dependency versions requires a new experiment and a rebuilt PDF; a result from another configuration must not be presented as the current one. The source archive includes requirements for the measured dependency versions, while the Python interpreter and Tectonic remain external prerequisites.
+
+\section{Migration and implementation sequence}
+First agree retailer policies, role ownership, and canonical SKU naming. Import master products/variants into staging and report duplicate size/colour tuples before publication. Reconcile physical saleable counts and outstanding commitments; establish auditable opening movements rather than assigning unexplained balances. Historical order snapshots require explicit source provenance; missing historic prices or delivery facts must not be fabricated. Provider references and unresolved refunds are reconciled before staff stop using legacy sheets.
+
+Implement ownership/role checks and local stock/order transactions before external adapters. Then validate payment inbox/outbox retries, cancellation/packing races, dispatch, inspection, refund caps, and recovery using the existing acceptance catalogue. Publish search indexes from approved catalogue revisions only after these foundations are stable. A pilot AI feature must satisfy the additional gates in Table~\ref{tab:ai-gates} and retain a reliable browsing fallback. An AI ranking improvement cannot substitute for AT05 stock atomicity or AT16 refund integrity.

@@ -1,0 +1,23 @@
+# Supplied comparison papers are local research inputs, not authored deliverables.
+/third_party/*.pdf
+/research/reference-repository-readme.md
+/research/*NhiCT*.txt
+/research/*huongpt*.txt
+/research/*QuynhLN*.txt
+/research/*NguyenDD*.txt
+
+# Local review renders and process state; final report/evidence stay versioned.
+/research/*-review/
+/research/*-review*.png
+/automation/*-open-*.png
+/automation/tectonic/
+/automation/tectonic.zip
+/automation/vp-workspace/
+/automation/classes/
+/automation/__pycache__/
+/automation/job.tsv
+/automation/done.txt
+/automation/error.txt
+/automation/plugin-loaded.txt
+/report-v4/main.log
+/report-v4/build.log

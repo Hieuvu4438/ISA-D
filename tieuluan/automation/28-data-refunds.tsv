@@ -1,0 +1,10 @@
+28-data-refunds	CLASS_DIAGRAM	V3 relational schema - refunds
+N	db-refunds	Class	db.refunds	80	80	340	200	payment_id:FK VARCHAR(32);request_id:FK VARCHAR(32)?;id:PK VARCHAR(32);operation_key:VARCHAR(160);provider_ref:VARCHAR(160)?	
+N	db-refund_allocations	Class	db.refund_allocations	560	80	340	200	refund_id:FK VARCHAR(32);order_line_id:FK VARCHAR(32);id:PK VARCHAR(32);ordinal:INTEGER;amount:INTEGER	
+N	db-order_lines	Class	db.order_lines	1040	80	340	200	id:PK VARCHAR(32)	
+N	db-payments	Class	db.payments	80	400	340	200	id:PK VARCHAR(32)	
+N	db-return_requests	Class	db.return_requests	560	400	340	200	id:PK VARCHAR(32)	
+R	refunds-payment_id	Dependency	db-refunds	db-payments					180,280;180,400	145,320,70,18
+R	refunds-request_id	Dependency	db-refunds	db-return_requests					420,240;440,240;440,440;560,440	405,320,70,18
+R	refund_allocations-refund_id	Dependency	db-refund_allocations	db-refunds					560,120;420,120	455,100,70,18
+R	refund_allocations-order_line_id	Dependency	db-refund_allocations	db-order_lines					900,120;1040,120	935,100,70,18

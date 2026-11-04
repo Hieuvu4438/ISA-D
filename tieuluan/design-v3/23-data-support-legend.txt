@@ -1,0 +1,7 @@
+FK01: audit_events.actor_id -> users.id
+FK02: notifications.user_id -> users.id
+FK03: reviews.user_id -> users.id
+FK04: reviews.order_id -> orders.id
+FK05: reviews.product_id -> products.id
+FK06: ai_feedback.user_id -> users.id
+FK07: ai_feedback.index_id -> search_indexes.id

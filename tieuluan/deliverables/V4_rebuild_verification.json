@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "archive_sha256": "ce65dd89f0fb6d2e6f0b7dd9c8cb7a861a4e75c6595302e4d3ebfe6a6475ead2",
+  "isolated_source_extraction": true,
+  "compiler_exit_code": 0,
+  "pdf_pages": 151,
+  "all_page_text_geometry_and_image_pixels_equal": true,
+  "note": "PDF container bytes may differ through metadata; every page content fingerprint matched."
+}

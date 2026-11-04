@@ -1,0 +1,783 @@
+{
+  "system": "Atelier Fashion V3",
+  "status": "design refinement of V2",
+  "classes": [
+    {
+      "name": "ProductVariant",
+      "package": "domain",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "sku",
+          "type": "str"
+        },
+        {
+          "name": "product_id",
+          "type": "str"
+        },
+        {
+          "name": "size",
+          "type": "str"
+        },
+        {
+          "name": "colour",
+          "type": "str"
+        },
+        {
+          "name": "price",
+          "type": "int"
+        },
+        {
+          "name": "active",
+          "type": "bool"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "name": "InventoryBalance",
+      "package": "domain",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "sku",
+          "type": "str"
+        },
+        {
+          "name": "on_hand",
+          "type": "int"
+        },
+        {
+          "name": "reserved",
+          "type": "int"
+        }
+      ],
+      "methods": [
+        {
+          "name": "available",
+          "parameters": [],
+          "returns": "int"
+        },
+        {
+          "name": "reserve",
+          "parameters": [
+            {
+              "name": "quantity",
+              "type": "int"
+            }
+          ],
+          "returns": "None"
+        },
+        {
+          "name": "release",
+          "parameters": [
+            {
+              "name": "quantity",
+              "type": "int"
+            }
+          ],
+          "returns": "None"
+        }
+      ]
+    },
+    {
+      "name": "OrderLine",
+      "package": "domain",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "sku",
+          "type": "str"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "unit_price",
+          "type": "int"
+        },
+        {
+          "name": "discount",
+          "type": "int"
+        }
+      ],
+      "methods": [
+        {
+          "name": "net_total",
+          "parameters": [],
+          "returns": "int"
+        }
+      ]
+    },
+    {
+      "name": "Order",
+      "package": "domain",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "str"
+        },
+        {
+          "name": "customer_id",
+          "type": "str"
+        },
+        {
+          "name": "status",
+          "type": "str"
+        },
+        {
+          "name": "lines",
+          "type": "list[OrderLine]"
+        }
+      ],
+      "methods": [
+        {
+          "name": "merchandise_total",
+          "parameters": [],
+          "returns": "int"
+        }
+      ]
+    },
+    {
+      "name": "Reservation",
+      "package": "domain",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "str"
+        },
+        {
+          "name": "order_id",
+          "type": "str"
+        },
+        {
+          "name": "sku",
+          "type": "str"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "state",
+          "type": "str"
+        },
+        {
+          "name": "expires_at",
+          "type": "int"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "name": "Payment",
+      "package": "domain",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "str"
+        },
+        {
+          "name": "order_id",
+          "type": "str"
+        },
+        {
+          "name": "amount",
+          "type": "int"
+        },
+        {
+          "name": "currency",
+          "type": "str"
+        },
+        {
+          "name": "status",
+          "type": "str"
+        },
+        {
+          "name": "provider_ref",
+          "type": "str"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "name": "ReturnLine",
+      "package": "domain",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "str"
+        },
+        {
+          "name": "order_line_id",
+          "type": "str"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "received",
+          "type": "int"
+        },
+        {
+          "name": "saleable",
+          "type": "int"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "name": "Refund",
+      "package": "domain",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "str"
+        },
+        {
+          "name": "payment_id",
+          "type": "str"
+        },
+        {
+          "name": "amount",
+          "type": "int"
+        },
+        {
+          "name": "status",
+          "type": "str"
+        },
+        {
+          "name": "request_key",
+          "type": "str"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "name": "CheckoutRepository",
+      "package": "ports",
+      "kind": "interface",
+      "attributes": [],
+      "methods": [
+        {
+          "name": "find_order",
+          "parameters": [
+            {
+              "name": "customer_id",
+              "type": "str"
+            },
+            {
+              "name": "request_key",
+              "type": "str"
+            }
+          ],
+          "returns": "Order | None"
+        },
+        {
+          "name": "lock_inventory",
+          "parameters": [
+            {
+              "name": "skus",
+              "type": "list[str]"
+            }
+          ],
+          "returns": "list[InventoryBalance]"
+        },
+        {
+          "name": "save_order",
+          "parameters": [
+            {
+              "name": "order",
+              "type": "Order"
+            },
+            {
+              "name": "request_key",
+              "type": "str"
+            }
+          ],
+          "returns": "None"
+        },
+        {
+          "name": "enqueue_payment",
+          "parameters": [
+            {
+              "name": "order",
+              "type": "Order"
+            }
+          ],
+          "returns": "None"
+        }
+      ]
+    },
+    {
+      "name": "UnitOfWork",
+      "package": "ports",
+      "kind": "interface",
+      "attributes": [],
+      "methods": [
+        {
+          "name": "begin",
+          "parameters": [],
+          "returns": "None"
+        },
+        {
+          "name": "commit",
+          "parameters": [],
+          "returns": "None"
+        },
+        {
+          "name": "rollback",
+          "parameters": [],
+          "returns": "None"
+        }
+      ]
+    },
+    {
+      "name": "PaymentGateway",
+      "package": "ports",
+      "kind": "interface",
+      "attributes": [],
+      "methods": [
+        {
+          "name": "request_payment",
+          "parameters": [
+            {
+              "name": "order",
+              "type": "Order"
+            },
+            {
+              "name": "operation_key",
+              "type": "str"
+            }
+          ],
+          "returns": "str"
+        },
+        {
+          "name": "request_refund",
+          "parameters": [
+            {
+              "name": "refund",
+              "type": "Refund"
+            }
+          ],
+          "returns": "str"
+        }
+      ]
+    },
+    {
+      "name": "CheckoutService",
+      "package": "application",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "repository",
+          "type": "CheckoutRepository"
+        },
+        {
+          "name": "uow",
+          "type": "UnitOfWork"
+        }
+      ],
+      "methods": [
+        {
+          "name": "place_order",
+          "parameters": [
+            {
+              "name": "customer_id",
+              "type": "str"
+            },
+            {
+              "name": "request_key",
+              "type": "str"
+            },
+            {
+              "name": "lines",
+              "type": "list[OrderLine]"
+            }
+          ],
+          "returns": "Order"
+        }
+      ]
+    },
+    {
+      "name": "PaymentService",
+      "package": "application",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "gateway",
+          "type": "PaymentGateway"
+        },
+        {
+          "name": "uow",
+          "type": "UnitOfWork"
+        }
+      ],
+      "methods": [
+        {
+          "name": "initiate",
+          "parameters": [
+            {
+              "name": "order",
+              "type": "Order"
+            },
+            {
+              "name": "operation_key",
+              "type": "str"
+            }
+          ],
+          "returns": "str"
+        }
+      ]
+    },
+    {
+      "name": "ReturnService",
+      "package": "application",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "uow",
+          "type": "UnitOfWork"
+        }
+      ],
+      "methods": [
+        {
+          "name": "inspect",
+          "parameters": [
+            {
+              "name": "line",
+              "type": "ReturnLine"
+            },
+            {
+              "name": "received",
+              "type": "int"
+            },
+            {
+              "name": "saleable",
+              "type": "int"
+            }
+          ],
+          "returns": "ReturnLine"
+        }
+      ]
+    },
+    {
+      "name": "CheckoutController",
+      "package": "presentation",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "service",
+          "type": "CheckoutService"
+        }
+      ],
+      "methods": [
+        {
+          "name": "submit",
+          "parameters": [
+            {
+              "name": "customer_id",
+              "type": "str"
+            },
+            {
+              "name": "request_key",
+              "type": "str"
+            },
+            {
+              "name": "lines",
+              "type": "list[OrderLine]"
+            }
+          ],
+          "returns": "Order"
+        }
+      ]
+    },
+    {
+      "name": "SqlCheckoutRepository",
+      "package": "infrastructure",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "session",
+          "type": "object"
+        }
+      ],
+      "methods": [
+        {
+          "name": "find_order",
+          "parameters": [
+            {
+              "name": "customer_id",
+              "type": "str"
+            },
+            {
+              "name": "request_key",
+              "type": "str"
+            }
+          ],
+          "returns": "Order | None"
+        },
+        {
+          "name": "lock_inventory",
+          "parameters": [
+            {
+              "name": "skus",
+              "type": "list[str]"
+            }
+          ],
+          "returns": "list[InventoryBalance]"
+        },
+        {
+          "name": "save_order",
+          "parameters": [
+            {
+              "name": "order",
+              "type": "Order"
+            },
+            {
+              "name": "request_key",
+              "type": "str"
+            }
+          ],
+          "returns": "None"
+        },
+        {
+          "name": "enqueue_payment",
+          "parameters": [
+            {
+              "name": "order",
+              "type": "Order"
+            }
+          ],
+          "returns": "None"
+        }
+      ]
+    },
+    {
+      "name": "SqlUnitOfWork",
+      "package": "infrastructure",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "session",
+          "type": "object"
+        }
+      ],
+      "methods": [
+        {
+          "name": "begin",
+          "parameters": [],
+          "returns": "None"
+        },
+        {
+          "name": "commit",
+          "parameters": [],
+          "returns": "None"
+        },
+        {
+          "name": "rollback",
+          "parameters": [],
+          "returns": "None"
+        }
+      ]
+    },
+    {
+      "name": "ProviderPaymentAdapter",
+      "package": "infrastructure",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "client",
+          "type": "object"
+        }
+      ],
+      "methods": [
+        {
+          "name": "request_payment",
+          "parameters": [
+            {
+              "name": "order",
+              "type": "Order"
+            },
+            {
+              "name": "operation_key",
+              "type": "str"
+            }
+          ],
+          "returns": "str"
+        },
+        {
+          "name": "request_refund",
+          "parameters": [
+            {
+              "name": "refund",
+              "type": "Refund"
+            }
+          ],
+          "returns": "str"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "source": "Order",
+      "target": "OrderLine",
+      "type": "Association",
+      "label": "contains",
+      "source_multiplicity": "1",
+      "target_multiplicity": "1..*"
+    },
+    {
+      "source": "OrderLine",
+      "target": "ProductVariant",
+      "type": "Association",
+      "label": "identifies",
+      "source_multiplicity": "0..*",
+      "target_multiplicity": "1"
+    },
+    {
+      "source": "InventoryBalance",
+      "target": "ProductVariant",
+      "type": "Association",
+      "label": "balances",
+      "source_multiplicity": "1",
+      "target_multiplicity": "1"
+    },
+    {
+      "source": "Reservation",
+      "target": "Order",
+      "type": "Association",
+      "label": "holds for",
+      "source_multiplicity": "0..*",
+      "target_multiplicity": "1"
+    },
+    {
+      "source": "Reservation",
+      "target": "ProductVariant",
+      "type": "Association",
+      "label": "allocates",
+      "source_multiplicity": "0..*",
+      "target_multiplicity": "1"
+    },
+    {
+      "source": "Payment",
+      "target": "Order",
+      "type": "Association",
+      "label": "attempt for",
+      "source_multiplicity": "0..*",
+      "target_multiplicity": "1"
+    },
+    {
+      "source": "ReturnLine",
+      "target": "OrderLine",
+      "type": "Association",
+      "label": "original line",
+      "source_multiplicity": "0..*",
+      "target_multiplicity": "1"
+    },
+    {
+      "source": "Refund",
+      "target": "Payment",
+      "type": "Association",
+      "label": "remedies",
+      "source_multiplicity": "0..*",
+      "target_multiplicity": "1"
+    },
+    {
+      "source": "CheckoutController",
+      "target": "CheckoutService",
+      "type": "Dependency",
+      "label": "calls",
+      "source_multiplicity": "",
+      "target_multiplicity": ""
+    },
+    {
+      "source": "CheckoutService",
+      "target": "CheckoutRepository",
+      "type": "Dependency",
+      "label": "uses",
+      "source_multiplicity": "",
+      "target_multiplicity": ""
+    },
+    {
+      "source": "CheckoutService",
+      "target": "UnitOfWork",
+      "type": "Dependency",
+      "label": "transaction",
+      "source_multiplicity": "",
+      "target_multiplicity": ""
+    },
+    {
+      "source": "CheckoutService",
+      "target": "Order",
+      "type": "Dependency",
+      "label": "creates",
+      "source_multiplicity": "",
+      "target_multiplicity": ""
+    },
+    {
+      "source": "PaymentService",
+      "target": "PaymentGateway",
+      "type": "Dependency",
+      "label": "calls",
+      "source_multiplicity": "",
+      "target_multiplicity": ""
+    },
+    {
+      "source": "PaymentService",
+      "target": "UnitOfWork",
+      "type": "Dependency",
+      "label": "transaction",
+      "source_multiplicity": "",
+      "target_multiplicity": ""
+    },
+    {
+      "source": "ReturnService",
+      "target": "ReturnLine",
+      "type": "Dependency",
+      "label": "validates",
+      "source_multiplicity": "",
+      "target_multiplicity": ""
+    },
+    {
+      "source": "ReturnService",
+      "target": "UnitOfWork",
+      "type": "Dependency",
+      "label": "transaction",
+      "source_multiplicity": "",
+      "target_multiplicity": ""
+    },
+    {
+      "source": "SqlCheckoutRepository",
+      "target": "CheckoutRepository",
+      "type": "Realization",
+      "label": "implements",
+      "source_multiplicity": "",
+      "target_multiplicity": ""
+    },
+    {
+      "source": "SqlUnitOfWork",
+      "target": "UnitOfWork",
+      "type": "Realization",
+      "label": "implements",
+      "source_multiplicity": "",
+      "target_multiplicity": ""
+    },
+    {
+      "source": "ProviderPaymentAdapter",
+      "target": "PaymentGateway",
+      "type": "Realization",
+      "label": "implements",
+      "source_multiplicity": "",
+      "target_multiplicity": ""
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "model_code_parity": {
+    "classes": 18,
+    "methods": 27
+  },
+  "checked_parity": [
+    "classes",
+    "attributes and types",
+    "method parameter names and types",
+    "return types",
+    "port Protocol declarations",
+    "concrete realization bases"
+  ],
+  "scenarios": [
+    "reserve reduces availability",
+    "oversell rejected without mutation",
+    "release restores availability",
+    "agreed discounted merchandise total",
+    "inspection separates accepted from saleable",
+    "invalid inspection rejected"
+  ],
+  "status": "passed",
+  "scope": "design scaffold; no SQL/provider integration claim"
+}

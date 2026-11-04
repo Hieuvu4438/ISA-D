@@ -1,0 +1,61 @@
+{
+  "measured_at_utc": "2026-10-21T15:52:54.607028+00:00",
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cpu_count": 20,
+    "fastapi": "0.115.0",
+    "sqlalchemy": "2.0.35",
+    "sklearn": "1.6.1"
+  },
+  "protocol": {
+    "transport": "FastAPI TestClient/ASGI in-process",
+    "database": "SQLite file, BEGIN IMMEDIATE",
+    "catalogue_products": 8,
+    "variants": 43,
+    "concurrent_clients": 1,
+    "warmup_requests": 5,
+    "timing": "perf_counter wall clock; excludes client setup and seed; includes API parsing/DB/serialization",
+    "limitations": "Synthetic catalogue and local filesystem. Excludes TCP/TLS, browser, external provider, Docker/PostgreSQL and 100-session NFR load.",
+    "checkout_warmup": 5
+  },
+  "results": {
+    "catalogue_filter": {
+      "n": 50,
+      "successes": 50,
+      "min_ms": 7.009,
+      "p50_ms": 7.538,
+      "p95_ms": 8.387,
+      "max_ms": 30.781,
+      "mean_ms": 8.047
+    },
+    "ai_hybrid_search": {
+      "n": 50,
+      "successes": 50,
+      "min_ms": 8.143,
+      "p50_ms": 8.729,
+      "p95_ms": 10.235,
+      "max_ms": 23.792,
+      "mean_ms": 9.116
+    },
+    "cart_read": {
+      "n": 50,
+      "successes": 50,
+      "min_ms": 2.796,
+      "p50_ms": 2.997,
+      "p95_ms": 3.616,
+      "max_ms": 21.994,
+      "mean_ms": 3.461
+    },
+    "checkout_allocation": {
+      "n": 20,
+      "successes": 20,
+      "min_ms": 9.512,
+      "p50_ms": 10.046,
+      "p95_ms": 11.063,
+      "max_ms": 11.226,
+      "mean_ms": 10.145
+    }
+  }
+}

@@ -120,13 +120,26 @@ public class FashionPlugin implements VPPlugin {
         s.setBounds(Integer.parseInt(v[4]),Integer.parseInt(v[5]),Integer.parseInt(v[6]),Integer.parseInt(v[7]));
         s.resetCaption();
         shapes.put(v[1],s);
-        if(v[2].equals("System"))s.sendToBack();
+        if(v[2].equals("System")||v[2].equals("Package"))s.sendToBack();
+        if(m instanceof IClass&&v[3].startsWith("ports."))((IClass)m).addStereotype("interface");
         if(v.length>9&&!v[9].isEmpty()){
           if(partitions.containsKey(v[9])){swimlane.addChild(m);partitions.get(v[9]).addContainedElement(m);cells.get(v[9]).addChild(s);}
           else{shapes.get(v[9]).getModelElement().addChild(m);shapes.get(v[9]).addChild(s);}
           s.setBounds(Integer.parseInt(v[4]),Integer.parseInt(v[5]),Integer.parseInt(v[6]),Integer.parseInt(v[7]));s.resetCaption();
         }
         if(v.length>8&&!v[8].isEmpty()) {for(String a:v[8].split(";")){String[] av=a.split(":",2);boolean exists=false;for(IAttribute at:((IClass)m).toAttributeArray())if(at.getName().equals(av[0]))exists=true;if(!exists){IAttribute at=((IClass)m).createAttribute();at.setName(av[0]);if(av.length>1)at.setType(av[1]);}}}
+      } else if(v[0].equals("O")){
+        IClass owner=(IClass)shapes.get(v[1]).getModelElement();
+        IOperation operation=owner.getOperationByName(v[2]);
+        if(operation==null){
+          operation=owner.createOperation();operation.setName(v[2]);
+          operation.setVisibility(IOperation.VISIBILITY_PUBLIC);
+          operation.setReturnType(v[3]);
+          if(v.length>4&&!v[4].isEmpty())for(String parameter:v[4].split(";")){
+            String[] part=parameter.split(":",2);IParameter p=operation.createParameter();
+            p.setName(part[0]);p.setType(part[1]);
+          }
+        }
       } else if(v[0].equals("R")){
         IModelElement m=model(v[2],header[0]+"_"+v[1],v[5].replace("\\n","\n"));
         ((IRelationship)m).setFrom(shapes.get(v[3]).getModelElement());((IRelationship)m).setTo(shapes.get(v[4]).getModelElement());
@@ -148,6 +161,11 @@ public class FashionPlugin implements VPPlugin {
   void finish(List<String> lines,Map<String,IShapeUIModel> shapes,IDiagramUIModel d,String[] header)throws Exception{
     ApplicationManager app=ApplicationManager.instance();
     for(String line:lines){String[] values=line.split("\t",-1);if(values[0].equals("N")){IShapeUIModel shape=shapes.get(values[1]);shape.getModelElement().setName(values[3].replace("\\n","\n"));shape.resetCaption();}}
+    for(String line:lines){String[] values=line.split("\t",-1);if(values[0].equals("H")){
+      IClassUIModel view=(IClassUIModel)shapes.get(values[1]);IClass c=(IClass)view.getModelElement();
+      view.setHiddenAttributeModels(c.toAttributeArray());view.setHiddenOperationModels(c.toOperationArray());view.resetCaption();
+      view.setShowAttributeType(0);view.setShowOperationType(0);view.setShowEllipsisForUnshownMembers(0);view.resetCaption();
+    }}
     app.getProjectManager().getProject().setName("Atelier Fashion Ecommerce");
     app.getProjectManager().saveProjectAs(ROOT.resolve("diagrams/AtelierFashion.vpp").toFile());
     ExportDiagramAsImageOption opt=new ExportDiagramAsImageOption(ExportDiagramAsImageOption.IMAGE_TYPE_PNG);opt.setScale(2);

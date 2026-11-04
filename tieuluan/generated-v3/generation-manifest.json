@@ -1,0 +1,22 @@
+{
+  "model_sha256": "955bdd641cebe815b406d06f4fb1fe2e06352a8fd1335ccbe037a2028699c61b",
+  "class_count": 18,
+  "method_count": 27,
+  "implemented_template_methods": [
+    "InventoryBalance.available",
+    "InventoryBalance.reserve",
+    "InventoryBalance.release",
+    "OrderLine.net_total",
+    "Order.merchandise_total",
+    "CheckoutController.submit",
+    "PaymentService.initiate",
+    "ReturnService.inspect"
+  ],
+  "files": {
+    "generated-v3\\atelier_design\\domain.py": "a85145c7adeb93a14f5ecedb111860debdf489b154a4701a82b40734046086f6",
+    "generated-v3\\atelier_design\\ports.py": "0b27e2558cb3ef31241750900a4ac4d523064325ff933c46eb2af16bdf25d7f0",
+    "generated-v3\\atelier_design\\application.py": "2fa63bb938aa8c2f2adb1b763e1a1297cce69f6ac391c220d18912616052bdbf",
+    "generated-v3\\atelier_design\\presentation.py": "5b34f387c172444068c1124533e4df32f42131fafd4465f3ef0de7b3446d5a02",
+    "generated-v3\\atelier_design\\infrastructure.py": "2829780877f3a16a3c330f70bd981d2a2a290432aac65a1720ccbb1f4c02c19a"
+  }
+}

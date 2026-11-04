@@ -22,13 +22,13 @@ Figure~\ref{fig:order-state} describes \emph{order fulfilment}, not every financ
 \caption{Order transition conditions and effects}\label{tab:order-transitions}\\
 \toprule Event & Allowed source and guard & Result and invariant \\\midrule\endfirsthead
 \toprule Event & Allowed source and guard & Result and invariant \\\midrule\endhead
-verifiedCapture & PendingPayment; matching trusted capture; hold still active & Enter Confirmed; retain allocations for fulfilment and remove the initial payment expiry condition.\\
+verifiedCapture & PendingPayment; matching trusted capture; active hold; current time before deadline & Enter Confirmed; retain allocations for fulfilment and remove the initial payment expiry condition.\\
 startPacking & Confirmed; verified payment and sufficient active allocation & Enter Packing under a lock/version check; a competing cancellation cannot also win.\\
 dispatch & Packing; SKU checks complete; shipment reference confirmed & Enter Shipped; decrement saleable on-hand and reserved by the dispatched quantities once.\\
 verifiedDelivery & Shipped; validated carrier evidence & Enter Delivered; store delivery time used by the return policy.\\
 closeFailure & Shipped; Customer Service authorises permanent non-delivery using verified carrier evidence & Enter DeliveryFailed; schedule captured-funds refund independently. Consumed stock is not automatically restored.\\
 cancel & PendingPayment or Confirmed; packing has not begun & Enter Cancelled; release active stock allocation; separately cancel unresolved payment or request refund of captured funds.\\
-holdExpired & PendingPayment; initial 15-minute deadline passed & Enter Expired; release active holds once; reconcile provider status and compensate any late capture.\\
+holdExpired & PendingPayment; current time at or after initial 15-minute deadline & Enter Expired; release active holds once; reconcile provider status and compensate any late capture.\\
 \bottomrule
 \end{longtable}
 

@@ -1,0 +1,11 @@
+class ReturnLine(Identity, Base):
+    __tablename__ = 'return_lines'
+    request_id = Column(ForeignKey('return_requests.id'), nullable=False, index=True)
+    order_line_id = Column(ForeignKey('order_lines.id'), nullable=False)
+    quantity = Column(Integer, nullable=False)
+    received = Column(Integer, default=0, nullable=False)
+    accepted = Column(Integer, default=0, nullable=False)
+    saleable = Column(Integer, default=0, nullable=False)
+    replacement_sku = Column(ForeignKey('variants.sku'))
+    ordinals = Column(JSON, nullable=False)
+    __table_args__ = (UniqueConstraint('request_id', 'order_line_id'), CheckConstraint('quantity > 0 AND saleable >= 0 AND saleable <= accepted AND accepted <= received AND received <= quantity'))

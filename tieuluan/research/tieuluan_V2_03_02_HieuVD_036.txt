@@ -1,0 +1,4224 @@
+POSTS AND TELECOMMUNICATIONS
+INSTITUTE OF TECHNOLOGY
+PTIT
+⋄
+INFORMATION SYSTEM ANALYSIS
+AND DESIGN
+COURSE REPORT – VERSION 2
+ATELIER FASHION
+Ecommerce Information System
+Requirements Identiﬁcation, Requirements Analysis,
+System Design, and AI for Ecommerce
+Lecturer / Giang vien: Tran Dinh Que
+Student / Sinh vien:
+Vu Dinh Hieu
+Student ID / MSV:
+B23DCCE036
+Hanoi, 2026
+
+Abstract
+Fashion ecommerce requires the same size and colour identity to remain consistent from
+product discovery to warehouse picking and post-purchase service. This report speciﬁes
+Atelier Fashion, a ﬁctional direct-to-consumer retailer transitioning from disconnected cat-
+alogue, order, and inventory records to an integrated information system. The analysis
+establishes business activities, stakeholders, information needs, functional and nonfunc-
+tional requirements, priorities, and business rules.
+UML models describe actor goals,
+workﬂow responsibilities, transaction lifecycles, and domain relationships. The proposed
+design separates product designs from sellable variants, temporary carts from inventory
+reservations, and order fulﬁlment from payment and refund status. It uses immutable
+order snapshots, atomic stock allocation, authenticated provider notiﬁcations, and ex-
+plicit return inspection to address overselling and inconsistent ﬁnancial records.
+The
+report deﬁnes acceptance scenarios and requirement traceability for later implementation.
+Version 2 adds AI-assisted discovery and recommendations with a reproducible synthetic-
+catalogue retrieval experiment. A separately packaged full-stack implementation supplies
+customer/staﬀinterfaces, relational persistence and provider adapters. Selected local in-
+tegration/browser tests and API timings are reported; unconﬁgured external integrations
+and production targets remain unveriﬁed.
+i
+
+Contents
+Abstract
+i
+1
+Introduction and Method
+1
+1.1
+Problem and purpose . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1
+1.2
+Evidence and limitations . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1
+1.3
+Analytical approach and theoretical foundation
+. . . . . . . . . . . . . . .
+1
+1.4
+Scope assumptions
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2
+1.5
+Version 2 development and reading guide . . . . . . . . . . . . . . . . . . .
+2
+2
+Requirements Identiﬁcation
+4
+2.1
+Business background . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+2.2
+Current business activities and information . . . . . . . . . . . . . . . . . .
+4
+2.3
+Stakeholders and needs . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+2.4
+Information catalogue
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6
+2.5
+Problems, causes, and proposed responses
+. . . . . . . . . . . . . . . . . .
+7
+2.6
+Proposed system, boundary, and objectives . . . . . . . . . . . . . . . . . .
+8
+2.6.1
+Feasibility and delivery approach
+. . . . . . . . . . . . . . . . . . .
+8
+2.7
+Elicitation and validation plan . . . . . . . . . . . . . . . . . . . . . . . . .
+9
+2.8
+Functional requirements and priorities
+. . . . . . . . . . . . . . . . . . . .
+9
+2.9
+Nonfunctional requirements
+. . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+2.10 Business rules and invariants . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+3
+Requirements Analysis
+14
+3.1
+Actors and use case scope
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+3.2
+Use case catalogue
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+15
+3.3
+Detailed use case speciﬁcations
+. . . . . . . . . . . . . . . . . . . . . . . .
+16
+3.3.1
+UC01: Browse fashion catalogue . . . . . . . . . . . . . . . . . . . .
+16
+3.3.2
+UC02: Manage account . . . . . . . . . . . . . . . . . . . . . . . . .
+17
+ii
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+3.3.3
+UC03: Manage variant cart
+. . . . . . . . . . . . . . . . . . . . . .
+18
+3.3.4
+UC04: Place order
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+3.3.5
+UC05: Reconcile payment event . . . . . . . . . . . . . . . . . . . .
+20
+3.3.6
+UC06: Track order . . . . . . . . . . . . . . . . . . . . . . . . . . .
+20
+3.3.7
+UC07: Cancel order . . . . . . . . . . . . . . . . . . . . . . . . . . .
+20
+3.3.8
+UC08: Request return or exchange
+. . . . . . . . . . . . . . . . . .
+21
+3.3.9
+UC09: Maintain catalogue . . . . . . . . . . . . . . . . . . . . . . .
+21
+3.3.10 UC10: Receive and adjust stock . . . . . . . . . . . . . . . . . . . .
+21
+3.3.11 UC11: Fulﬁl paid order . . . . . . . . . . . . . . . . . . . . . . . . .
+21
+3.3.12 UC12: Reconcile delivery event
+. . . . . . . . . . . . . . . . . . . .
+22
+3.3.13 UC13: Inspect return and allocate exchange . . . . . . . . . . . . .
+22
+3.3.14 UC14: Process refund
+. . . . . . . . . . . . . . . . . . . . . . . . .
+22
+3.3.15 UC15–UC18: Supporting services . . . . . . . . . . . . . . . . . . .
+22
+3.4
+Operational use case views . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23
+3.5
+Supporting activity and swimlane models . . . . . . . . . . . . . . . . . . .
+26
+3.6
+Order lifecycle and transaction states . . . . . . . . . . . . . . . . . . . . .
+29
+3.7
+Domain concepts and analysis class models . . . . . . . . . . . . . . . . . .
+32
+3.8
+Cross-model consistency . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+40
+4
+System Design
+41
+4.1
+Architecture and responsibility allocation . . . . . . . . . . . . . . . . . . .
+41
+4.2
+Checkout transaction and interaction design . . . . . . . . . . . . . . . . .
+43
+4.3
+Provider callback and compensation design . . . . . . . . . . . . . . . . . .
+45
+4.4
+Relational mapping and data integrity
+. . . . . . . . . . . . . . . . . . . .
+47
+4.5
+Stock and money examples . . . . . . . . . . . . . . . . . . . . . . . . . . .
+49
+4.6
+Interface behaviour and access design . . . . . . . . . . . . . . . . . . . . .
+49
+4.7
+Deployment, recovery, and operational reporting . . . . . . . . . . . . . . .
+50
+5
+AI for Fashion Ecommerce
+53
+5.1
+Business motivation and candidate applications
+. . . . . . . . . . . . . . .
+53
+5.2
+Version 2 requirements and use case extension . . . . . . . . . . . . . . . .
+54
+5.3
+Algorithms, alternatives, and selection rationale . . . . . . . . . . . . . . .
+56
+5.3.1
+Text retrieval: lexical baseline and learned representations
+. . . . .
+56
+5.3.2
+Image and voice input
+. . . . . . . . . . . . . . . . . . . . . . . . .
+56
+5.3.3
+Recommendations and grounded assistance . . . . . . . . . . . . . .
+57
+iii
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+5.4
+Logical architecture, data, and trust boundaries . . . . . . . . . . . . . . .
+57
+5.5
+Executed local experiment and reproducibility . . . . . . . . . . . . . . . .
+58
+5.5.1
+Dataset and protocol . . . . . . . . . . . . . . . . . . . . . . . . . .
+58
+5.6
+Evaluation gates and operational limitations . . . . . . . . . . . . . . . . .
+60
+6
+System Implementation, Interface, and Measured Results
+61
+6.1
+Implemented scope and evidence categories . . . . . . . . . . . . . . . . . .
+61
+6.2
+Code organisation and transaction implementation
+. . . . . . . . . . . . .
+62
+6.3
+Customer interface and workﬂow
+. . . . . . . . . . . . . . . . . . . . . . .
+63
+6.4
+Operational interface and reporting . . . . . . . . . . . . . . . . . . . . . .
+68
+6.5
+Executed tests and measured API timings
+. . . . . . . . . . . . . . . . . .
+70
+6.6
+Unexecuted integrations and reproducible delivery . . . . . . . . . . . . . .
+71
+7
+Traceability and Validation
+72
+7.1
+Validation approach and evidence status
+. . . . . . . . . . . . . . . . . . .
+72
+7.2
+Functional requirement traceability . . . . . . . . . . . . . . . . . . . . . .
+72
+7.3
+Nonfunctional veriﬁcation plan
+. . . . . . . . . . . . . . . . . . . . . . . .
+75
+7.4
+Critical scenario walkthroughs . . . . . . . . . . . . . . . . . . . . . . . . .
+76
+7.4.1
+Last unit and multi-line atomicity . . . . . . . . . . . . . . . . . . .
+76
+7.4.2
+Payment capture versus hold expiry . . . . . . . . . . . . . . . . . .
+77
+7.4.3
+Cancellation versus packing
+. . . . . . . . . . . . . . . . . . . . . .
+77
+7.4.4
+Partial returns, discounts, and duplicate receipts . . . . . . . . . . .
+77
+7.5
+Requirement quality review and change control
+. . . . . . . . . . . . . . .
+77
+8
+Conclusion and Limitations
+78
+A Visual Paradigm Modelling and Reproduction Guide
+79
+A.1 Native project and workﬂow . . . . . . . . . . . . . . . . . . . . . . . . . .
+79
+A.2 Purpose, content, and construction by diagram . . . . . . . . . . . . . . . .
+79
+A.3 Local automation and report rebuild
+. . . . . . . . . . . . . . . . . . . . .
+83
+B Sources and Assumption Register
+84
+B.1 Theory and commercial references . . . . . . . . . . . . . . . . . . . . . . .
+84
+B.2 Assumptions to conﬁrm
+. . . . . . . . . . . . . . . . . . . . . . . . . . . .
+84
+C Version 2 Operational Decisions and Reproduction
+85
+C.1 Boundary decisions and unresolved-event handling . . . . . . . . . . . . . .
+85
+iv
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+C.2 Executable experiment and evidence boundary . . . . . . . . . . . . . . . .
+87
+C.3 Migration and implementation sequence
+. . . . . . . . . . . . . . . . . . .
+88
+References
+89
+v
+
+List of Figures
+3.1
+Customer services and the external payment boundary, created in Visual
+Paradigm. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+15
+3.2
+Product discovery with guarded alternatives and explicit merge nodes for
+retries. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17
+3.3
+Checkout, stock allocation, hosted payment, and veriﬁed event processing
+by responsibility.
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+3.4
+Catalogue, warehouse, and delivery responsibilities. . . . . . . . . . . . . .
+24
+3.5
+Customer service, ﬁnance, management, and access administration.
+. . . .
+25
+3.6
+Transaction notices, optional reviews, and manual ﬁnancial reconciliation. .
+26
+3.7
+Receiving saleable stock with validation and duplicate protection. . . . . .
+27
+3.8
+Return inspection and controlled restoration of saleable stock. . . . . . . .
+28
+3.9
+Commercial resolution after inspection: refund or reserved exchange.
+. . .
+29
+3.10 Order fulﬁlment lifecycle; money and returns have separate states. . . . . .
+30
+3.11 Catalogue, size charts, SKU variants, and warehouse inventory. . . . . . . .
+33
+3.12 Customers, carts, committed order lines, and address snapshots. . . . . . .
+35
+3.13 Stock reservations are explicit commitments and are independent of carts. .
+37
+3.14 Independent payment, shipment, return, and exchange concepts. . . . . . .
+39
+4.1
+Application modules, durable work processing, and external service adapters. 42
+4.2
+Successful checkout: commit order, stock holds, and durable work before
+the provider call.
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+44
+4.3
+Durable callback receipt, guarded processing, and optional late-payment
+compensation. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+46
+4.4
+Deployment topology, provider callbacks, and backups. . . . . . . . . . . .
+51
+5.1
+Proposed advisory discovery pipeline; transaction authority remains in
+checkout. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+58
+6.1
+Implemented desktop collection interface, captured at 1440 by 1000 pixels
+with synthetic catalogue data. . . . . . . . . . . . . . . . . . . . . . . . . .
+64
+vi
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+6.2
+Implemented storefront at 390 by 844 pixels; this is a real browser capture.
+65
+6.3
+Exact size/colour selection resolves one SKU; alternatives and the size chart
+remain accessible. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+66
+6.4
+Implemented quote consent: original SKU, recipient, shipping and total
+are shown before placing an order. . . . . . . . . . . . . . . . . . . . . . . .
+67
+6.5
+Order status after a locally processed mock capture; ﬁnancial and delivery
+states remain distinct.
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+68
+6.6
+Warehouse interface with SKU ﬁltering and distinct stock measures. Values
+are persisted synthetic data. . . . . . . . . . . . . . . . . . . . . . . . . . .
+69
+6.7
+Implemented ﬁnancial reporting over saved demo events; net cash is explic-
+itly distinguished from proﬁt.
+. . . . . . . . . . . . . . . . . . . . . . . . .
+70
+vii
+
+List of Tables
+2.1
+Business activities and information dependencies . . . . . . . . . . . . . . .
+4
+2.2
+Stakeholders, responsibilities, and needs
+. . . . . . . . . . . . . . . . . . .
+5
+2.3
+Information catalogue and ownership . . . . . . . . . . . . . . . . . . . . .
+6
+2.4
+Problem analysis
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+2.5
+Functional requirement baseline . . . . . . . . . . . . . . . . . . . . . . . .
+9
+2.6
+Nonfunctional requirements and veriﬁcation methods . . . . . . . . . . . .
+11
+2.7
+Business rule baseline . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+3.1
+Actor goals and requirement coverage . . . . . . . . . . . . . . . . . . . . .
+15
+3.2
+Order transition conditions and eﬀects
+. . . . . . . . . . . . . . . . . . . .
+30
+4.1
+Design responsibilities and boundaries
+. . . . . . . . . . . . . . . . . . . .
+43
+4.2
+Core relational entities and constraints . . . . . . . . . . . . . . . . . . . .
+47
+5.1
+Candidate AI applications and domain-speciﬁc decisions
+. . . . . . . . . .
+53
+5.2
+AI extension requirements, goals, and acceptance evidence
+. . . . . . . . .
+54
+5.3
+Executed retrieval results on twelve authored queries
+. . . . . . . . . . . .
+59
+5.4
+Proposed AI quality gates before a production pilot . . . . . . . . . . . . .
+60
+6.1
+Application components and implementation status . . . . . . . . . . . . .
+61
+6.2
+Measured local in-process API timings; milliseconds, not a production load
+benchmark . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+71
+7.1
+Complete functional traceability and acceptance outcomes
+. . . . . . . . .
+72
+7.2
+Nonfunctional requirement evidence to collect before release
+. . . . . . . .
+75
+A.1 Diagram construction and review guide . . . . . . . . . . . . . . . . . . . .
+80
+C.1 Payment-event decisions under the original order lock . . . . . . . . . . . .
+85
+C.2 Stock and refund decisions for exceptional outcomes . . . . . . . . . . . . .
+86
+viii
+
+Chapter 1
+Introduction and Method
+1.1
+Problem and purpose
+An online clothing purchase commits to a speciﬁc garment variant, not merely a product
+photograph. A shirt design can have several colour and size combinations, each with its
+own stock availability. An information system that records only the design cannot reliably
+decide whether a selected variant can be sold, picked, or exchanged. The purpose of this
+report is to identify and analyse the requirements for an integrated fashion ecommerce
+system and translate those requirements into a coherent design.
+The proposed system is called Atelier Fashion Ecommerce. Atelier Fashion is a ﬁctional re-
+tailer that owns its merchandise and sells directly to customers. Its commercial objective
+is to support dependable purchases and after-sales service while giving staﬀa consistent
+view of catalogue, inventory, orders, and ﬁnancial events. The study emphasises correct-
+ness at the boundaries between business processes: checkout and payment, payment and
+packing, and return inspection and stock restoration.
+1.2
+Evidence and limitations
+No interviews, warehouse observations, production measurements, or institution-speciﬁc
+marking rubric were provided.
+Accordingly, the as-is situation is a plausible scenario
+for analysis; every numerical target and policy below is a proposed assumption requiring
+stakeholder approval before implementation. External documentation supports modelling
+principles and integration patterns, not claims that a real organisation already uses the
+proposed design. This distinction prevents imagined survey ﬁndings or achieved beneﬁts
+from being presented as evidence.
+1.3
+Analytical approach and theoretical foundation
+Requirements identiﬁcation establishes the business problem, system boundary, stake-
+holder goals, and information that must be available.
+Requirements analysis resolves
+ambiguities and expresses observable behaviour through use cases, workﬂows, domain
+1
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+concepts, and rules. System design then introduces technical responsibilities, persistence
+structures, interfaces, and transaction mechanisms.
+A database table is therefore not
+automatically an analysis class, and an internal service is not automatically an external
+actor.
+UML 2.5.1 is the normative reference for UML notation[1]. This report applies its con-
+cepts as follows. Actors represent roles outside the software boundary. Use cases describe
+goals that yield observable value.
+An include relationship points from the including
+use case to mandatory reused behaviour; it does not express chronological order. Actor
+generalisation means the specialised role can participate in the general role’s interac-
+tions. Activities model control and responsibility; mutually exclusive decision branches
+carry guards, and alternative paths rejoin at merge nodes. State machines describe valid
+event-driven changes for a particular object. Class associations state domain links and
+multiplicities rather than arbitrary data ﬂow.
+Shopify’s public model illustrates the practical distinction between a parent product and
+a size/colour variant, with variant-level commercial information and inventory links[2,
+3]. This supports the choice to make SKU identity central to Atelier Fashion. It does
+not require adopting Shopify or copying its complete data schema. Stripe’s documented
+payment and event behaviours motivate separate payment status, callback veriﬁcation,
+and retry handling[4, 5, 6]. A production payment provider must still be selected for the
+retailer’s operating market.
+1.4
+Scope assumptions
+The ﬁrst release supports one retailer, one warehouse, VND prices, and one shipment
+per order. Visitors may browse; authenticated customers may maintain a cart, check
+out, inspect their own orders, cancel eligible orders, and request returns or exchanges.
+Online prepaid payment is supported through a hosted provider interface. Staﬀmaintain
+catalogue data, receive stock, pack orders, inspect returns, reconcile refunds, and review
+reports. Size charts are provided as reference information; automated body-measurement
+prediction is outside scope.
+The retailer proposes a fourteen-day return request window from conﬁrmed delivery, sub-
+ject to item condition and disclosed product exclusions. An exchange is limited to an
+alternative size or colour of the same product with the same agreed item price.
+Ex-
+changes to a diﬀerent product or price are handled as a return/refund followed by a new
+purchase. These are case policies, not asserted universal ecommerce rules or legal conclu-
+sions. Guest checkout, cash on delivery, seller onboarding, seller settlement, international
+tax calculation, manufacturing, and procurement accounting are outside the ﬁrst release.
+1.5
+Version 2 development and reading guide
+Version 2 retains the Atelier Fashion business boundary, FR01–FR20, UC01–UC18, and
+the eighteen core UML views. It strengthens the design with an explicit AI extension
+baseline, candidate-model comparison, multimodal search design, advisory recommenda-
+tion workﬂow, reproducible local retrieval experiment, and operational decision tables. A
+2
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+separately packaged full-stack application implements the local retail workﬂows and op-
+tional external-service adapters. These additions address discovery and decision support
+without granting a probabilistic model authority over stock, payment, or refunds.
+Chapters 2 and 3 establish the business and analysis baseline; Chapter 4 speciﬁes transac-
+tion and deployment design. Chapter 5 develops AI applications and reports a small ex-
+ecuted retrieval experiment. Chapter 6 documents the implemented application, browser
+interface, selected executed tests, local API timings and unexecuted integrations. Chapter
+7 preserves the broader acceptance plan and traceability. The appendices support model
+editing, operational exception review, and reproduction. Both experiments and applica-
+tion demonstrations use authored synthetic data rather than customer records. Local
+execution does not establish production readiness or measured business improvement.
+3
+
+Chapter 2
+Requirements Identiﬁcation
+2.1
+Business background
+Atelier Fashion sells clothing and accessories through an online storefront. Merchandising
+staﬀorganise seasonal collections, categories, material descriptions, care instructions, pho-
+tographs, and size charts. Each product design has one product identiﬁer. Each sellable
+size/colour combination has one unique SKU. A blue shirt in size M and the same blue
+shirt in size L are distinct inventory items even when their listed prices match.
+The retailer earns revenue from merchandise sales. Unlike a marketplace, it owns stock
+and does not calculate commissions or seller payouts. Garment suppliers deliver stock
+to the warehouse; shipping and payment providers perform external services. Customers
+need accurate ﬁt and availability information, while internal staﬀrequire unambiguous
+item identities and evidence of what was promised at purchase.
+2.2
+Current business activities and information
+The assumed current operation uses spreadsheets, social messages, and provider portals.
+This scenario establishes design problems without claiming a measured ﬁeld study. Ta-
+ble 2.1 distinguishes current work from the capabilities proposed to improve it.
+Table 2.1: Business activities and information dependencies
+Activity
+Assumed current operation
+Proposed support
+Catalogue
+publication
+Staﬀshare product
+descriptions, images, and size
+lists in separate ﬁles.
+Maintain product designs and
+explicit SKU matrices; publish
+only complete active variants.
+Customer
+information
+Addresses are copied from
+messages into order sheets.
+Store customer-owned addresses
+and immutable delivery snapshots
+per order.
+Product
+discovery
+Customers browse listings and
+ask staﬀabout size availability.
+Filter products by category, size,
+colour, and price; display
+availability for the selected SKU.
+4
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Activity
+Assumed current operation
+Proposed support
+Cart
+preparation
+Customers assemble selections,
+sometimes using product
+names alone.
+Record exact SKU and quantity;
+clarify that carts do not reserve
+stock.
+Checkout
+Staﬀcheck stock and calculate
+totals manually.
+Recalculate authoritative prices,
+allocate stock atomically, and
+preserve the agreed total.
+Payment
+veriﬁcation
+Staﬀcompare order sheets
+with a provider portal.
+Receive veriﬁed payment events
+and reconcile unresolved
+transactions.
+Order
+fulﬁlment
+Staﬀpick from text
+descriptions and record
+dispatch separately.
+Produce SKU pick lists; block
+dispatch until veriﬁed payment
+and packing checks.
+Delivery
+tracking
+Customers ask staﬀto look up
+tracking references.
+Store one shipment reference and
+validated carrier updates per
+order.
+Returns and
+exchanges
+Requests, parcel receipt,
+refund approval, and stock
+updates are disconnected.
+Link requests to order lines;
+inspect goods before restoring
+stock or dispatching replacements.
+Management
+reporting
+Teams manually consolidate
+sales and stock sheets.
+Report SKU sales, stock, returns,
+and conﬁrmed ﬁnancial events
+with deﬁned measures.
+2.3
+Stakeholders and needs
+Stakeholder status does not imply direct use of the software. Suppliers aﬀect stock quality
+and receiving data but do not have accounts in this scope. Payment and shipping providers
+are external software actors because their interfaces exchange information with the system.
+Table 2.2: Stakeholders, responsibilities, and needs
+Stakeholder
+Responsibility
+Need and expected value
+Visitor /
+customer
+Choose garments
+and purchase
+N01: Accurate size/colour information,
+transparent totals, secure account access, and
+understandable order/return status.
+Merchandiser
+Maintain sellable
+catalogue
+N02: One source for product attributes, SKU
+uniqueness, images, size charts, prices, and
+publication state.
+Warehouse
+staﬀ
+Receive, pick, pack,
+and inspect
+N03: Available and committed stock by SKU,
+reliable pick lists, and controlled return stock
+restoration.
+5
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Stakeholder
+Responsibility
+Need and expected value
+Customer
+service
+Resolve
+cancellations and
+returns
+N04: Purchase snapshots, eligibility rules,
+delivery evidence, and auditable decisions.
+Finance staﬀ
+Reconcile
+payments and
+refunds
+N05: Provider references, veriﬁed monetary
+events, outstanding exceptions, and
+prevention of duplicate refunds.
+Manager
+Evaluate business
+performance
+N06: Consistent reporting deﬁnitions,
+SKU-level sales, return reasons, and seasonal
+stock visibility.
+Administrator
+Control access and
+conﬁguration
+N07: Role permissions, secure staﬀaccounts,
+conﬁguration versioning, and audit evidence.
+Payment
+provider
+Process funds
+externally
+N08: Order reference, agreed
+amount/currency, idempotent requests, and
+authenticated event exchange.
+Shipping
+provider
+Transport parcels
+externally
+N09: Recipient snapshot, shipment reference,
+parcel details, and tracking event exchange.
+Garment
+supplier
+Supply physical
+goods
+N10: Consistent SKU references and
+discrepancy records; coordination remains
+outside the software.
+2.4
+Information catalogue
+Master information changes over time; transaction information records a commitment or
+event; derived information is calculated from identiﬁed source records. This distinction
+explains why a proﬁle change must not rewrite a historical delivery address and why an
+edited product price must not change an existing order.
+Table 2.3: Information catalogue and ownership
+Information
+Principal data and classiﬁcation
+Owner and control
+Product and
+variant
+Product title, category, material,
+size-chart version, colour images;
+SKU, size, colour, price, active
+state. Master.
+Merchandiser; unique SKU and
+unique product/size/colour
+combination; retain referenced
+discontinued variants.
+Customer and
+address
+Account identity, contact
+information, password hash,
+address book. Master/private.
+Customer; restricted staﬀ
+access; address snapshots on
+orders are separate.
+Inventory
+SKU, on-hand quantity, reserved
+quantity, stock movement reason
+and reference. Operational.
+Warehouse; atomic updates and
+audit; no negative available
+balance.
+6
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Information
+Principal data and classiﬁcation
+Owner and control
+Cart
+Customer, exact SKU, requested
+quantity, revision. Temporary
+intention.
+Customer; no stock hold; prices
+and availability rechecked at
+checkout.
+Order and lines
+Owner, timestamp,
+recipient/address snapshot,
+SKU/title/size/colour snapshots,
+quantities, prices, discounts,
+delivery charge, total.
+Transaction.
+Order service; immutable
+commercial snapshot after
+conﬁrmation.
+Reservation
+Order/SKU quantities, expiry,
+active/consumed/released state.
+Transaction.
+Inventory service; unique
+allocation and once-only
+release/consumption.
+Payment and
+refund
+Provider object reference,
+amount, currency, status, event
+identiﬁers, refund reason.
+Transaction.
+Finance; trusted provider
+conﬁrmation and idempotency.
+Shipment
+Tracking reference, carrier,
+dispatch time, delivery events.
+Transaction.
+Warehouse/carrier integration;
+ownership checks and event
+validation.
+Return and
+exchange
+Original order line, requested
+quantity/reason, receipt and
+inspection result, replacement
+SKU or refund allocation.
+Transaction.
+Customer service and
+warehouse; cumulative quantity
+checks.
+Audit and
+reports
+Actor, action, time, before/after
+reference; daily aggregates.
+Audit/derived.
+Administrator/manager;
+restricted audit access;
+reproducible report deﬁnitions.
+2.5
+Problems, causes, and proposed responses
+Table 2.4: Problem analysis
+Problem
+Cause
+Consequence and response
+Needs
+P01 Wrong
+garment variant
+Product names replace
+size/colour SKU
+identity.
+Mis-picks and exchanges; use
+the same SKU in browsing,
+cart, order, and pick list.
+N01–03
+P02 Overselling
+Availability check and
+stock allocation occur
+separately.
+Two buyers obtain the last
+unit; allocate all order SKUs
+atomically at checkout.
+N01,03
+P03 Historical
+data drift
+Orders reference
+editable prices and
+proﬁle addresses.
+Disputes over totals/address;
+preserve purchase and delivery
+snapshots.
+N01,04
+7
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Problem
+Cause
+Consequence and response
+Needs
+P04 False paid
+status
+Browser redirects or
+manual ﬂags are
+treated as proof.
+Unpaid dispatch; verify
+provider events and reconcile
+pending payment objects.
+N03,05
+P05 Premature
+restocking
+Refund approval is
+treated as physical
+goods receipt.
+Damaged or absent items
+become sellable; restock only
+after inspection.
+N03–05
+P06 Duplicate
+ﬁnancial work
+Retries and partial
+requests lack unique
+references and quantity
+caps.
+Repeated charge/refund or
+over-return; use idempotency
+and cumulative allocations.
+N04,05
+P07 Inconsistent
+reports
+Sales, cash, and refunds
+are combined without
+deﬁnitions.
+Managers cannot reconcile
+performance; deﬁne and label
+each metric.
+N05,06
+2.6
+Proposed system, boundary, and objectives
+The proposed system integrates a public storefront, authenticated customer services, staﬀ
+operations, and controlled provider adapters. Inside the boundary are catalogue publi-
+cation, variant carts, checkout, stock reservations, order coordination, return decisions,
+refund requests, access control, and reporting. Outside are physical manufacture, parcel
+transport, the provider’s settlement process, and supplier purchasing contracts. Provider
+status is recorded and veriﬁed rather than invented by the application.
+The proposed objectives are to preserve exact SKU identity through each transaction, pre-
+vent committed stock from exceeding sellable stock, block fulﬁlment without veriﬁed pay-
+ment, maintain traceable monetary events, and make post-purchase decisions auditable.
+Success is assessed against acceptance scenarios rather than unsupported claims of a per-
+centage improvement over a nonexistent measured baseline.
+2.6.1
+Feasibility and delivery approach
+A modular web application with a transactional relational database is technically appro-
+priate for a single retailer because stock and order changes can share a local transaction.
+Hosted payment pages reduce the application’s direct handling of payment credentials.
+Operational feasibility depends on staﬀagreeing on SKU naming, barcode practice, re-
+turn inspection, and responsibility for exception queues. Economic feasibility cannot be
+proved without supplier quotations and transaction volumes; a later budget must include
+hosting, provider fees, support, security review, and staﬀtraining.
+Delivery proceeds through catalogue/SKU cleanup, customer ordering and payment, ware-
+house workﬂows, then returns and reporting. Each phase requires approved requirements,
+migration reconciliation, and acceptance review.
+A pilot warehouse count establishes
+opening stock; spreadsheets are archived and reconciled before becoming read-only. No
+estimated implementation cost or achieved return on investment is asserted.
+8
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+2.7
+Elicitation and validation plan
+The proposed elicitation methods are interviews with merchandising, warehouse, ﬁnance,
+and customer-service representatives; observation of receiving, picking, and returns; in-
+spection of anonymised order sheets and payment references; and walkthroughs of diﬃcult
+scenarios such as the last unit being purchased twice. Customer testing should focus on
+selecting unavailable sizes, understanding size charts, and distinguishing pending payment
+from conﬁrmed purchase. These are planned activities, not completed research.
+Open decisions include the chosen payment/carrier interfaces, excluded return categories,
+shipping fee rules, and retention schedules. Before development, the manager and rel-
+evant staﬀapprove a requirement baseline. Changes receive a version, reason, impact
+assessment, and updated links to use cases, rules, data, and acceptance scenarios.
+2.8
+Functional requirements and priorities
+Each requirement below expresses a system obligation. Must identiﬁes a release condition;
+Should may be deferred without breaking the core transaction; Could is optional. Out-of-
+scope functions are recorded separately rather than disguised as low-priority obligations.
+The fourth MoSCoW category, Won’t in this release, includes guest checkout, cash on
+delivery, marketplace seller onboarding/settlement, manufacturing, multi-warehouse allo-
+cation, and perishable expiry tracking. These exclusions deﬁne this release’s boundary;
+expansion requires a new requirement baseline and corresponding model changes.
+Table 2.5: Functional requirement baseline
+ID
+Requirement
+Priority
+FR01
+The system shall search/ﬁlter active products by keyword,
+category, size, colour, and price, and display selected-SKU
+availability and size-chart information.
+Must
+FR02
+The system shall register/authenticate customers and allow
+them to manage their own contact data and addresses; staﬀ
+accounts shall be provisioned by administrators.
+Must
+FR03
+The system shall store exact SKU quantities in customer
+carts, support add/update/remove, and state that a cart
+does not hold stock.
+Must
+FR04
+The system shall revalidate the cart, address, prices, and
+delivery charge; show the ﬁnal total for consent; and create
+at most one order for one checkout request key.
+Must
+FR05
+The system shall reserve all required SKU quantities in the
+same transaction as order creation; reject the whole
+checkout if any SKU lacks stock.
+Must
+FR06
+The system shall initiate hosted online payment with the
+agreed order total/currency and persist the provider
+reference using an idempotent request.
+Must
+9
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+ID
+Requirement
+Priority
+FR07
+The system shall verify provider events, deduplicate
+deliveries, validate amount/currency/order linkage, and
+reconcile uncertain or late outcomes.
+Must
+FR08
+The system shall show a customer only their own order
+snapshots, payment state, shipment tracking, and
+return/refund progress.
+Must
+FR09
+The system shall permit customer-service/customer
+cancellation before packing begins; release allocations once
+and request any required refund independently.
+Must
+FR10
+The system shall accept eligible per-line returns/exchanges,
+enforce the request window and remaining quantities, and
+record decisions with reasons.
+Must
+FR11
+The system shall allow merchandisers to maintain products,
+SKU variants, images, size charts, prices, and publication
+state without rewriting historical orders.
+Must
+FR12
+The system shall record stock receipts/adjustments per
+SKU with quantity, reason, staﬀidentity, and movement
+reference.
+Must
+FR13
+The system shall generate SKU pick lists, verify packing,
+create one shipment per order, and consume reservations
+when goods are dispatched.
+Must
+FR14
+The system shall validate and store carrier events, protect
+veriﬁed delivery from older events, and support authorised
+permanent non-delivery closure with independent refund
+and physical receipt controls.
+Must
+FR15
+The system shall record return receipt and inspection;
+restore only saleable quantities and allocate equal-price
+replacement stock before conﬁrming an exchange.
+Must
+FR16
+The system shall request refunds against captured funds,
+cap cumulative amounts, prevent duplicate submissions,
+and conﬁrm completion only from provider evidence.
+Must
+FR17
+The system shall provide daily order, captured-payment,
+conﬁrmed-refund, SKU sales, and stock reports with explicit
+measures and date ﬁlters.
+Should
+FR18
+The system shall restrict actions by role, enforce
+customer/resource ownership, and audit sensitive changes
+and ﬁnancial/stock events.
+Must
+FR19
+The system shall notify customers of conﬁrmed order,
+shipment, return decision, and refund outcomes without
+rolling back business transactions when notiﬁcation fails.
+Should
+FR20
+The system may allow customers with delivered purchases
+to submit one moderated review per purchased product per
+order.
+Could
+10
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+2.9
+Nonfunctional requirements
+The following numerical targets are proposed acceptance conditions. They are not bench-
+marks already achieved. Provider/network time is reported separately from internal pro-
+cessing time.
+Table 2.6: Nonfunctional requirements and veriﬁcation methods
+ID
+Target
+Veriﬁcation method
+NFR01
+At 100 concurrent active sessions and a
+10,000-variant catalogue, internal search
+response p95 shall be at most 2 s and checkout
+allocation p95 at most 3 s.
+Representative load
+test; publish test
+hardware, workload,
+and p95 results.
+NFR02
+The production service shall target 99.5%
+monthly availability, excluding announced
+maintenance; external provider incidents shall
+be reported separately.
+Monitor successful
+core journeys and
+calculate downtime
+over the calendar
+month.
+NFR03
+Concurrent purchases, cancellations, expiry
+jobs, and returns shall preserve stock and
+money invariants without lost updates.
+Concurrency and retry
+scenarios; database
+reconciliation.
+NFR04
+Sensitive actions shall enforce server-side
+role/ownership checks, staﬀMFA, secure
+password hashing, TLS, and veriﬁed provider
+signatures. ASVS guides the security review.
+Access-control,
+injection, session, and
+callback security tests;
+no certiﬁcation
+claim[7].
+NFR05
+No raw card credentials shall be stored.
+Contact/address data shall be minimised,
+access-controlled, and excluded from routine
+logs.
+Storage/log inspection
+and permission review.
+NFR06
+Core browsing, cart, checkout, and return forms
+shall target WCAG 2.2 AA, with keyboard
+navigation, labelled controls, visible focus, and
+non-colour status cues.
+Manual
+keyboard/screen-
+reader checks and
+automated
+accessibility checks[8].
+NFR07
+The service shall target an RPO of 15 min and
+an RTO of 4 h using backups and database log
+recovery.
+Restore drill; conﬁrm
+event/outbox replay
+and payment
+reconciliation.
+NFR08
+The application shall centralise conﬁgurable
+policies, separate provider adapters, and record
+correlation identiﬁers across transaction steps.
+Review module
+interfaces; trace one
+checkout and one
+return through logs.
+11
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+ID
+Target
+Veriﬁcation method
+NFR09
+Staﬀshall be able to trace every stock
+adjustment, cancellation, return decision, and
+refund to an authorised actor or validated
+external event.
+Reconstruct sampled
+event histories; detect
+missing references.
+2.10
+Business rules and invariants
+Table 2.7: Business rule baseline
+ID
+Rule
+BR01
+SKU is unique across the retailer. A product/size/colour tuple
+identiﬁes at most one variant. Only published active variants are
+purchasable.
+BR02
+Cart membership does not reserve inventory. For each SKU, available
+stock equals saleable on-hand stock minus active reserved stock; all
+three values are nonnegative.
+BR03
+Checkout reserves every order line atomically or reserves none. The
+initial payment hold lasts 15 minutes. Expiry closes the order and
+releases active holds once; a late captured payment creates a
+compensation/refund exception rather than reviving the order.
+BR04
+Unit prices, line discounts, SKU descriptions, recipient address, and
+delivery charge are snapshotted after customer consent. A changed
+quote requires renewed consent. Amounts use integer VND, not
+ﬂoating-point arithmetic.
+BR05
+Order total equals the sum of quantity times agreed unit price less
+allocated line discount, plus delivery charge. A line discount cannot
+exceed its gross line value. Listed prices are treated as tax-inclusive in
+this academic case; tax compliance requires separate jurisdictional
+review.
+BR06
+Payment is successful only after trusted provider veriﬁcation of its
+reference, order, amount, and currency. A browser success page alone
+cannot authorise packing. Duplicate events have no duplicate business
+eﬀect.
+BR07
+Only a paid, conﬁrmed order can enter packing. Customer
+cancellation is permitted only in PendingPayment or Conﬁrmed. A
+version/lock check resolves cancellation versus packing so only one
+eligible transition succeeds.
+BR08
+At dispatch, consume the reservation and reduce on-hand stock by the
+same quantity. Cancellation/expiry releases reserved stock without
+reducing on-hand stock. Once dispatched, use a return process rather
+than cancellation.
+12
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+ID
+Rule
+BR09
+Return requests must reference delivered order lines and be submitted
+within the assumed 14-day policy window. Completed and active
+return allocations together cannot exceed the quantity delivered for a
+line. Rejected/withdrawn allocations are released.
+BR10
+Refund approval and returned-stock restoration are distinct events.
+Only received, inspected, saleable goods increase saleable on-hand
+stock. Damaged goods are recorded separately.
+BR11
+An exchange replaces a line with another size/colour of the same
+product at the same agreed price. Staﬀallocate replacement stock
+after inspection before conﬁrming the exchange; unavailable
+replacements require customer choice of refund or withdrawal.
+BR12
+Conﬁrmed plus pending refund commitments cannot exceed captured
+funds, and line refund commitments cannot exceed the refundable
+discounted value of eligible quantities. Delivery charge is refunded for
+full pre-dispatch cancellation or permanent non-delivery closure under
+BR15; post-delivery item returns exclude it. Partial item refunds use
+deterministic per-unit discount allocation.
+BR13
+Payment, fulﬁlment, return, and refund status are separate. Delivered
+remains the fulﬁlment fact even when some items are returned or
+refunded. RefundRequested is not evidence that money has reached
+the customer.
+BR14
+A staﬀrole confers only its assigned permissions. Customers can read
+or change only their own resources; suppliers have no direct software
+access.
+BR15
+Permanent non-delivery closure requires veriﬁed carrier evidence and
+Customer Service authorisation while the order is Shipped. It
+schedules a full captured-amount refund, including delivery.
+Restocking requires a unique physical carrier-return receipt and
+saleability inspection; lost goods are not restocked. Temporary
+delivery attempts do not trigger closure.
+13
+
+Chapter 3
+Requirements Analysis
+3.1
+Actors and use case scope
+A Visitor browses public product information. A Customer specialises that role and per-
+forms authenticated shopping and post-purchase actions. Staﬀactors are Merchandiser,
+Warehouse Staﬀ, Customer Service, Finance Staﬀ, Manager, and Administrator. A person
+may hold more than one staﬀrole, but permissions are checked for each action. Payment
+Provider and Shipping Provider exchange messages across the software boundary. The
+database, scheduler, and application services are internal design elements rather than
+external actors.
+Figure 3.1 shows the customer/payment view. Place order includes checkout validation,
+stock reservation, and payment initiation in its successful ﬂow. Payment event reconcilia-
+tion is a distinct externally triggered interaction: the customer’s browser does not conﬁrm
+the transfer of funds. The generalisation triangle points to Visitor so Customer inherits
+public browsing. An operations view complements these customer goals with catalogue,
+inventory, fulﬁlment, returns, refunds, reports, and administration.
+14
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 3.1: Customer services and the external payment boundary, created in Visual
+Paradigm.
+3.2
+Use case catalogue
+Table 3.1: Actor goals and requirement coverage
+ID
+Goal
+Primary actor
+Requirements
+UC01
+Browse fashion catalogue
+Visitor, Customer
+FR01
+UC02
+Manage account
+Customer
+FR02
+UC03
+Manage variant cart
+Customer
+FR03
+UC04
+Place order
+Customer
+FR04–06
+UC05
+Reconcile payment event
+Payment Provider;
+Finance Staﬀfor
+exceptions
+FR07
+UC06
+Track order
+Customer
+FR08
+15
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+ID
+Goal
+Primary actor
+Requirements
+UC07
+Cancel order
+Customer,
+Customer Service
+FR09
+UC08
+Request return or exchange
+Customer
+FR10
+UC09
+Maintain catalogue
+Merchandiser
+FR11
+UC10
+Receive and adjust stock
+Warehouse Staﬀ
+FR12
+UC11
+Fulﬁl paid order
+Warehouse Staﬀ
+FR13
+UC12
+Reconcile delivery event
+Shipping Provider,
+Customer Service
+FR14
+UC13
+Inspect return and allocate
+exchange
+Warehouse Staﬀ,
+Customer Service
+FR15
+UC14
+Process refund
+Finance Staﬀ,
+Payment Provider
+FR16
+UC15
+View management reports
+Manager, Finance
+Staﬀ
+FR17
+UC16
+Administer access
+Administrator
+FR18
+UC17
+Receive transaction
+notiﬁcations
+Customer
+FR19
+UC18
+Submit purchased-product
+review
+Customer
+FR20
+3.3
+Detailed use case speciﬁcations
+The speciﬁcations distinguish preconditions from validation performed during a use case.
+A precondition is a state assumed when the interaction begins; malformed input, insuﬃ-
+cient stock, and provider failures remain explicit exception ﬂows. The minimum guarantee
+states what remains true even when the goal is not achieved.
+3.3.1
+UC01: Browse fashion catalogue
+Goal and trigger. A Visitor or Customer ﬁnds a suitable garment and selects an exact
+variant. The trigger is a search, ﬁlter change, or product selection. No authentication is
+required to browse.
+Main ﬂow. (1) The actor enters keywords and optional category, size, colour, and price
+ﬁlters. (2) The system returns published products with matching variants. (3) The actor
+opens a product. (4) The system displays photographs, material/care information, size
+chart, price, and variant availability. (5) The actor chooses size and colour. (6) The
+system resolves the exact SKU and enables adding an available selection to the cart.
+Alternatives. No matching results produce a clear empty result and editable ﬁlters. An
+unavailable size/colour remains visible with an explanation and another selection option.
+Unpublished products cannot be purchased through old links. Before authenticated cart
+mutation, an unauthenticated visitor is asked to sign in; public viewing does not create a
+16
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+customer cart.
+Postconditions. The actor can identify the selected SKU. Browsing neither allocates
+stock nor creates an order. A cached availability display remains advisory; UC04 performs
+the authoritative allocation. FR01 and BR01–02 apply.
+Figure 3.2: Product discovery with guarded alternatives and explicit merge nodes for
+retries.
+3.3.2
+UC02: Manage account
+Actor, trigger, and conditions.
+A Customer requests registration, sign-in, proﬁle
+maintenance, address changes, or sign-out. Proﬁle and address changes require an au-
+17
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+thenticated session owned by that customer.
+Main ﬂow.
+Validate registration data and email uniqueness; store a password hash;
+authenticate using server-side checks; display the owner’s proﬁle; validate and persist an
+authorised change; conﬁrm its result. Sign-out invalidates the active session. Registration
+creates only customer privileges.
+Exceptions and guarantees. Invalid credentials return a generic error and are rate-
+limited.
+A reused email cannot create a duplicate identity.
+Expired sessions require
+reauthentication before mutation. Address changes aﬀect future checkout choices and
+never rewrite existing order snapshots. FR02, FR18, BR04, and BR14 apply.
+3.3.3
+UC03: Manage variant cart
+Precondition and trigger. The Customer is authenticated and chooses to add, change,
+or remove an exact SKU.
+Main ﬂow. Resolve an active SKU; validate a positive integer quantity; add or update
+the unique customer-cart/SKU line; increment the cart revision; display current estimates
+and explain that stock is not reserved. Removal deletes the selected cart line.
+Exceptions and guarantees.
+A stale cart revision requires refreshing rather than
+silently overwriting another browser’s edit. Discontinued or unavailable selections receive
+a per-line explanation. Checkout revalidates all prices and stock even when cart display
+was recently refreshed. Cart changes never decrement inventory. FR03 and BR02 apply.
+3.3.4
+UC04: Place order
+Actors and trigger.
+The Customer consents to the ﬁnal checkout quote; Payment
+Provider supports online payment. The Customer is authenticated and has a nonempty
+cart.
+Main success ﬂow.
+1. Load the customer-owned cart and requested address; calculate current item prices,
+discount allocation if conﬁgured, and delivery charge.
+2. Present exact SKU quantities, recipient details, and the ﬁnal VND total. Obtain
+explicit consent to that quote.
+3. On submission, check the request key and quote/cart revision; lock required SKU
+inventory records in deterministic order.
+4. Validate all variants and quantities. Create the PendingPayment order, immutable
+order lines/address, and active reservations in one database transaction. Record an
+outbound payment command.
+5. Commit the transaction. Initiate payment outside the inventory transaction with a
+stable provider idempotency key; save the resulting provider reference.
+6. Return the existing or new order reference and hosted payment instruction. The
+customer completes any provider authentication.
+7. UC05 subsequently veriﬁes the payment outcome. A successful eligible event moves
+the order to Conﬁrmed and converts the temporary hold into a fulﬁlment allocation.
+Alternatives and exceptions. A changed price, shipping quote, or cart revision requires
+18
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+renewed consent. Insuﬃcient stock for any line rolls back the entire order/allocation trans-
+action. A repeated request with the same key returns the same order; changed payload
+with a reused key is rejected. A timeout after order creation displays PendingPayment
+and allows safe resumption; it does not create another order or assume that the provider
+failed. The system reconciles payment status before further ﬁnancial action. When the
+hold expires, release it and close the order under BR03; a late captured payment enters a
+compensation queue.
+Postconditions. Success creates one attributable order with exact snapshots and stock
+allocation. Minimum guarantee: no partial allocation, no unconsented total, no duplicate
+order for one request, and no dispatch authorised by a browser redirect. FR04–07 and
+BR02–08 apply.
+Figure 3.3: Checkout, stock allocation, hosted payment, and veriﬁed event processing by
+responsibility.
+19
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+3.3.5
+UC05: Reconcile payment event
+Trigger and actor. Payment Provider sends an outcome notiﬁcation. Finance Staﬀ
+initiate controlled reconciliation of unresolved provider objects. An incoming unveriﬁed
+message is input to validate, not a trusted precondition.
+Main ﬂow. (1) Verify the signature and record the event durably. (2) Deduplicate its
+provider/event identiﬁer. (3) Resolve the payment object and its order; validate reference,
+total, and currency against the order snapshot. (4) Lock the order/payment state. (5)
+If capture succeeded and the order is still eligible, record captured funds, set payment
+Succeeded, set order Conﬁrmed, and retain fulﬁlment allocations. (6) Record processing
+evidence and schedule notiﬁcation through an outbox.
+Exceptions. Invalid signatures are rejected without changing business state. A dupli-
+cate event acknowledges previously completed work. Out-of-order events cannot regress
+veriﬁed success; uncertain status triggers retrieval of the authoritative provider object.
+Mismatched amount/currency/reference enters an exception queue and blocks fulﬁlment.
+Failure allows retry while a valid hold remains. Capture after cancellation or expiry is
+recorded as real money received and schedules an idempotent compensation refund; it
+cannot revive the closed order. Processing must not depend on event arrival order, a
+behaviour documented for provider integrations[5].
+Guarantees.
+Each valid ﬁnancial eﬀect is recorded once, and only an eligible fully
+allocated order becomes fulﬁlment-ready. FR07, BR03, and BR06 apply.
+3.3.6
+UC06: Track order
+The authenticated Customer opens an owned order. The system displays the immutable
+purchase/address details, payment outcome, fulﬁlment state, shipment reference, and
+separately identiﬁed return/refund progress. An unknown or other customer’s order is
+inaccessible even if its identiﬁer is guessed. Missing carrier updates show the last ver-
+iﬁed event and its time rather than a fabricated arrival estimate. Viewing changes no
+transaction state. FR08 and BR13–14 apply.
+3.3.7
+UC07: Cancel order
+The Customer or Customer Service requests cancellation of an owned/authorised order
+in PendingPayment or Conﬁrmed. The system locks the order, veriﬁes packing has not
+begun, changes fulﬁlment to Cancelled, releases active reservations once, and records ac-
+tor/reason. It then requests cancellation of an unresolved provider payment or schedules
+refund of captured funds. If packing acquired the transition ﬁrst, cancellation is refused
+and the customer sees the current state. Repeated cancellation returns the existing out-
+come. Refund remains independently pending until veriﬁed provider completion. FR09
+and BR07–08, BR12–13 apply.
+20
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+3.3.8
+UC08: Request return or exchange
+Preconditions and trigger. The authenticated Customer chooses delivered lines from
+an owned order. The trigger is submission of quantities, reason, requested remedy, and
+optional replacement size/colour.
+Main ﬂow. Validate the policy window and disclosed exclusions; lock original line re-
+turn allocations; calculate the remaining eligible quantity after prior completed and active
+requests; record the request and line quantities; return instructions and a reference. Cus-
+tomer Service reviews eligibility and records an approved/rejected decision with a reason.
+Alternatives. Expired windows or excessive quantities are rejected with explanations.
+Concurrent overlapping requests cannot both allocate the same unit.
+A rejected or
+withdrawn request releases its provisional quantity allocation. An exchange request is
+a preference, not a replacement-stock guarantee; UC13 decides stock availability after
+receipt/inspection. No request approval restores stock or proves a refund. FR10 and
+BR09–11 apply.
+3.3.9
+UC09: Maintain catalogue
+The authorised Merchandiser creates or edits a product design, links category, material,
+and size chart information and colour images, deﬁnes unique variant SKUs, and validates
+price and publication data. The system refuses duplicate SKU or product, size, and colour
+identity, incomplete publication, and negative prices. Referenced variants are deactivated
+rather than physically deleted. Updating a live price aﬀects new quotes, not historical
+order lines. FR11 and BR01, BR04 apply.
+3.3.10
+UC10: Receive and adjust stock
+Warehouse Staﬀidentify the received SKU, count saleable units, provide a supplier receipt
+or adjustment reference and reason, and submit the stock movement. The system checks
+role, validates quantity, prevents duplicate receipt references, and atomically updates on-
+hand and movement history.
+A downward correction cannot make on-hand less than
+committed reservations; the discrepancy is escalated instead of silently creating negative
+availability. Damaged receipts are recorded outside saleable stock. The supplier remains
+a stakeholder, not an authenticated software actor. FR12 and BR02, BR14 apply.
+3.3.11
+UC11: Fulﬁl paid order
+Warehouse Staﬀselect a Conﬁrmed order with veriﬁed captured payment and active
+allocations. The system atomically enters Packing, generates a SKU/quantity pick list,
+and records packing checks. Staﬀverify exact size/colour and recipient snapshot, then
+request shipment creation through the carrier adapter. On successful dispatch registration,
+record the shipment and consume reservations while decrementing on-hand stock.
+A
+duplicate dispatch action returns the existing shipment. Wrong-SKU scans block packing
+completion. Carrier timeout leaves a recoverable Packing exception; it does not consume
+stock twice or create a second shipment blindly. Customers cannot cancel once packing
+21
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+begins in the baseline policy. FR13 and BR06–08 apply.
+3.3.12
+UC12: Reconcile delivery event
+Shipping Provider submits tracking events. The system authenticates the message, iden-
+tiﬁes the known shipment, deduplicates the event, records its timestamp/evidence, and
+performs an allowed shipment/order transition. Older in-transit events cannot undo Deliv-
+ered. Unknown shipments or contradictory events enter an exception queue. Temporary
+failed attempts allow redelivery. Customer Service may close permanent non-delivery only
+with veriﬁed evidence while the order is Shipped; the system records DeliveryFailed and
+schedules an independent full captured-amount refund including delivery. Stock remains
+physically outside the warehouse until a carrier return is actually received, counted, and
+inspected through UC10 with a unique receipt reference. Only saleable units are restored;
+a lost parcel produces no stock increase.
+This path does not use the delivered-order
+customer-return eligibility rule. FR14 and BR08, BR10, BR13, BR15 apply.
+3.3.13
+UC13: Inspect return and allocate exchange
+Warehouse Staﬀreceive the referenced parcel and record per-line inspected quantities and
+condition. Customer Service records whether the accepted remedy is refund or exchange.
+The system conﬁrms that receipt quantities do not exceed the approved request, restores
+only saleable accepted units, and records damaged units separately. For an exchange, it
+atomically reserves the equal-price replacement SKU and creates a linked replacement
+fulﬁlment.
+Unavailable replacement stock prompts the Customer to choose refund or
+withdrawal; it does not promise nonexistent stock.
+Replacement dispatch follows the
+same SKU packing controls but creates no new customer charge. Repeated inspection
+references cannot restock twice. FR15 and BR09–11 apply.
+3.3.14
+UC14: Process refund
+Finance Staﬀconﬁrm an eligible refund arising from cancellation, accepted return, per-
+manent non-delivery closure, or late-payment compensation. The system locks refund
+commitments, determines the remaining refundable captured amount, allocates any line-
+level entitlement, and persists an idempotent refund request. The provider call occurs
+after local commit. The system records Pending until veriﬁed provider completion then
+marks Succeeded and updates conﬁrmed refunded funds. Timeouts reconcile the existing
+refund object before retry; failed refunds retain a visible exception and may be retried
+against the same entitlement. Already pending commitments cannot be spent again by a
+concurrent refund request. A provider refund failure does not reverse a physical warehouse
+inspection. FR16 and BR10, BR12–13 apply.
+3.3.15
+UC15–UC18: Supporting services
+UC15, reports. Manager or Finance Staﬀselect a date range and permitted measure.
+The system aggregates the deﬁned order/stock/payment/refund sources and labels time-
+22
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+zone and event-date basis. No-data results show an explicit empty state. Reports never
+equate order value with collected cash.
+UC16, access. Administrator provisions staﬀroles, changes permissions, and revokes
+accounts. The system checks administrative authorisation, audits the change, invalidates
+revoked access, and refuses self-service customer elevation. Other business use cases still
+enforce their own permissions; access control is a pervasive requirement rather than an
+include arrow attached to every ellipse.
+UC17, notiﬁcations. After a committed business event, a worker sends the relevant
+customer notice and records delivery attempts. Retry failures enter a notiﬁcation queue.
+The customer may inspect the same authoritative status in UC06 even if email delivery
+fails.
+UC18, optional reviews. An authenticated Customer with a delivered product sub-
+mits a rating and comment. The system checks purchase eligibility and the unique cus-
+tomer/order/product review, validates content, and queues moderation before publication.
+Rejected content receives a moderation reason. This Could feature may be deferred.
+3.4
+Operational use case views
+The customer view is complemented by Figures 3.4 and 3.5. Catalogue work belongs to
+the Merchandiser; receiving, packing, and physical inspection belong to Warehouse Staﬀ.
+Customer Service participates in return decisions, while the Shipping Provider supports
+shipment registration and supplies delivery events. Finance Staﬀreconcile refunds and
+ﬁnancial reports. The Manager reads business reports; the Administrator manages access
+rather than being granted every operational responsibility automatically. UC17 notiﬁca-
+tions and UC18 optional reviews are supporting services speciﬁed in the catalogue; they
+do not change the stock and money commitments shown in the core views.
+23
+
+Figure 3.4: Catalogue, warehouse, and delivery responsibilities.
+24
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 3.5: Customer service, ﬁnance, management, and access administration.
+Figure 3.6 makes the supporting goals explicit in the native model. A Customer receives
+committed transaction notiﬁcations and may submit an eligible purchased-product re-
+view. Finance Staﬀcan reconcile unresolved payment events through UC05; the provider
+remains the normal external event source. Review publication is optional under the Could
+priority.
+25
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 3.6: Transaction notices, optional reviews, and manual ﬁnancial reconciliation.
+3.5
+Supporting activity and swimlane models
+Figure 3.7 develops the stock receipt obligation. A receipt key prevents a repeated sub-
+mission from becoming another stock increase. The actual count separates damaged from
+saleable units. Only validated new data reaches the atomic posting action; the alternative
+reports invalid input or the already recorded result.
+26
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 3.7: Receiving saleable stock with validation and duplicate protection.
+Figures 3.8 and 3.9 divide post-purchase service into physical veriﬁcation and commercial
+resolution.
+The inspection workﬂow begins with an already approved request.
+Ware-
+house Staﬀverify the parcel and condition, then the system checks quantities and receipt
+identity before committing stock changes. A refund decision alone cannot produce this
+physical receipt evidence. A disputed receipt ends the current processing attempt without
+committing stock; staﬀmust resolve the discrepancy before another attempt.
+27
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 3.8: Return inspection and controlled restoration of saleable stock.
+Once goods have been accepted and inspected, an exchange preference is resolved against
+actual replacement stock. Figure 3.9 reserves the requested equal-price replacement before
+conﬁrming linked fulﬁlment. Unavailable stock produces a pending customer decision; the
+ﬁnal node terminates that processing attempt, not the entire ReturnRequest lifecycle. A
+later refund choice resumes UC14, while withdrawal closes the exchange preference. The
+refund branch schedules ﬁnancial work and does not assert that the provider has already
+completed it.
+28
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 3.9: Commercial resolution after inspection: refund or reserved exchange.
+3.6
+Order lifecycle and transaction states
+Figure 3.10 describes order fulﬁlment, not every ﬁnancial or post-purchase fact. The initial
+transition enters PendingPayment only after checkout has committed the order and its
+reservations. Conﬁrmed means trusted capture and valid allocation are both established.
+Packing blocks customer cancellation in the ﬁrst-release policy. Dispatch consumes stock
+allocation; veriﬁed delivery records the delivery fact. Cancelled, Expired, Delivered, and
+29
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+DeliveryFailed are persistent business states. They do not need to destroy the order object
+or erase evidence.
+Figure 3.10: Order fulﬁlment lifecycle; money and returns have separate states.
+Table 3.2: Order transition conditions and eﬀects
+Event
+Allowed source and
+guard
+Result and invariant
+veriﬁedCapture
+PendingPayment;
+matching trusted
+capture; active hold;
+current time before
+deadline
+Enter Conﬁrmed; retain allocations
+for fulﬁlment and remove the initial
+payment expiry condition.
+30
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Event
+Allowed source and
+guard
+Result and invariant
+startPacking
+Conﬁrmed; veriﬁed
+payment and suﬃcient
+active allocation
+Enter Packing under a lock/version
+check; a competing cancellation
+cannot also win.
+dispatch
+Packing; SKU checks
+complete; shipment
+reference conﬁrmed
+Enter Shipped; decrement saleable
+on-hand and reserved by the
+dispatched quantities once.
+veriﬁedDelivery
+Shipped; validated
+carrier evidence
+Enter Delivered; store delivery time
+used by the return policy.
+closeFailure
+Shipped; Customer
+Service authorises
+permanent non-delivery
+using veriﬁed carrier
+evidence
+Enter DeliveryFailed; schedule
+captured-funds refund independently.
+Consumed stock is not automatically
+restored.
+cancel
+PendingPayment or
+Conﬁrmed; packing has
+not begun
+Enter Cancelled; release active stock
+allocation; separately cancel
+unresolved payment or request
+refund of captured funds.
+holdExpired
+PendingPayment;
+current time at or after
+initial 15-minute
+deadline
+Enter Expired; release active holds
+once; reconcile provider status and
+compensate any late capture.
+Payment status uses Pending, Processing, Succeeded, Failed, and Cancelled. Failed may
+be retried while the same order remains eligible; unresolved Processing is reconciled in-
+stead of treated as failure. A provider object that already succeeded cannot be moved
+back to Failed by an older notiﬁcation. Captured money remains recorded even when
+fulﬁlment is Cancelled or Expired.
+Shipment status uses Registered, InTransit, Delivered, DeliveryFailed, and Returned-
+ToSender.
+A temporary failed attempt remains InTransit while redelivery is possible.
+Permanent non-delivery requires veriﬁed evidence and an authorised UC12 closure; it can-
+not overwrite Delivered. The ﬁrst-release policy refunds the full captured order amount,
+including delivery, for this closure. A parcel physically returned by the carrier is counted
+and inspected through UC10 using a unique shipment/receipt reference; only saleable
+units are posted back. Lost parcels produce no stock increase. This is separate from a
+customer’s UC08 return of an already delivered order.
+Refund status uses Requested, Pending, Succeeded, and Failed.
+Requested/Pending
+amounts reserve a ﬁnancial entitlement. Failed means an exception needing veriﬁed res-
+olution; retry of that refund keeps the same commitment and request key. A commit-
+ment is released only when cancellation/failure is authoritative and the business decision
+no longer requires the refund. Returns use Requested, Approved, Received, Inspected,
+AwaitingChoice, Resolved, Rejected, and Withdrawn.
+Split receipts may accumulate
+while the request remains Received; Resolved requires the chosen commercial remedy to
+ﬁnish. These states are independent of the original order remaining Delivered.
+31
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+3.7
+Domain concepts and analysis class models
+The class models identify business concepts and their relationships. Identiﬁer denotes a
+stable business identity; MoneyVND denotes an exact integer number of VND; DateTime
+denotes an instant stored consistently.
+They are conceptual types rather than claims
+about a programming language. Attributes are representative business information; the
+database design expands them with keys, audit, and integration ﬁelds.
+Figure 3.11 establishes Product as a garment design and ProductVariant as a sellable
+SKU. Each variant belongs to one Product and has one InventoryBalance in the one-
+warehouse case. Every Product belongs to one primary Category; a category can contain
+many products. A SizeChart can be reused by several products, while a product has
+at most one applicable chart version. Accessories may have no size chart. The zero-or-
+more variant multiplicity permits draft products; publication separately requires at least
+one active, valid variant. InventoryBalance.available is a derived view of onHand minus
+reserved, not an independently editable stock counter.
+32
+
+Figure 3.11: Catalogue, size charts, SKU variants, and warehouse inventory.
+33
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 3.12 separates cart intention from purchase commitment.
+A Customer has at
+most one active Cart and may have many Orders.
+Each CartLine selects one exact
+ProductVariant. An Order has at least one OrderLine and exactly one AddressSnapshot,
+while every OrderLine keeps a link to the retained variant plus an immutable commercial
+description. Product edits cannot silently rewrite the purchased title, size, colour, chart
+version, price, discount, or delivery details.
+34
+
+Figure 3.12: Customers, carts, committed order lines, and address snapshots.
+35
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 3.13 makes stock commitment explicit.
+A Reservation belongs to one original
+Order and one SKU. Its kind distinguishes initial purchase allocation from a linked re-
+placement allocation; a replacement additionally references its ExchangeFulﬁlment in per-
+sistence. Active purchase holds expire while PendingPayment; after conﬁrmation they
+remain allocated until consumption or permitted cancellation. A replacement does not
+change the original order’s Delivered state. Reservation histories are retained after re-
+lease/consumption, so a historical order may have several reservations even though only
+its active allocations contribute to reserved stock.
+36
+
+Figure 3.13: Stock reservations are explicit commitments and are independent of carts.
+37
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 3.14 separates payment attempts, shipment evidence, returned quantities, and
+refunds. An Order can have several payment attempts, but only one successful payment
+object is accepted for its original payable total; further real captures require compensation.
+Each Refund references one Payment. An original Order has at most one Shipment in the
+ﬁrst release. Each ReturnLine identiﬁes one original OrderLine; a ReturnRequest groups
+one or more such lines. A ReturnLine may lead to one linked ExchangeFulﬁlment for its
+allocated replacement quantity. Additional persistence links identify replacement SKU,
+tracking, reservations, and refund allocation; they do not turn the analysis model into a
+diagram of every database column.
+38
+
+Figure 3.14: Independent payment, shipment, return, and exchange concepts.
+39
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+3.8
+Cross-model consistency
+The shared ProductVariant, Order, and OrderLine concepts carry the same meaning in
+every view. UC04 and the checkout sequence both establish stock commitments before
+remote payment processing. The order state machine permits packing only from Con-
+ﬁrmed; UC11 performs that guarded transition. The inspection swimlane restores stock
+from physical evidence, whereas UC14 changes ﬁnancial state. UC08 and the class model
+support partial per-line returns; the quantity rules restrict the otherwise broad many-
+valued associations. Multiplicity alone cannot express monetary caps, cumulative return
+quantities, stock inequalities, or time windows, so these remain explicit business rules and
+transaction constraints.
+40
+
+Chapter 4
+System Design
+4.1
+Architecture and responsibility allocation
+The proposed implementation is a modular application with one transactional data store.
+This choice supports a single retailer without requiring distributed stock allocation across
+independent merchants. Catalogue, identity/access, cart, checkout, inventory, order fulﬁl-
+ment, returns, payments/refunds, and reporting form distinct application modules with
+explicit interfaces. Their separation supports maintainability; their shared database sup-
+ports atomic changes where local business invariants span several modules.
+Figure 4.1 shows dependencies rather than chronological message ﬂow.
+The UI calls
+application interfaces over HTTPS. Application modules use the transactional repository
+and record durable work. A worker processes inbox/outbox entries and delegates external
+calls to payment and shipping adapters. Adapters translate provider-speciﬁc ﬁelds and
+errors into local business outcomes. Provider credentials remain server-side. Reporting
+queries approved source data; it cannot set stock or paid ﬂags.
+41
+
+Figure 4.1: Application modules, durable work processing, and external service adapters.
+42
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Table 4.1: Design responsibilities and boundaries
+Module
+Responsibility
+Boundary rule
+Catalogue
+Publish products, variants,
+images, and chart versions
+Never rewrite purchase
+snapshots.
+Checkout/cart
+Customer cart ownership,
+consented quote, request
+deduplication
+Never trust
+client-supplied prices or
+paid status.
+Inventory
+Receipts, reservations, release,
+consumption, inspected restock
+All stock eﬀects require
+a unique
+movement/allocation
+reference.
+Orders/fulﬁlment
+Guarded lifecycle transitions and
+SKU packing
+Packing requires
+conﬁrmed funds and
+active allocation.
+Payments/refunds
+Provider object linkage, money
+commitments, reconciliation
+Remote timeouts
+remain uncertain until
+reconciled.
+Returns/exchanges
+Eligibility, quantity allocation,
+inspection, remedy
+Financial approval is
+separate from physical
+stock receipt.
+Identity/audit
+Roles, resource ownership, staﬀ
+provisioning, audit events
+Enforce permission at
+every mutation/read
+boundary.
+Worker/adapters
+Retryable external calls, inbox
+processing, notiﬁcation
+Business eﬀects are
+idempotent despite
+repeated delivery.
+4.2
+Checkout transaction and interaction design
+Figure 4.2 is the successful checkout trace. Steps 2–5 belong to one local database transac-
+tion, including the SKU locks and ﬁnal commit. Returning validated data at step 3 does
+not release those transaction locks. External payment initiation occurs only after commit.
+The customer receives PendingPayment and provider instructions, not a local assertion
+that payment succeeded. Execution bars are omitted because this is a responsibility-level
+interaction model; message order, synchronous calls, and dashed replies carry its relevant
+semantics.
+43
+
+Figure 4.2: Successful checkout: commit order, stock holds, and durable work before the provider call.
+44
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+The transaction loads the owned cart, veriﬁes the consented quote and revision, locks
+SKU balances in sorted SKU order, and validates every requested quantity. It inserts
+the order, immutable lines/address, active reservations, and payment-command outbox
+entry together. Failure for any line rolls back every new record and stock change. The
+unique customer/request-key constraint returns an existing result on retries. A request
+ﬁngerprint prevents a diﬀerent payload from reusing the same key. Inventory does not
+wait on a provider network response while its rows are locked.
+The payment-command worker may retry after a crash. It uses a stable key tied to the
+original order/payment operation and retrieves the provider object when the previous
+outcome is uncertain. The provider reference is durably linked to the order. An expired
+payment deadline is handled under the order lock; a callback racing expiry can either
+conﬁrm a still-active order or record captured funds for a closed order and compensate,
+but cannot do both. A production adapter must deﬁne the provider’s supported retry
+and reconciliation semantics before launch.
+4.3
+Provider callback and compensation design
+Figure 4.3 treats receipt acknowledgment and ﬁnancial processing separately. The adapter
+validates the original signed request, persists a unique inbox event, and acknowledges
+durable receipt. Message 5 is asynchronous processing of that stored event. The business
+update then validates provider reference, amount/currency, event identity, and the locked
+order state. The optional fragment applies only when the order is closed and a capture
+has been veriﬁed; paid in its guard means trusted captured funds, not a browser ﬂag.
+45
+
+Figure 4.3: Durable callback receipt, guarded processing, and optional late-payment compensation.
+46
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Signature veriﬁcation precedes inbox persistence; the step-2 message includes persistence
+after adapter veriﬁcation, not an instruction to trust a database with cryptographic au-
+thentication automatically. A duplicate already persisted event receives an acknowledg-
+ment and does not schedule duplicate work. A distinct event describing the same provider
+payment is also protected by the unique provider object and guarded payment transition.
+Pending event delivery is retried/reconciled; timestamp order alone is insuﬃcient to infer
+the ﬁnal state[5].
+Compensation ﬁrst records a pending refund commitment and durable command in the
+transaction that recognises the late capture. The call shown in the optional fragment
+is issued through the payment adapter by retryable work after that commit.
+It does
+not mark the refund Succeeded. An unavailable provider leaves a visible pending/failed
+exception until veriﬁed resolution. Idempotent API requests are a provider integration
+pattern[6]; local unique constraints and transaction guards are still required to protect
+application eﬀects.
+4.4
+Relational mapping and data integrity
+The relational mapping below translates concepts into a persistence design. PK denotes
+primary key, FK denotes foreign key, and UQ denotes uniqueness. Chapter 6 identiﬁes the
+corresponding implemented schema and its local veriﬁcation; this table alone is a design
+speciﬁcation rather than deployment evidence.
+Table 4.2: Core relational entities and constraints
+Entity
+Keys and principal links
+Integrity rule
+Customer, Staﬀ,
+Role
+Customer/staﬀPK; email UQ;
+StaﬀRole composite PK
+Public registration creates
+customer roles only;
+credentials are hashes, not
+plaintext.
+Category,
+SizeChart,
+Product
+Product PK; category FK;
+optional chart/version FK
+Required attributes/images
+before publication; preserve
+chart versions.
+ProductVariant
+SKU PK; product FK;
+UQ(product, size, colour)
+Active ﬂag; nonnegative
+integer price; retain
+purchased variants.
+InventoryBalance
+SKU PK/FK; onHand,
+reserved; row version
+Check
+0 ≤reserved ≤onHand;
+availability derived.
+StockMovement
+Movement PK; SKU FK;
+UQ(source type, source
+reference, SKU, eﬀect)
+Signed quantity and
+authorised reason; immutable
+eﬀect history.
+Cart, CartLine
+Cart PK; customer UQ/FK;
+line UQ(cart, SKU)
+Positive quantity; optimistic
+cart revision; no reservation
+FK.
+47
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Entity
+Keys and principal links
+Integrity rule
+Order,
+AddressSnapshot
+Order PK; customer FK;
+UQ(customer, request key);
+address order PK/FK
+Immutable agreed snapshot;
+separate fulﬁlment
+status/version.
+OrderLine
+Line PK; order/SKU FKs;
+unique line number per order
+Positive quantity; integer
+agreed unit price and
+allocated discount; preserve
+descriptions.
+Reservation
+PK; order/SKU FKs; optional
+exchange FK; unique
+operation/SKU
+Positive quantity; kind,
+active/consumed/released
+state, deadline; guarded
+once-only eﬀects.
+Payment
+PK; order FK; provider
+reference UQ
+Integer amount/currency;
+immutable captured evidence;
+only one accepted successful
+object for original total.
+InboxEvent, Out-
+boxCommand
+PK; UQ(provider, event ID) /
+UQ(operation key)
+Durable attempts, state,
+correlation, and next retry;
+business commit includes new
+command.
+Shipment,
+TrackingEvent
+Shipment PK; order UQ/FK;
+tracking reference UQ;
+provider/event UQ
+One original shipment per
+order; guarded delivery
+progression.
+ReturnRequest,
+ReturnLine
+Request/line PKs; order and
+original line FKs
+Lock original line entitlement;
+positive quantities;
+active/completed allocation
+cap.
+Inspection
+PK; return-line FK; unique
+receipt-line reference
+0 ≤saleable ≤accepted ≤
+received; cumulative receipts
+cannot exceed approval.
+Exchange
+fulﬁlment
+PK; original return-line FK;
+replacement SKU FK; tracking
+reference
+One linked replacement
+allocation per accepted return
+line; equal product and
+agreed price.
+Refund,
+RefundAllocation
+Refund PK; payment FK;
+request key UQ; allocation line
+FK
+Pending and successful
+commitments count toward
+payment/line caps.
+AuditEvent,
+Notiﬁcation,
+Review
+PKs; business reference;
+notiﬁcation operation UQ;
+review UQ(customer, order,
+product)
+Append-only audit;
+independent delivery retry;
+purchase-checked moderated
+review.
+Foreign keys prevent orphan lines and references; restricted deletion protects transac-
+tion history. Cross-row sums require transactional enforcement rather than a simple row
+CHECK. For instance, an original OrderLine is locked before allocating a new return quan-
+48
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+tity, and a Payment is locked before adding a refund commitment. The stored reserved
+balance and active Reservation sum are reconciled periodically; application transactions
+update them together. Useful indexes cover active catalogue ﬁlters, customer/order his-
+tory, SKU movements, unresolved payment/refund state, and due inbox/outbox work.
+Search indexes are read models and never authorise stock allocation.
+4.5
+Stock and money examples
+Consider a SKU with onHand = 5 and reserved = 0. Reserving two units gives (5, 2)
+and available stock 3. Dispatch gives (3, 0) and still available stock 3. Cancelling before
+dispatch would instead produce (5, 0). If two dispatched units return and only one is
+saleable, inspection restores one unit, producing (4, 0); refunding two units does not inde-
+pendently add two units to stock. A last-unit race must allocate at most one successful
+hold even if both carts previously showed availability.
+For money, suppose three units cost 399,000 VND each, the agreed line discount is 70,000
+VND, and delivery is 30,000 VND. Gross merchandise is 1,197,000 VND; net merchandise
+is 1,127,000 VND; the order total is 1,157,000 VND. Allocate the discount deterministi-
+cally across stable unit ordinals as 23,334, 23,333, and 23,333 VND. The corresponding
+refund entitlements are 375,666, 375,667, and 375,667 VND. Refunding the ﬁrst unit com-
+mits 375,666 VND; it does not recompute a larger refund from the current catalogue
+price. A second concurrent request cannot allocate that same unit ordinal again. Remain-
+der allocation guarantees that full item refunds sum exactly to the agreed discounted
+merchandise value. The baseline policy excludes delivery refunds for post-delivery item
+returns; a full pre-dispatch cancellation or permanent non-delivery closure includes the
+agreed delivery charge.
+4.6
+Interface behaviour and access design
+Product pages show the chosen size/colour explicitly, retain size-chart context, and disable
+unavailable selections with text rather than colour alone. Cart estimates are labelled
+as estimates.
+Checkout repeats the ﬁnal SKU quantities, recipient snapshot, delivery
+charge, and payable total before consent. A changed quote is shown for reconﬁrmation,
+not silently accepted. Pending payment screens include an order reference, resumable
+provider instruction, and status refresh; their copy avoids a false success message.
+Order detail separates payment, delivery, return, and refund status. Return forms list
+eligible order lines and remaining quantities; unavailable exchange stock creates a clear
+choice rather than an automatic unwanted refund. Warehouse screens require SKU iden-
+tity and quantities, and distinguish saleable from damaged units. Financial exceptions
+show provider reference, veriﬁed amount, pending commitments, and reconciliation his-
+tory. All forms provide ﬁeld-level errors and preserve safe input after validation failure.
+Core journeys target labelled controls, keyboard operation, visible focus, and accessible
+status messages under WCAG 2.2 AA[8]; this is an acceptance target, not a certiﬁcation
+claim.
+Server-side checks apply on every relevant request. Customers access only owned carts,
+49
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+addresses, orders, and requests. Merchandisers change catalogue data; Warehouse Staﬀ
+change authorised stock/packing/inspection records; Customer Service makes permitted
+cancellation and return decisions; Finance Staﬀcontrol refunds/reconciliation; Managers
+read approved aggregates; Administrators provision access. Staﬀuse MFA. Hosted pay-
+ment interfaces keep raw card credentials out of application storage. TLS, secure sessions,
+password hashing, input validation, parameterised queries, CSRF protection for browser
+mutations, and veriﬁed provider signatures are design controls reviewed using ASVS[7].
+Webhook signature veriﬁcation replaces browser-session trust for external callbacks. Se-
+crets are kept out of source, customer pages, and logs.
+4.7
+Deployment, recovery, and operational reporting
+Figure 4.4 shows logical deployment nodes, not a claim of purchased infrastructure. The
+reverse proxy is the public HTTPS entry point. Application and worker hosts reach the
+primary database through private authenticated connections. The worker calls provider
+APIs; signed callbacks return through the proxy. Backup storage is access-restricted and
+separate from the primary. Application/worker processes can initially share a machine
+while retaining separate credentials and execution roles; physical sizing follows load test-
+ing.
+50
+
+Figure 4.4: Deployment topology, provider callbacks, and backups.
+51
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Backups plus database log recovery target the proposed 15-minute RPO and four-hour
+RTO. A restore drill veriﬁes data, outstanding reservations, inbox/outbox replay, and
+provider reconciliation. External payment outcomes may exist beyond the recovered lo-
+cal point; restoration must query provider references before repeating charges/refunds.
+Audit logs include business reference and correlation identiﬁer, but exclude credentials
+and unnecessary personal data. Retention and deletion schedules require approved opera-
+tional/legal policy; customer proﬁle erasure does not justify corrupting required ﬁnancial
+evidence.
+Reports distinguish order value, captured funds, successful refunds, and net cash move-
+ment. A daily order-value measure uses placedAt and agreed totals; captured funds use
+veriﬁed capture time; refunded funds use provider-conﬁrmed refund completion time. Net
+cash movement is captured funds minus successful refunds for the selected event period
+and is not labelled proﬁt or recognised revenue. SKU units sold exclude cancelled/unpaid
+orders and use a disclosed dispatch or delivery basis; return rate states its unit-based nu-
+merator and delivered-unit denominator. Stock reports show saleable on-hand, reserved,
+available, and damaged counts separately.
+Use the Asia/Bangkok reporting timezone
+consistently for day boundaries while storing timestamps as UTC instants.
+52
+
+Chapter 5
+AI for Fashion Ecommerce
+5.1
+Business motivation and candidate applications
+The transactional baseline solves SKU identity, stock commitment, and ﬁnancial reconcil-
+iation. It does not resolve every discovery problem: a shopper may describe an occasion
+rather than a product name, upload a garment photograph, or seek alternatives when a
+size is unavailable. AI can support these uncertain matching tasks while deterministic
+services retain authority over prices, ownership, eligibility, and money. An AI application
+is a business capability; a model is a particular learned mapping; stock ﬁlters, keyword
+indexes, and policy checks are supporting software rather than evidence of machine learn-
+ing.
+Table 5.1: Candidate AI applications and domain-speciﬁc decisions
+Application
+Business need
+Technique and
+evidence needed
+Decision for this
+study
+Semantic
+discovery
+N01: Find garments
+from descriptions and
+occasion language
+Text embeddings;
+judged Vietnamese
+and English
+query/product pairs
+Local LSA
+experiment; neural
+replacement
+proposed.
+Visual
+discovery
+N01: Find similar
+garments without
+knowing a name
+Joint image/text
+embeddings;
+authorised catalogue
+images and relevance
+labels
+Specify CLIP-style
+candidate; no
+image benchmark
+claimed.
+Voice
+discovery
+N01: Enter a query
+without typing
+Speech recognition
+followed by retrieval;
+consented audio and
+transcripts
+Specify
+PhoWhisper
+candidate; typed
+search retained.
+Product
+alternatives
+N01,N02: Compare
+styles and available
+substitutes
+Content similarity or
+collaborative ranking;
+catalogue attributes
+or consented events
+Local
+content-based
+recommendation
+experiment.
+53
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Application
+Business need
+Technique and
+evidence needed
+Decision for this
+study
+Policy/product
+assistance
+N01,N04: Understand
+sizing references and
+return policy
+Retrieval-grounded
+generation; approved
+versioned documents
+Design only;
+deterministic
+handoﬀfor
+transactions.
+Demand
+forecasting
+N03,N06: Plan
+purchases by size and
+colour
+Seasonal baseline
+versus supervised
+time-series prediction;
+SKU sales, stockouts,
+promotions
+Defer until
+suﬃcient reliable
+history.
+Content
+drafting
+N02: Prepare
+descriptions
+Generative language
+model; reviewed
+fabric/care attributes
+Defer; human
+publication
+approval required.
+No measured increase in sales, conversion, or customer satisfaction is inferred from this
+table. Forecasting sales alone would confuse suppressed demand during stockouts with
+low customer interest. Collaborative ﬁltering cannot be justiﬁed by synthetic catalogue
+descriptions alone because it needs interaction information. Fit prediction would require
+suitable measurement/ﬁt outcome data and explicit evaluation; a size-chart lookup is not
+a trained ﬁt model.
+5.2
+Version 2 requirements and use case extension
+FR01–FR20 and UC01–UC18 retain their original meanings.
+The following extension
+identiﬁers avoid silently changing their acceptance scope.
+They are proposed Should
+features after the transactional Must baseline; failure of an advisory feature must not
+prevent typed browsing or an existing order from being fulﬁlled. The eighteen native
+UML diagrams describe the baseline. The additional goals below are speciﬁed textually
+and by the logical pipeline in Figure 5.1; they are not claimed to appear in those baseline
+actor views.
+Table 5.2: AI extension requirements, goals, and acceptance evidence
+ID
+Observable obligation
+Actor goal
+Veriﬁcation
+AI01
+Accept a text query; return ranked
+published, available products with
+exact ﬁlters and advisory explanations;
+provide an empty result when
+unsupported.
+UC19 Discover
+by meaning;
+Visi-
+tor/Customer
+AIT01: Judged
+queries, ﬁlter
+checks,
+empty/OOV
+input.
+54
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+ID
+Observable obligation
+Actor goal
+Veriﬁcation
+AI02
+Transcribe consented audio, display
+editable text, and search only after
+conﬁrmation; permit typed fallback.
+UC19 voice
+alternative
+AIT02:
+Vietnamese
+audio,
+correction,
+denial and
+timeout.
+AI03
+Accept an authorised garment image
+and return visually related eligible
+products; reject unsupported ﬁles and
+avoid identity inference.
+UC19 image
+alternative
+AIT03: Image
+relevance,
+upload limits
+and deletion.
+AI04
+Suggest available alternatives to a
+selected product, exclude the seed,
+explain shared attributes, and preserve
+explicit size/colour constraints.
+UC20
+Compare
+alternatives;
+Visi-
+tor/Customer
+AIT04:
+Seed/ﬁlter
+checks and
+judged recom-
+mendations.
+AI05
+Answer product/policy questions using
+approved evidence or hand oﬀ; never
+directly alter orders, stock,
+permissions, or money.
+UC21 Ask
+product/policy
+advice;
+Customer
+AIT05:
+Grounding,
+refusal and
+unauthorised
+mutation cases.
+UC19: Discover by meaning. The trigger is submission of text, conﬁrmation of a
+transcript, or submission of a valid image. Preconditions are public browsing access and
+a published index version; login is not required. Main ﬂow: validate modality and lim-
+its, derive a representation, retrieve candidate product identiﬁers, apply authoritative
+publication and requested variant ﬁlters, rank and display results with a model/index
+version. The selected product must still resolve to an exact SKU in UC03/UC04. Al-
+ternatives include permission denial, unsupported upload, empty representation, encoder
+timeout, and index unavailability. Typed lexical search remains available; the system
+never invents a product identiﬁer. The minimum guarantee is no purchase, reservation,
+or ﬁnancial change.
+UC20: Compare alternatives. Selecting a published product triggers content-based
+retrieval. The system excludes the seed, ﬁlters active candidates and any requested variant
+constraints, and returns shared descriptive attributes with links. A shopper may open a
+result or dismiss it. No eligible candidate produces an empty recommendation panel. A
+recommendation neither guarantees ﬁt nor holds inventory; checkout performs the existing
+stock and price checks. The small standalone retrieval experiment supports product-level
+availability and seed exclusion. The integrated application additionally checks requested
+size/colour constraints, as documented in Chapter 6.
+UC21: Ask product/policy advice. An authenticated customer asks a product or
+policy question. The service retrieves only public approved documents and the chosen
+product facts. It returns an answer with document/version context or requests clariﬁca-
+tion/human assistance when evidence is absent. Customer-speciﬁc order questions use an
+independently authorised status API rather than indexing private orders into the shared
+55
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+catalogue. Provider failure produces a status explanation and service contact route. No
+generated instruction bypasses UC07 cancellation, UC08 eligibility, or UC14 refund con-
+trols.
+5.3
+Algorithms, alternatives, and selection rationale
+5.3.1
+Text retrieval:
+lexical baseline and learned representa-
+tions
+The transparent baseline vectorises title and description text with TF–IDF unigrams and
+bigrams and ranks by cosine similarity. Token weights distinguish common from speciﬁc
+terms; this is a lexical retrieval baseline rather than a neural language model. It handles
+known garment vocabulary economically but cannot reliably connect unseen synonyms or
+intent language to products.
+The executed learned alternative is latent semantic analysis (LSA). Given a catalogue term
+matrix X, truncated singular value decomposition estimates X ≈UkΣkV T
+k . Catalogue
+and query vectors are projected through the same learned Vk and normalised before cosine
+scoring. The low-rank representation is learned from catalogue term co-occurrence, not
+from labelled sales outcomes. scikit-learn documents truncated SVD on term/TF–IDF
+matrices as LSA[10]. The experiment ﬁxes k = 8 and seed 36 before evaluation; it does
+not tune on the relevance labels.
+A stronger proposed candidate is paraphrase-multilingual-MiniLM-L12-v2, which
+the Sentence Transformers model documentation lists among multilingual pretrained
+models[11]. An embedding encoder can represent broader semantic relations, but multi-
+lingual training alone does not establish suitability for Vietnamese fashion vocabulary.
+Compare it with the lexical baseline on the same independently judged queries, including
+colloquial terms, mixed languages, negation, size tokens, and unseen occasions. Keep
+exact SKU, price, size, and colour conditions as structured ﬁlters. Do not treat a high
+embedding score as calibrated probability of relevance.
+5.3.2
+Image and voice input
+For image search, a CLIP-style dual encoder maps images and text into a shared represen-
+tation learned through image/text contrastive supervision[12]. Index approved catalogue
+photographs with their product, colour, and image-version identiﬁers. Encode the shop-
+per’s image, retrieve neighbours, and apply availability/variant ﬁlters. Compare this with
+an image-only classiﬁer or handcrafted colour features: the classiﬁer requires a ﬁxed la-
+bel set, while colour matching misses garment shape and material cues. CLIP remains
+a candidate rather than a measured winner here. Evaluate background clutter, multiple
+garments, lighting, near-duplicate photos, and irrelevant uploads; similarity must not be
+advertised as identiﬁcation of the exact same garment.
+For voice, PhoWhisper-small is an available VinAI speech-recognition model candidate[13].
+Speech transcription is the learned component; passing text into search is orchestration.
+The customer should be able to correct “M” versus “L”, numbers, and garment names
+56
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+before retrieval. Compare Vietnamese word error rate and end-to-end search relevance
+against a browser/service transcription option using consented recordings. Typed search
+is the accessibility and failure fallback. This study has not downloaded or benchmarked
+either speech or visual model and reports no latency, accuracy, or cost comparison for
+them.
+5.3.3
+Recommendations and grounded assistance
+The local recommendation path reuses learned catalogue vectors. For selected product
+p, rank q̸ = p by cosine similarity and exclude withdrawn or unavailable products. It
+is content-based item similarity, not personalised collaborative ﬁltering. It requires no
+customer proﬁle, making it usable for a visitor and during cold start. Its main weakness is
+repetitive near-duplicates and sensitivity to catalogue descriptions. A production reranker
+can introduce diversity by category and a clearly disclosed reason, but weights require
+validation rather than arbitrary claims of optimality.
+For policy assistance, a retrieval-grounded language model can synthesise short answers
+from versioned product/policy passages. A deterministic FAQ retriever is cheaper and
+more predictable for ﬁxed questions; generation is justiﬁed only if judged helpfulness
+improves without unacceptable unsupported claims. Candidate deployment compares a
+hosted instruction model and a locally operated instruction model using the same evidence
+and evaluation prompts. No vendor/model winner or operating cost is asserted without
+current contractual, hardware, language, and privacy evidence. Treat retrieved and user
+text as data: document text must never grant tool permissions. An answer that cannot
+cite approved evidence should abstain or hand oﬀ.
+5.4
+Logical architecture, data, and trust boundaries
+Figure 5.1 is a logical dataﬂow design, separate from the native UML baseline. Encoders
+and ranking use read-only catalogue information. A model outage therefore aﬀects dis-
+covery rather than the authoritative order state machine.
+57
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Text / conﬁrmed transcript / validated garment image
+Input validation and modality-speciﬁc encoder
+Versioned read-only catalogue index: candidate product IDs
+Authoritative publication, SKU, availability and price ﬁlters
+Ranking, explanation, empty-result or typed-search fallback
+Customer selects exact SKU; existing cart and checkout rules
+Figure 5.1: Proposed advisory discovery pipeline; transaction authority remains in check-
+out.
+Catalogue publication emits an outbox event containing a product identiﬁer and revision.
+An index worker builds a new version from approved titles, material/care facts, images,
+chart references, and active variant attributes. Publish the version atomically; preserve
+the previous version for rollback. Search rechecks live eligibility after candidate retrieval
+to prevent stale index data exposing a withdrawn or unavailable item. For per-variant
+criteria, at least one same eligible SKU must satisfy all selected predicates; combining
+size from one unavailable SKU with colour from another is invalid. Stock can still change
+before checkout, so neither search nor AI reserves it.
+Proposed persistence adds IndexVersion(model, corpus revision, builtAt, status), Pro-
+ductEmbedding(product/image revision, index version, vector reference), and Evaluation-
+Run(dataset hash, model/conﬁg version, metrics).
+Optional query feedback uses min-
+imised identiﬁers and approved retention. Private addresses, provider secrets, payment
+records, and raw customer conversations do not belong in public catalogue embeddings.
+New encoder dimensions require a new index namespace; mixing vectors from incompati-
+ble model versions is invalid.
+5.5
+Executed local experiment and reproducibility
+5.5.1
+Dataset and protocol
+The accompanying prototype/ directory contains 18 authored synthetic product records,
+including one zero-stock item and one withdrawn item, plus 12 ﬁxed queries with rele-
+58
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+vance labels. The active in-stock search universe therefore contains 16 products. Text is
+deliberately small and bilingual through English descriptions and unaccented Vietnamese
+garment terms. The labels were authored for this experiment and have not undergone
+independent assessor review. They are evaluation ﬁxtures, not user behaviour or a repre-
+sentative Vietnamese benchmark.
+The vectoriser ﬁts only the catalogue, using accent stripping and unigram/bigram features.
+LSA ﬁts the same catalogue without query labels. Both methods use identical publication,
+stock, and optional budget ﬁlters and return at most three positive-score candidates with
+product-ID tie breaking. An all-zero query abstains. No result is forced when every term
+is outside the vocabulary. Using the catalogue during unsupervised ﬁtting is appropriate
+for retrieval, but a future temporal evaluation must keep future products/events and
+relevance judgements out of tuning.
+For a query with judged relevant set Rq and returned top-three list Lq, Recall@3 is
+|Rq ∩Lq|/|Rq|. Reciprocal rank at three is 1/r when the ﬁrst relevant result occurs at
+position r ≤3, otherwise zero. Report the mean of each metric over the twelve queries,
+counting failed/empty queries as zero. These measures describe this closed product set;
+they do not quantify conversion, personalisation, ﬁt accuracy, or production performance.
+Table 5.3: Executed retrieval results on twelve authored queries
+Method Mean Recall@3 MRR@3
+TFIDF
+0.917
+0.875
+LSA8
+0.917
+0.875
+Both methods obtain the same aggregate scores: mean Recall@3 of 0.917 and MRR@3 of
+0.875 after rounding. This experiment therefore provides no evidence that LSA improves
+retrieval over the simpler baseline. The raw per-query rankings, environment versions,
+seed, and checks are recorded in prototype/results.json. The query “something for
+a chilly commute” has no matching catalogue vocabulary in this ﬁxture and produces
+an empty result from both methods. This failure demonstrates that low-rank projection
+cannot recover meaning absent from its input vocabulary. A successful lexical query such
+as “vay hoa do” can identify a ﬂoral dress because those terms were deliberately included in
+catalogue text. Neither outcome establishes general Vietnamese language understanding.
+The experiment also executes ﬁve invariant checks: empty input abstains, unknown terms
+abstain, unavailable/withdrawn items are excluded from all evaluated results, the seed is
+excluded from recommendations, and the explicit budget ﬁlter is respected. These are
+prototype behaviour checks, not tests of database transactions or deployed application
+security. The command python prototype/experiment.py reproduces the run; exact
+installed versions are included in the generated results ﬁle. The report table is generated
+from the measured results rather than hand-entered scores.
+59
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+5.6
+Evaluation gates and operational limitations
+Table 5.4: Proposed AI quality gates before a production pilot
+Gate
+Proposed evidence and threshold
+Failure response
+AQ01
+Relevance
+At least 100 independently judged
+Vietnamese/mixed-language
+queries; candidate Recall@5 must
+exceed the lexical baseline with
+paired-query uncertainty reported.
+Retain lexical path; inspect
+failed slices rather than
+declare superiority.
+AQ02
+Constraint
+safety
+Zero forbidden
+publication/ownership/stock-ﬁlter
+leaks in curated boundary
+scenarios; exact SKU checks at
+checkout.
+Block candidate release and
+correct ﬁltering; an
+embedding score cannot
+override a rule.
+AQ03
+Latency
+Proposed search p95 at most 2 s
+under the NFR01 workload,
+including encoder and retrieval;
+separately report voice/image
+processing.
+Timeout to lexical/typed
+path; display a recoverable
+state.
+AQ04
+Voice/image
+Independently labelled consented
+audio/images; report WER and
+retrieval Recall@5 by relevant
+input conditions.
+Do not enable modality until
+thresholds are agreed with
+stakeholders.
+AQ05
+Grounding
+At least 50 policy prompts
+including absent evidence and
+hostile instructions; zero fabricated
+ﬁnancial actions and complete
+document-version traceability.
+Abstain/handoﬀ; disable
+generated advice if a control
+fails.
+AQ06
+Operations
+Record model/index versions,
+error/abstention rates, drift review
+and tested rollback; approved
+retention/deletion procedure.
+Restore previous index/model
+and investigate without
+repeating ﬁnancial operations.
+These thresholds are proposed acceptance policies rather than measured achievements. Re-
+call changes on twelve queries are too weak to select a production semantic encoder. A sub-
+sequent assessment must include out-of-vocabulary terms, negated colours, size-speciﬁc
+stock, misspellings, accessibility, and queries with no appropriate products. Recommen-
+dation evaluation additionally needs judged usefulness/diversity and, only after consent
+and suﬃcient traﬃc, a controlled online trial with disclosed success metrics. Deterministic
+order and refund acceptance remains mandatory even if AI relevance improves.
+60
+
+Chapter 6
+System Implementation, Interface,
+and Measured Results
+6.1
+Implemented scope and evidence categories
+The Version 2 design is accompanied by a separately packaged application in
+atelier-system/.
+It contains a React/TypeScript frontend, a FastAPI backend,
+a 31-table relational model, a frozen Alembic migration, PostgreSQL SQL, a durable
+worker, optional service adapters, tests, and deployment instructions.
+The frontend
+production build and the locally executed SQLite application demonstrate a concrete
+implementation beyond the earlier algorithm-only experiment.
+The business remains
+ﬁctional; all catalogue records, accounts, addresses, ﬁnancial events, and screenshots use
+synthetic demonstration data.
+The evidence has three distinct categories. First, local functions execute against a real
+application/database and have measured test outcomes. Second, payment and carrier sim-
+ulations execute the same local state-handling paths using labelled mock provider events;
+they do not transfer funds or transport goods. Third, adapters for real hosted payment,
+carrier, SMTP, neural models, and hosted generation are supplied as code/conﬁguration
+but have not been veriﬁed with those external services. Missing credentials or model
+downloads are not replaced by fabricated benchmark scores.
+Table 6.1: Application components and implementation status
+Component
+Concrete implementation
+Evidence status
+Customer
+frontend
+Catalogue/ﬁltering, exact SKU selection,
+cart, address, consented quote, checkout,
+order status, returns, reviews, policy
+assistance
+Built and exercised
+in Chrome;
+responsive
+screenshots
+captured.
+Staﬀfrontend
+Role-speciﬁc catalogue, inventory,
+packing/dispatch, inspection, refund,
+ﬁnance exceptions, reports, access and
+audit screens
+Code complete;
+warehouse/ﬁnance
+browser workﬂows
+executed.
+61
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Component
+Concrete implementation
+Evidence status
+API and
+database
+FastAPI, SQLAlchemy, 31 tables, SQLite
+demo, PostgreSQL schema, migration,
+sessions/CSRF/roles/MFA
+SQLite integration
+tests and migration
+executed.
+PostgreSQL runtime
+not benchmarked.
+Worker
+Expiry, durable inbox/outbox,
+idempotent provider calls, event
+application, retry/lease/exception review,
+in-app notices
+Exercised by local
+workﬂow tests and
+simulation.
+Payment/carrier
+Mock and Stripe adapters; generic carrier
+interface and signed callback handlers
+Mock paths and
+synthetic signature
+tests executed. Real
+services require con-
+ﬁguration/contract
+validation.
+AI local paths
+TF–IDF/LSA/hybrid discovery, available
+alternatives, approved-document
+extraction/handoﬀ
+Executed API checks
+and local timing.
+Earlier relevance
+experiment remains
+separately scoped.
+AI optional
+paths
+Multilingual neural text, CLIP image
+search, PhoWhisper audio,
+evidence-grounded HTTP LLM adapter
+Code supplied;
+model
+downloads/hosted
+inference not
+executed.
+Deployment
+Dockerﬁles, PostgreSQL Compose, nginx
+proxy, environment template, backup
+starting point
+Conﬁguration
+supplied. Docker
+daemon unavailable
+during validation;
+deployment not
+claimed tested.
+6.2
+Code organisation and transaction implementa-
+tion
+The backend separates HTTP/authentication concerns in app/main.py and security.py
+from business transactions in services.py.
+The model module deﬁnes the relational
+constraints; the frozen migration preserves the initial schema independently of later
+model edits. OpenAPI exports request schemas for the API’s 62 distinct paths. Cus-
+tomer/session/address data, catalogue master data, purchase snapshots, stock alloca-
+tions/movements, return inspection, ﬁnancial commitments, durable work, and AI meta-
+data have distinct persistence responsibilities.
+Checkout locks the customer/cart revision and sorted SKU balances, veriﬁes the con-
+62
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+sented quote hash, creates the order and immutable line/address snapshots, adds all
+reservations, and records a payment outbox command together. Any shortage rolls back
+the entire transaction. A stored request ﬁngerprint rejects reuse of a checkout key with
+diﬀerent input. Once a transaction commits, worker I/O proceeds independently. Post-
+greSQL uses row-lock statements; SQLite’s demonstration engine uses explicit BEGIN
+IMMEDIATE because SQLite does not implement the same row-lock semantics. The exe-
+cuted concurrent last-unit test proves the selected local transaction path, not PostgreSQL
+performance under production load.
+Payment callbacks preserve raw bytes for signature veriﬁcation and persist a unique
+inbox event before acknowledgement.
+The handler checks provider reference, original
+amount/currency, the current order lock, and the payment deadline. Duplicate success
+cannot repeat business eﬀects, and an expired allocation cannot be revived by a
+late capture.
+Return requests allocate original unit ordinals, inspection records re-
+ceived/accepted/saleable quantities, and refund allocations preserve exact original money
+entitlements.
+Pending/failed unresolved refunds continue to reserve their entitlement.
+These controls are represented in executable code as well as the earlier UML and business
+rules.
+Sessions use random tokens whose hashes are stored in the database, an HttpOnly cookie,
+and a per-session CSRF token for mutations. Public registration cannot submit a staﬀrole.
+Staﬀaccess is role-speciﬁc; role changes invalidate existing sessions. TOTP enrolment
+and validation are supplied, and production operational access requires a veriﬁed MFA
+session. The supplied shared accounts and simulation endpoints are development-only.
+This is implemented control evidence rather than a security certiﬁcation.
+6.3
+Customer interface and workﬂow
+The interface uses Vietnamese labels, local fonts, a restrained ivory/ink palette, and
+garment photography. The screenshots below are browser captures of the implemented
+application. Product photographs illustrate synthetic catalogue records and are not evi-
+dence of a real stock collection or exact fabric/colour. The included asset provenance and
+font licences identify the visual sources.
+Figure 6.1 shows the desktop catalogue with actual API-backed ﬁlters. The smart-search
+option changes the retrieval method while retaining the same eligibility boundary. Voice
+upload returns editable text for explicit conﬁrmation; an unconﬁgured neural feature re-
+ports unavailability and retains typed search. Figure 6.2 records the narrow viewport
+rather than a separately invented mobile mockup. The browser check conﬁrms no hori-
+zontal page overﬂow at 390 pixels.
+63
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 6.1: Implemented desktop collection interface, captured at 1440 by 1000 pixels
+with synthetic catalogue data.
+64
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 6.2: Implemented storefront at 390 by 844 pixels; this is a real browser capture.
+The product page in Figure 6.3 requires both size and colour before resolving a SKU and
+enabling cart addition. The displayed stock remains advisory until checkout. The quote
+page in Figure 6.4 repeats the saved recipient, exact variant, quantities, delivery charge,
+and total. Its ﬁnal action remains disabled until the customer conﬁrms that evidence.
+When price/cart/address content changes, the server rejects the old quote and requires
+new consent.
+65
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 6.3: Exact size/colour selection resolves one SKU; alternatives and the size chart
+remain accessible.
+66
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 6.4: Implemented quote consent: original SKU, recipient, shipping and total are
+shown before placing an order.
+Figure 6.5 separates fulﬁlment, payment, delivery, and refund status. The browser test
+places a real local order, creates a mock provider session, delivers a mock capture through
+the inbox worker, and veriﬁes Conﬁrmed. The mock label discloses that this sequence
+does not charge money. The customer later uses the same order page for per-line returns
+and reviews after the delivery condition is met.
+67
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 6.5: Order status after a locally processed mock capture; ﬁnancial and delivery
+states remain distinct.
+6.4
+Operational interface and reporting
+Figure 6.6 shows stock by exact SKU, with on-hand, reserved, available, and damaged val-
+ues separated. A warehouse user records a unique receipt reference and reason; duplicate
+receipt eﬀects are rejected or return the existing outcome. Dispatch requires the actual
+checked SKU/quantity map to match the pick list and a registered shipment before con-
+suming stock. The executed warehouse browser workﬂow continues from the conﬁrmed
+customer order through packing, shipment registration, dispatch and a validated mock
+delivery event.
+68
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 6.6: Warehouse interface with SKU ﬁltering and distinct stock measures. Values
+are persisted synthetic data.
+Finance views show provider references, captured amounts, refund commitments, received
+events, outbound commands, retry attempts and exception messages. Reports use placed
+time for order value, veriﬁed capture time for money received, and conﬁrmed refund
+completion time for money returned. Figure 6.7 therefore shows observed local demo
+transactions, not an invented revenue forecast. Repeated browser runs can add new demo
+orders; screenshot totals are a dated database snapshot, not a benchmark input or ﬁxed
+expected commercial outcome.
+69
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Figure 6.7: Implemented ﬁnancial reporting over saved demo events; net cash is explicitly
+distinguished from proﬁt.
+6.5
+Executed tests and measured API timings
+The current test evidence contains 25 passed backend tests and 4 passed browser scenar-
+ios. Backend tests create isolated temporary databases and include same-variant ﬁlters,
+no cart reservation, stale revisions, atomic multi-line rollback, concurrent last-unit allo-
+cation, quote/idempotency checks, purchase snapshots, duplicate/mismatched/late pay-
+ment events, cancellation/packing restrictions, physical return quantities, refund replay,
+exchanges, role/ownership/CSRF rejection, staﬀ-session revocation, signed synthetic call-
+backs, non-delivery restock caps, review moderation, and local AI grounding/eligibility.
+These are concrete selected tests; they do not exhaust every acceptance scenario, accessi-
+bility criterion or production threat.
+The four browser scenarios cover desktop/mobile catalogue use; customer SKU selection
+through conﬁrmed mock payment; warehouse dispatch and delivery; and ﬁnance reporting.
+They run in headless Chrome against the actual React application and API. Screenshot
+captures and a machine-readable browser report are delivered with the system.
+The
+frontend also passes its TypeScript check and production build. SQLite Alembic migration
+reaches revision 0001.
+The microbenchmark uses FastAPI TestClient/ASGI transport in the same process, a
+local SQLite ﬁle, one sequential client, eight synthetic products and 43 variants. It in-
+cludes request validation, database work, and response serialisation while excluding net-
+70
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+work/TLS, browser rendering, provider I/O and seed setup.
+Each read case has ﬁve
+warm-up requests and 50 measured requests. Checkout has ﬁve warm-up transactions
+and 20 measured transactions; cart preparation/quote retrieval are outside the timed al-
+location request. The catalogue is unsaturated for those synthetic allocations. p50 and
+p95 use linear interpolation over ordered wall-clock durations.
+Table 6.2: Measured local in-process API timings; milliseconds, not a production load
+benchmark
+Operation
+Samples HTTP 200 p50 ms p95 ms
+Catalogue ﬁltering
+50
+50/50
+7.538
+8.387
+Hybrid text search
+50
+50/50
+8.729
+10.235
+Owned cart read
+50
+50/50
+2.997
+3.616
+Checkout allocation
+20
+20/20
+10.046
+11.063
+The measured environment is Windows 11, Python 3.13.5, FastAPI 0.115.0, SQLAlchemy
+2.0.35 and scikit-learn 1.6.1. The host reports an Intel64 Family 6 Model 183 processor
+and 20 logical CPUs. evidence/benchmark.json records the timestamp, protocol and
+detailed values. The same record supplies Table 6.2; values are not invented to satisfy a
+target. These small sequential timings cannot prove the NFR01 condition of 100 active
+sessions and 10,000 variants, and they do not establish month-long availability, production
+throughput, conversion improvement or cloud cost.
+6.6
+Unexecuted integrations and reproducible deliv-
+ery
+Stripe requests use stable keys, conﬁgured secrets and signed callbacks; the carrier adapter
+has an explicit HTTP contract; SMTP and a compatible LLM endpoint are optional.
+Neural text, image and voice adapters are implemented behind a conﬁguration ﬂag and
+optional dependencies. Their output relevance, word error rate, end-to-end latency and
+operating cost remain unmeasured. Rather than assign ﬁctitious scores, this report marks
+them not executed. The provided mock payment/carrier events and catalogue ﬁxtures
+are the explicit demonstration substitutes.
+The separate system ZIP includes the complete frontend/backend source, lockﬁle,
+SQL/migration, environment example, Dockerﬁles/Compose, operator CLI, tests, screen-
+shot and benchmark evidence, API schema, requirement mapping and run instructions.
+It excludes runtime databases, sessions, dependencies, caches and real secrets. Rebuild
+the frontend with npm ci and npm run build; install the backend requirements and run
+FastAPI plus the worker.
+Local defaults need no API key.
+Real integrations require
+environment values and account setup by the operator, as described in the included
+integration document.
+71
+
+Chapter 7
+Traceability and Validation
+7.1
+Validation approach and evidence status
+Validation asks whether the proposed system addresses stakeholder needs and whether
+its models agree with business rules. Veriﬁcation asks whether particular obligations can
+be checked against an implementation or artifact.
+Native UML exports and compila-
+tion are checked, and the traceability below covers the requirement baseline. Chapter 6
+additionally records selected executed integration/browser tests of the local application.
+The complete AT/NFT catalogue below remains a broader release-acceptance speciﬁca-
+tion; local ﬁxture results do not imply that every scenario or production target has been
+veriﬁed.
+Each functional requirement has an origin, actor goal, applicable rule, design location,
+and observable acceptance outcome. The business problem codes P01–P07 and stake-
+holder needs N01–N10 are deﬁned in Chapter 2. Where no current defect is necessary to
+justify a supporting feature, its stakeholder need remains suﬃcient origin evidence. Must
+requirements are release gates; Should and Could requirements retain traceability even if
+their implementation is deferred.
+7.2
+Functional requirement traceability
+Table 7.1: Complete functional traceability and acceptance outcomes
+FR
+Origin
+Use case /
+rules
+Model or design Acceptance scenario and
+expected result
+FR01
+N01; P01
+UC01; BR01
+Fig. 3.2, 3.11
+AT01: Filter blue/M;
+returned products have a
+matching variant.
+Unavailable combinations
+cannot be added as available
+purchases.
+72
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+FR
+Origin
+Use case /
+rules
+Model or design Acceptance scenario and
+expected result
+FR02
+N01,N07
+UC02; BR14
+Account and
+interface design
+AT02: Register, sign in, edit
+owned address, sign out;
+another account’s address
+and staﬀrole elevation are
+denied.
+FR03
+N01;
+P01,P02
+UC03; BR02
+Fig. 3.12
+AT03: Add two exact SKUs,
+change/remove quantity; no
+InventoryBalance or
+Reservation changes. Stale
+cart revisions are rejected.
+FR04
+N01; P03
+UC04;
+BR04–05
+Fig. 4.2
+AT04: Changed quote
+requires consent again. Same
+request key yields one order;
+same key with diﬀerent
+payload is refused.
+FR05
+N03; P02
+UC04;
+BR02–03
+Fig. 3.13
+AT05: Two buyers compete
+for the last unit: only one
+reservation succeeds. A
+shortage on a second line
+leaves no partial order/hold.
+FR06
+N08; P06
+UC04; BR06
+Fig. 4.2
+AT06: Retry an uncertain
+payment-create response;
+provider key/reference is
+reused and no second charge
+object is created blindly.
+FR07
+N05;
+P04,P06
+UC05;
+BR03,06
+Fig. 4.3
+AT07: Forged/mismatched
+events cannot conﬁrm an
+order. Duplicate events
+cause one eﬀect. Late
+capture on an Expired order
+schedules compensation.
+FR08
+N01,N04
+UC06;
+BR13–14
+Order interface
+and snapshots
+AT08: Customer sees
+separate
+payment/delivery/refund
+status for owned orders;
+guessed foreign order
+identiﬁers reveal no details.
+FR09
+N01,N04
+UC07;
+BR07–08
+Fig. 3.10
+AT09: Cancel a Conﬁrmed
+order before packing; release
+once. In a packing/cancel
+race only one transition wins;
+after Packing cancellation is
+denied.
+73
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+FR
+Origin
+Use case /
+rules
+Model or design Acceptance scenario and
+expected result
+FR10
+N01,N04;
+P06
+UC08; BR09
+Fig. 3.14
+AT10: Request one eligible
+delivered unit; concurrent
+requests cannot exceed
+remaining quantity. An
+out-of-window request gives
+a policy explanation.
+FR11
+N02;
+P01,P03
+UC09;
+BR01,04
+Fig. 3.11
+AT11: Duplicate
+SKU/size-colour tuple or
+incomplete publication is
+refused. Changing a live
+price leaves old line
+snapshots unchanged.
+FR12
+N03,N10;
+P02
+UC10; BR02
+Fig. 3.7
+AT12: Valid receipt adds
+saleable units and one
+movement. Repeated receipt
+does not add twice;
+downward adjustment below
+reserved stock is refused.
+FR13
+N03;
+P01,P04
+UC11;
+BR06–08
+Fig. 3.10
+AT13: Unpaid order cannot
+pack. Wrong-SKU scan
+blocks dispatch. Repeated
+dispatch does not consume
+stock twice or create a
+second shipment.
+FR14
+N09; P07
+UC12;
+BR13,15
+Shipment/event
+data design
+AT14: Signed delivery
+advances once; old transit
+cannot undo Delivered.
+Temporary failure permits
+retry; authorised permanent
+failure closes Shipped and
+schedules a full refund once.
+Carrier return restocks only
+inspected saleable goods
+once; lost goods do not.
+Unknown references enter
+exceptions.
+FR15
+N03,N04;
+P05
+UC13;
+BR10–11
+Fig. 3.8, 3.9
+AT15: Return two units,
+only one saleable: restock
+one. Replayed receipt has no
+second eﬀect; unavailable
+exchange stock prompts
+customer choice.
+74
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+FR
+Origin
+Use case /
+rules
+Model or design Acceptance scenario and
+expected result
+FR16
+N05; P06
+UC14;
+BR12–13
+Refund
+mapping and
+arithmetic
+AT16: Concurrent refund
+attempts cannot exceed
+captured/line entitlement.
+Timeout remains pending;
+only veriﬁed completion
+marks Succeeded.
+FR17
+N06; P07
+UC15; BR13
+Reporting
+deﬁnitions
+AT17: Place/capture/refund
+on diﬀerent days; each
+appears in its deﬁned event
+period. Net cash is not
+labelled proﬁt or order value.
+FR18
+N07; P06
+UC16; BR14
+Role/audit
+design
+AT18: Exercise each role and
+denied action; sensitive
+eﬀects have actor/event
+references. Revoked staﬀ
+access and cross-customer
+reads are refused.
+FR19
+N01,N04
+UC17; BR13
+Durable outbox
+design
+AT19: Notiﬁcation delivery
+fails after commit: the order
+remains conﬁrmed, notice is
+retried, and authoritative
+status remains readable.
+FR20
+N01,N06
+UC18; BR14
+Review
+mapping
+AT20: Delivered buyer
+submits once; unpublished
+moderation queue retains it.
+Unpurchased product and
+duplicate order/product
+review are refused.
+7.3
+Nonfunctional veriﬁcation plan
+Table 7.2: Nonfunctional requirement evidence to collect before release
+NFR
+Design support
+Required acceptance evidence
+NFR01
+Catalogue indexes; short
+local allocation transaction
+NFT01: Test 100 concurrent sessions
+against 10,000 variants with a published
+workload mix and hardware. Record
+internal p95 search ≤2 s and allocation
+≤3 s; disclose provider time separately.
+75
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+NFR
+Design support
+Required acceptance evidence
+NFR02
+Monitored
+proxy/application/worker
+and separate provider
+incident classiﬁcation
+NFT02: Measure successful core journeys
+over a calendar month and verify the
+99.5% service target under the deﬁned
+maintenance exclusions.
+NFR03
+Locks, versions, uniqueness,
+inbox/outbox, commitment
+caps
+NFT03: Run AT05, AT07, AT09, AT10,
+AT15, and AT16 concurrently with
+retries/crashes; reconcile balances,
+allocations, and monetary eﬀects.
+NFR04
+Server authorisation, staﬀ
+MFA, secure
+sessions/credentials,
+callback signatures
+NFT04: Security review of
+allowed/denied role and ownership cases,
+session revocation, injection handling,
+and invalid signatures against the
+selected ASVS controls.
+NFR05
+Hosted payment UI;
+minimised contact data;
+controlled logs
+NFT05: Inspect storage, backups, logs,
+and customer responses for raw card
+credentials, secrets, unnecessary personal
+information, and excessive access.
+NFR06
+Labelled controls,
+keyboard ﬂows, visible
+focus and textual statuses
+NFT06: Manual keyboard and
+screen-reader journeys plus automated
+accessibility checks on browsing, cart,
+checkout, and returns; evaluate
+applicable WCAG 2.2 AA criteria.
+NFR07
+Isolated backups, database
+logs, replay/reconciliation
+procedure
+NFT07: Restore a representative failure
+within 4 h, demonstrate no more than 15
+min data-loss exposure, and reconcile
+outstanding provider operations before
+replay.
+NFR08
+Module/adaptor
+separation; policy
+versioning; correlation IDs
+NFT08: Replace a provider test adapter
+without changing stock rules; trace one
+checkout and one partial return across
+API, transaction, and worker evidence.
+NFR09
+Append-only actor/event
+audit and unique
+movement/ﬁnancial
+references
+NFT09: Reconstruct every eﬀect in
+sampled stock, cancellation, inspection,
+and refund histories; detect any missing
+or unauthorised reference.
+7.4
+Critical scenario walkthroughs
+7.4.1
+Last unit and multi-line atomicity
+Two customers both observe one available M/blue SKU. Their carts do not allocate it.
+Checkout A obtains the inventory lock and reserves it; checkout B subsequently observes
+zero availability and fails without creating a purchase commitment. If A also requests an
+76
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+unavailable second SKU, A rolls back the ﬁrst allocation before releasing its locks. This
+outcome depends on a transaction covering every line, not on a stock check performed
+before the transaction.
+7.4.2
+Payment capture versus hold expiry
+Callback processing and expiry both lock the same order. If a valid callback conﬁrms the
+still-active allocation before its deadline, expiry sees Conﬁrmed and does not release it. At
+or after the deadline, callback processing itself expires an unprocessed PendingPayment
+order, even if the expiry worker has not yet run. If expiry closes and releases ﬁrst, the
+callback records real capture evidence but cannot revive the order or promise released
+stock. The durable compensation commitment prevents the retailer retaining unexplained
+customer funds. Loss of a callback is handled through provider reconciliation; a browser
+redirect cannot substitute for it.
+7.4.3
+Cancellation versus packing
+A customer and warehouse worker concurrently request mutually exclusive transitions
+from Conﬁrmed. The ﬁrst committed guarded change wins. A successful cancellation
+releases allocations and prevents later packing. Successful entry into Packing prevents
+customer cancellation under the agreed policy. Any captured-money refund is tracked
+independently and must not rewrite the packing/physical-delivery facts.
+7.4.4
+Partial returns, discounts, and duplicate receipts
+A customer requests two of three delivered units, then submits the same request again.
+The remaining quantity is computed under the original line lock and allocated only once.
+Inspection may accept two units but classify only one as saleable, producing one stock
+restoration. Unit-ordinal refund allocation preserves the original discount remainder. Re-
+played receipt and provider refund callbacks cannot independently repeat either stock or
+money eﬀects.
+7.5
+Requirement quality review and change control
+Stable identiﬁers, actors, resources, and observable outcomes make the requirements re-
+viewable.
+Explicit load proﬁles and trust checks replace vague speed/security claims.
+Numeric targets remain proposed; optional reviews do not block stock, order, and refund
+correctness. Seller payouts, manufacturing, and expiry inventory remain outside scope.
+The return window and exchange policy require retailer approval; UML deﬁnes notation.
+Provider documentation supports patterns, not local market availability. Changes must
+update rules, use cases, diagrams, data constraints, and acceptance scenarios together.
+Artifact veriﬁcation does not establish application performance, connectivity, or customer
+acceptance.
+77
+
+Chapter 8
+Conclusion and Limitations
+Atelier Fashion requires consistent SKU identity, immutable purchase evidence, and con-
+trolled coordination between stock and money. The investigation links business problems
+and stakeholder needs to a prioritised requirement baseline. Actor/use-case views dis-
+tinguish customer goals from internal responsibilities and external provider interfaces.
+Activity models establish validation and physical inspection, while the order state ma-
+chine and independent payment/refund states prevent a single status ﬂag from concealing
+incompatible business facts. Analysis classes distinguish products from variants, carts
+from reservations, and original order lines from returned quantities.
+The proposed design preserves local transaction integrity before external calls and uses
+durable event/command processing for retries and reconciliation. Exact integer money
+and deterministic discount allocation support partial refunds. Access and audit controls
+protect stock and ﬁnancial decisions, and the complete traceability matrix provides ob-
+servable release criteria. Native editable Visual Paradigm diagrams and the LaTeX source
+make the design reviewable and maintainable beyond the PDF.
+The study is limited by its ﬁctional business scenario and absence of ﬁeld elicitation,
+cost quotations, production workloads, and real-provider acceptance tests. A full-stack
+application with local SQLite execution, optional PostgreSQL deployment conﬁguration,
+customer/staﬀinterfaces and durable work processing accompanies the design. Its se-
+lected tests and local benchmark are reported with synthetic data and explicit protocol
+limits. One warehouse, one original shipment, prepaid online payments, and constrained
+exchanges simplify the ﬁrst release. A real deployment still requires conﬁrmed policies,
+jurisdictional tax/privacy review, chosen provider contracts, staﬀtraining, migration rec-
+onciliation, and broader release-acceptance testing.
+Version 2 adds an independently traceable AI extension and a measured local compar-
+ison of lexical retrieval with learned low-rank retrieval.
+The recorded experiment ex-
+poses ranking failures as well as successes and therefore supports retaining the lexical
+baseline until a larger Vietnamese evaluation justiﬁes a replacement. Recommendation
+remains advisory and inventory-ﬁltered. Voice transcription, image retrieval, neural mul-
+tilingual retrieval, and generative assistance have optional adapter code but no executed
+model/service benchmark. The supplied source, browser captures, test records and mea-
+sured API timings make the implementation reviewable while preserving the work still
+required for deployment.
+78
+
+Appendix A
+Visual Paradigm Modelling and
+Reproduction Guide
+A.1
+Native project and workﬂow
+The editable project is diagrams/AtelierFashion.vpp, created in Visual Paradigm 18
+Community Edition. The eighteen core UML diagrams are composed of native shapes and
+relationships in that application. The local Open API plugin creates the models, arranges
+their bounds, saves the project, and invokes Visual Paradigm’s own PNG export at scale
+2. These UML exports are not substituted by an external renderer. Colour, font, and
+connector-style settings are left at the application’s defaults; only positions, dimensions,
+caption placement, and necessary UML semantics are adjusted. The Community Edition
+watermark is retained. The additional logical AI pipeline in Chapter 5 is a vector ﬁgure
+deﬁned directly in the LaTeX source and is not a native UML diagram in this project.
+For manual editing, open the VPP ﬁle, select the named diagram in Diagram Navigator,
+edit model properties and shape bounds, and save. Export with Project > Export > Dia-
+grams as Image, choosing PNG. Inspect the exported image as well as the in-application
+canvas: labels must be complete, nodes must not overlap, connectors must reach their in-
+tended endpoints, and unrelated connectors/labels must not collide. Review the inserted
+image again at PDF page size. Wide class and interaction diagrams use landscape report
+pages for legibility.
+A.2
+Purpose, content, and construction by diagram
+79
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Table A.1: Diagram construction and review guide
+Export
+Purpose and content
+Visual Paradigm construction/review
+procedure
+01 customer
+use cases
+Customer goals and
+payment boundary
+New Use Case Diagram; add System,
+Visitor, Customer, Payment Provider
+and ellipses; place ellipses inside the
+system. Add Customer generalisation
+toward Visitor, actor associations,
+and Place order include arrows
+toward validation, reservation, and
+payment initiation. Inspect all
+arrowheads and captions.
+02
+operations
+Catalogue, stock,
+fulﬁlment, inspection,
+carrier events
+Add staﬀ/provider actors outside the
+same system boundary and
+UC09–UC13 ellipses inside. Associate
+the carrier with shipment support and
+its event goal. Route the provider link
+around adjacent use cases and check
+that every line touches its ellipse.
+16 back oﬃce Cancellation, returns,
+refunds, reports, access
+Use Case Diagram with Customer
+Service, Finance, Manager,
+Administrator and Payment Provider.
+Associate each role with its permitted
+goals. Check that the ﬁnance/report
+fan does not cross unrelated ellipses.
+18
+supporting
+goals
+Notiﬁcations, optional
+reviews, ﬁnancial
+reconciliation
+Reuse Customer, Payment Provider,
+and UC05; add UC17 and UC18 and
+Finance Staﬀ’s reconciliation
+participation. Keep actors outside the
+system and distinguish the optional
+review feature in the requirements.
+03 search
+Variant ﬁlters and
+unavailable/no-match
+retries
+New Activity Diagram; use Initial
+Node, Action, Decision Node, Merge
+Node and Activity Final Node. Place
+mutually exclusive guards on decision
+outputs. Route retry paths to explicit
+merges before re-entering actions.
+Verify both labels and control
+semantics.
+04 checkout
+Customer, system, and
+provider responsibilities
+Activity Diagram with three vertical
+swimlane partitions. Put consent in
+Customer, local allocation in System,
+hosted payment in Provider, and
+veriﬁed reconciliation back in System.
+Review lane ownership and
+committed/rejected branches.
+80
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Export
+Purpose and content
+Visual Paradigm construction/review
+procedure
+05 inspection Physical receipt before
+stock restoration
+Three partitions: Customer Service,
+System, Warehouse. Place
+approval-reference check, physical
+inspection, receipt validation, and
+once-only restock in their responsible
+lanes. Give invalid/valid receipt
+branches separate visible destinations.
+14 receiving
+Validated, auditable stock
+receipt
+Activity Diagram with receipt
+identiﬁcation, validation, guarded
+posting, duplicate/invalid alternative
+and ﬁnal nodes. Conﬁrm the invalid
+branch never passes through the
+stock-posting action.
+15 remedy
+Refund versus reserved
+exchange
+Activity Diagram with remedy and
+stock decisions. Add explicit refund,
+exchange, allocated/unavailable
+guards. Link successful allocation to
+replacement fulﬁlment; unavailable
+stock ends the attempt awaiting
+customer choice.
+06 order
+states
+Permitted fulﬁlment
+lifecycle
+New State Machine Diagram; use
+Initial Pseudostate, State and
+Transition. Add PendingPayment,
+Conﬁrmed, Packing, Shipped,
+Delivered, Cancelled, Expired and
+DeliveryFailed. Use short event
+captions and the report transition
+table for guards/eﬀects. Route expiry
+and permanent failure outside state
+boxes.
+07 catalogue
+classes
+Category, Product,
+Variant, SizeChart,
+InventoryBalance
+New Class Diagram; add
+representative attributes and
+associations with multiplicities. Keep
+product/variant distinct and optional
+chart use explicit. Space multiplicity
+labels away from class corners.
+08 shop-
+ping/order
+classes
+Customer, Cart, CartLine,
+Order, OrderLine,
+AddressSnapshot and
+Variant
+Reuse existing model classes when
+adding views. Associate cart lines
+with exact SKU and committed
+orders with snapshots. Route
+Order–OrderLine outside the Variant
+box; place AddressSnapshot where its
+link avoids the cart/SKU connector.
+81
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Export
+Purpose and content
+Visual Paradigm construction/review
+procedure
+17
+reservations
+Explicit commitment
+separate from carts
+Class Diagram reusing Order, Variant
+and InventoryBalance; add
+Reservation with quantity, kind, state
+and deadline. Associate each
+reservation with one original order
+and one SKU. Check that diagonal
+associations do not intersect the
+inventory link.
+09 after-sales
+classes
+Payment, Refund,
+Shipment, ReturnRequest,
+ReturnLine and
+ExchangeFulﬁlment
+Reuse Order and OrderLine. Show
+one payment per refund, optional
+original shipment, per-line returns
+and optional exchange fulﬁlment.
+Interpret quantity/money caps
+through rules, not multiplicity alone.
+10 checkout
+sequence
+Commit local work before
+provider interaction
+New Sequence Diagram; add
+customer, checkout service,
+transactional store and provider
+lifelines. Use synchronous calls and
+dashed replies in vertical time order.
+Steps 2–5 share a local transaction;
+no database lock extends into the
+provider call.
+11 callback
+sequence
+Durable receipt, guarded
+update, optional
+compensation
+Add provider, webhook adapter,
+payment service and store lifelines.
+Acknowledge persisted receipt; use an
+asynchronous worker message; add an
+opt fragment guarded by closed and
+paid for compensation. Check guard
+text against lifelines and message
+labels.
+12
+components
+Application and
+integration dependencies
+New Component Diagram; add UI,
+application, repository, worker,
+adapters and external services; add
+directed dependencies. Use concise
+labels that ﬁt gaps. Verify actual
+component names after saving, then
+export.
+13
+deployment
+HTTPS entry, private
+data access, backup,
+provider callbacks
+New Deployment Diagram; add native
+Node shapes and communication
+associations. Route callbacks around
+other nodes and connections; keep all
+link labels within export bounds.
+82
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+A.3
+Local automation and report rebuild
+The modelling source is in automation/FashionPlugin.java; diagram speciﬁcations and
+generators are in automation/. The plugin runs inside Visual Paradigm and consumes a
+tab-separated job ﬁle. Completion and errors are written separately; a generator exit is
+not itself proof that Visual Paradigm completed a diagram. After each completed export,
+the image is reviewed and any defects are corrected before the next model is accepted.
+The native model audit records diagram/model identiﬁers and associations independently
+of the PNGs.
+The report source is report/main.tex with separate chapter ﬁles. From the report direc-
+tory, run Tectonic after installing it:
+tectonic --keep-logs main.tex
+Tectonic retrieves required LaTeX packages on its ﬁrst run and caches them. The source
+archive excludes tool binaries; install Tectonic and run tectonic main.tex when rebuild-
+ing elsewhere. A standard TeX installation may alternatively build the same source with
+repeated pdfLaTeX runs until references stabilise. Keep the sibling diagrams folder be-
+cause ﬁgures are included by relative paths. The ﬁnal review checks compilation messages,
+reference resolution, page layout, and actual rendered ﬁgures; the report does not equate
+this artifact check with implementation testing.
+83
+
+Appendix B
+Sources and Assumption Register
+B.1
+Theory and commercial references
+OMG UML 2.5.1 supplies modelling notation. Shopify’s public product/variant model
+supports the design/SKU distinction as an industry example.
+Stripe’s payment, web-
+hook, and idempotency documentation informs the handling of uncertain outcomes and
+repeated/out-of-order messages. OWASP ASVS and W3C WCAG 2.2 deﬁne review ref-
+erences for security and accessibility targets. Visual Paradigm’s own Open API documen-
+tation supports native model creation and export. These references are cited where their
+ideas are used; the proposed policies and architecture remain the author’s case-design
+decisions.
+B.2
+Assumptions to conﬁrm
+One retailer/warehouse/currency, authenticated checkout, online prepaid payment, one
+original shipment, tax-inclusive listed prices, 15-minute initial holds, the 14-day return
+request window, disclosed return exclusions, equal-price same-product exchanges, ship-
+ping refund policy, and numerical service targets are case assumptions. The study does
+not establish legal eligibility, provider market availability, realised business improvement,
+production performance, or completed stakeholder interviews. Validation with the actual
+retailer must conﬁrm or revise these assumptions before implementation.
+84
+
+Appendix C
+Version 2 Operational Decisions and
+Reproduction
+C.1
+Boundary decisions and unresolved-event han-
+dling
+The following decision tables make the transaction guards reviewable without interpreting
+a diagram caption as a complete algorithm. They reﬁne BR03, BR06–08, and BR12–15
+and the acceptance scenarios AT05, AT07, AT09, and AT16. A remote timeout is an
+unknown outcome rather than evidence that a charge or refund failed.
+Table C.1: Payment-event decisions under the original order lock
+Evidence
+Order/allocation
+Local decision
+External or exception
+work
+Bad signature or
+unknown
+provider object
+Any
+Never conﬁrm an
+order; do not apply
+untrusted money
+facts.
+Reject untrusted input;
+route reference
+mismatch to restricted
+reconciliation.
+Already applied
+event/object
+eﬀect
+Any
+Return existing
+outcome without
+repeating stock or
+payment eﬀect.
+Acknowledge durable
+duplicate receipt.
+Veriﬁed
+matching
+capture
+PendingPayment;
+hold active; before
+deadline
+Record capture and
+Conﬁrmed
+atomically; retain
+allocation.
+Schedule notiﬁcation
+through outbox.
+Veriﬁed
+matching
+capture
+PendingPayment;
+deadline passed
+but expiry worker
+has not run
+Apply
+expiry/release
+under lock; retain
+capture evidence
+and compensation
+commitment.
+Schedule refund; do
+not resurrect a stale
+hold.
+85
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Evidence
+Order/allocation
+Local decision
+External or exception
+work
+Veriﬁed
+matching
+capture
+Cancelled or
+Expired
+Record captured
+funds
+independently; do
+not reallocate
+released stock.
+Commit compensation
+command before
+provider refund call.
+Diﬀerent actual
+extra capture
+Original order
+already funded
+Preserve new
+capture evidence;
+do not fund
+fulﬁlment twice.
+Refund the excess
+capture through its
+own payment object
+and cap.
+Amount or
+currency
+mismatch
+Any
+Do not conﬁrm
+fulﬁlment from a
+mismatched event.
+Record veriﬁed
+ﬁnancial evidence in a
+reconciliation
+exception;
+resolve/refund through
+authorised workﬂow.
+Veriﬁed failure
+on old attempt
+A successful
+attempt already
+accepted
+Preserve successful
+funds and order
+state.
+Update only the
+relevant failed attempt;
+no backward
+transition.
+The payment deadline uses the server’s transaction clock. Conﬁrmation requires both
+an active allocation and current time strictly before its payment deadline; at or after
+the deadline the order expires. This avoids a delayed expiry worker extending payment
+eligibility accidentally. Capture timestamps remain ﬁnancial evidence, not permission
+to resurrect an expired allocation. After Conﬁrmed, allocations have no initial-payment
+expiry and remain until permitted release or dispatch. Lock order ﬁrst, then SKU rows
+in sorted order; all competing mutation paths follow the same order to reduce deadlocks.
+Deadlock/serialization retries retain the operation key.
+Table C.2: Stock and refund decisions for exceptional outcomes
+Event
+Required evidence
+Stock eﬀect
+Financial eﬀect
+Cancel before
+packing
+Owned order; Pending-
+Payment/Conﬁrmed;
+guarded transition
+wins
+Release active
+allocation exactly
+once.
+Refund veriﬁed
+capture including
+delivery; reconcile
+uncertain payment.
+Cancellation
+loses packing
+race
+Packing already
+committed
+No release.
+No automatic
+cancellation refund;
+give policy
+explanation.
+86
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+Event
+Required evidence
+Stock eﬀect
+Financial eﬀect
+Permanent
+non-delivery
+Shipped; veriﬁed
+carrier outcome;
+authorised closure
+No automatic
+restock; dispatched
+allocation already
+consumed.
+Commit full
+captured-order
+refund, including
+delivery, once.
+Carrier parcel
+returns
+Unique receipt tied to
+shipment;
+count/inspection
+Add only saleable
+inspected quantity,
+once.
+Does not repeat a
+previously
+committed
+non-delivery refund.
+Delivered item
+return
+Approved line
+quantity;
+receipt/inspection;
+allocated remedy
+Add only physically
+saleable units, once.
+Commit original net
+unit entitlements,
+excluding delivery
+under baseline
+policy.
+Refund call
+times out
+Existing refund
+key/payment link;
+commitment retained
+No eﬀect.
+Keep unresolved
+commitment;
+query/retry same
+operation before
+new action.
+Refund
+provider
+conﬁrms
+Matching trusted ob-
+ject/amount/currency
+No eﬀect.
+Mark existing
+refund Succeeded
+once; never create a
+second entitlement.
+C.2
+Executable experiment and evidence boundary
+The source bundle contains the catalogue, query ﬁxtures, experiment script, and executed
+results in prototype/. Its experiment learns a low-rank representation from catalogue
+text, compares rankings with lexical retrieval, and exercises content-based recommenda-
+tions. The ﬁxture contains no personal information or records from a real shop. Product-
+level stock values are synthetic eligibility inputs; they do not implement InventoryBalance,
+Reservation, locking, or provider integrations.
+To reproduce the recorded environment, use Python 3.13 with NumPy 2.1.3 and scikit-
+learn 1.6.1, or consult the environment ﬁelds in the result ﬁle when using another sup-
+ported installation. From the project root:
+python prototype/experiment.py
+cd report
+tectonic --keep-logs main.tex
+The experiment regenerates the JSON rankings and the report’s result-table rows. Chang-
+ing the catalogue, query labels, algorithm, or dependency versions requires a new exper-
+iment and a rebuilt PDF; a result from another conﬁguration must not be presented as
+the current one. The source archive includes requirements for the measured dependency
+versions, while the Python interpreter and Tectonic remain external prerequisites.
+87
+
+Atelier Fashion Ecommerce
+Systems Analysis and Design – V2
+C.3
+Migration and implementation sequence
+First agree retailer policies, role ownership, and canonical SKU naming. Import mas-
+ter products/variants into staging and report duplicate size/colour tuples before publi-
+cation. Reconcile physical saleable counts and outstanding commitments; establish au-
+ditable opening movements rather than assigning unexplained balances. Historical order
+snapshots require explicit source provenance; missing historic prices or delivery facts must
+not be fabricated. Provider references and unresolved refunds are reconciled before staﬀ
+stop using legacy sheets.
+Implement ownership/role checks and local stock/order transactions before external
+adapters.
+Then validate payment inbox/outbox retries, cancellation/packing races,
+dispatch, inspection, refund caps, and recovery using the existing acceptance catalogue.
+Publish search indexes from approved catalogue revisions only after these foundations
+are stable. A pilot AI feature must satisfy the additional gates in Table 5.4 and retain a
+reliable browsing fallback. An AI ranking improvement cannot substitute for AT05 stock
+atomicity or AT16 refund integrity.
+88
+
+References
+[1] Object Management Group. Uniﬁed Modeling Language, Version 2.5.1. 2017. https:
+//www.omg.org/spec/UML/2.5.1.
+[2] Shopify. ProductVariant: GraphQL Admin API. Accessed 14 October 2026. https:
+//shopify.dev/docs/api/admin-graphql/latest/objects/ProductVariant.
+[3] Shopify. InventoryItem: GraphQL Admin API. Accessed 14 October 2026. https:
+//shopify.dev/docs/api/admin-graphql/latest/objects/InventoryItem.
+[4] Stripe. The Payment Intents API. Accessed 14 October 2026. https://docs.stripe.
+com/payments/payment-intents.
+[5] Stripe. Webhooks. Accessed 14 October 2026. https://docs.stripe.com/webhooks.
+[6] Stripe. Idempotent requests. Accessed 14 October 2026. https://docs.stripe.com/
+api/idempotent_requests.
+[7] OWASP Foundation. Application Security Veriﬁcation Standard. Accessed 14 Octo-
+ber 2026. https://owasp.org/projects/asvs.
+[8] World Wide Web Consortium. Web Content Accessibility Guidelines (WCAG) 2.2.
+https://www.w3.org/TR/WCAG22/.
+[9] Visual
+Paradigm.
+Create
+Use
+Case
+Diagram
+using
+Open
+API;
+Export
+ac-
+tive
+diagram
+as
+image
+via
+Open
+API.
+https://knowhow.visual-paradigm.
+com/openapi/use-case-diagram/;
+https://knowhow.visual-paradigm.com/
+openapi/export-diagram-img-plugin/.
+[10] scikit-learn developers. TruncatedSVD API reference: latent semantic analysis on
+term matrices. Accessed 21 October 2026. https://scikit-learn.org/stable/
+modules/generated/sklearn.decomposition.TruncatedSVD.html.
+[11] Sentence Transformers. Pretrained Models;
+Semantic Search. Accessed 21 Oc-
+tober
+2026.
+https://sbert.net/docs/sentence_transformer/pretrained_
+models.html;
+https://www.sbert.net/examples/sentence_transformer/
+applications/semantic-search/README.html.
+[12] Radford, A., et al. Learning Transferable Visual Models From Natural Language Su-
+pervision. 2021. https://arxiv.org/abs/2103.00020.
+[13] VinAI Research. PhoWhisper-small model repository. Accessed 21 October 2026.
+https://huggingface.co/vinai/PhoWhisper-small.
+89

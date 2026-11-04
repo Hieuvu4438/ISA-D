@@ -1,0 +1,60 @@
+{
+  "pages": 98,
+  "image_figure_pages": [
+    24,
+    26,
+    28,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    42,
+    44,
+    46,
+    48,
+    51,
+    53,
+    55,
+    60,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "browser_screenshot_figures": [
+    "store-desktop",
+    "product-desktop",
+    "checkout-desktop",
+    "order-desktop",
+    "inventory-desktop",
+    "reports-desktop",
+    "store-mobile"
+  ],
+  "uml_diagrams": 18,
+  "additional_ai_vector_figures": 1,
+  "identity_and_version": true,
+  "excluded_material_mentions": 0,
+  "unresolved_references": 0,
+  "text_outside_page": [],
+  "compile_overfull_boxes": 0,
+  "experiment_checks": {
+    "empty_query_abstains": true,
+    "unknown_terms_abstain": true,
+    "unavailable_and_inactive_excluded": true,
+    "seed_excluded_from_recommendation": true,
+    "budget_filter_enforced": true
+  },
+  "experiment_metrics_independently_recalculated": true,
+  "pdf_sha256": "663b5a5c1728e8f120ca6c50fce3d735a4857eb2d587219f3e15eb1fea9c4d62",
+  "implementation_evidence": {
+    "backend_tests": 25,
+    "browser_tests": 4,
+    "benchmark_cases": 4
+  }
+}

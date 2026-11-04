@@ -1,0 +1,22 @@
+
+Running 6 tests using 1 worker
+
+  ok 1 tests\system.spec.ts:15:1 › desktop catalogue and mobile layout (804ms)
+  ok 2 tests\system.spec.ts:39:1 › customer selects SKU, checks out and confirms mock payment (1.4s)
+  ok 3 tests\system.spec.ts:106:1 › warehouse fulfils the confirmed order and records delivery (986ms)
+  ok 4 tests\system.spec.ts:157:1 › customer cannot read staff financial records through the browser session (483ms)
+  ok 5 tests\system.spec.ts:168:1 › running API exposes its actual OpenAPI contract (866ms)
+  ok 6 tests\system.spec.ts:183:1 › finance reporting uses actual persisted demo events (600ms)
+
+  6 passed (8.9s)
+
+[WebServer] INFO:     Started server process [31292]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8044 (Press CTRL+C to quit)
+[WebServer] (node:31952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+(node:4344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

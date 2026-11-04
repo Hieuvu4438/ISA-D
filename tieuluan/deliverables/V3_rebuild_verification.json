@@ -1,0 +1,14 @@
+{
+  "extracted_zip_rebuild": "passed",
+  "executed_scripts": [
+    "verify_v3_generated.py",
+    "verify_v3_constraints.py",
+    "prepare_v3_report.py",
+    "make_v3_plates.py",
+    "tectonic",
+    "audit_v3.py"
+  ],
+  "rebuilt_pages": 129,
+  "all_pdf_page_text_identical": true,
+  "temporary_rebuild_cleaned": true
+}

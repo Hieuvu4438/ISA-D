@@ -1,0 +1,6 @@
+FK01: products.category_id -> categories.id
+FK02: products.size_chart_id -> size_charts.id
+FK03: variants.product_id -> products.id
+FK04: inventory.sku -> variants.sku
+FK05: stock_movements.sku -> variants.sku
+FK06: stock_movements.actor_id -> users.id

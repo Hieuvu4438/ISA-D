@@ -1,0 +1,59 @@
+{
+  "shirt.jpg": {
+    "source": "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=1000&q=85",
+    "provider": "Unsplash",
+    "usage": "Synthetic demo catalogue illustration, not evidence of actual merchandise."
+  },
+  "cotton.jpg": {
+    "source": "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=1000&q=85",
+    "provider": "Unsplash",
+    "usage": "Synthetic demo catalogue illustration, not evidence of actual merchandise."
+  },
+  "trousers.jpg": {
+    "source": "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=1000&q=85",
+    "provider": "Unsplash",
+    "usage": "Synthetic demo catalogue illustration, not evidence of actual merchandise."
+  },
+  "dress.jpg": {
+    "source": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=1000&q=85",
+    "provider": "Unsplash",
+    "usage": "Synthetic demo catalogue illustration, not evidence of actual merchandise."
+  },
+  "cardigan.jpg": {
+    "source": "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=1000&q=85",
+    "provider": "Unsplash",
+    "usage": "Synthetic demo catalogue illustration, not evidence of actual merchandise."
+  },
+  "tee.jpg": {
+    "source": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1000&q=85",
+    "provider": "Unsplash",
+    "usage": "Synthetic demo catalogue illustration, not evidence of actual merchandise."
+  },
+  "jeans.jpg": {
+    "source": "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=1000&q=85",
+    "provider": "Unsplash",
+    "usage": "Synthetic demo catalogue illustration, not evidence of actual merchandise."
+  },
+  "scarf.jpg": {
+    "source": "https://images.unsplash.com/photo-1706901801996-8a82f379d6b9?auto=format&fit=crop&w=1000&q=85",
+    "provider": "Unsplash",
+    "author": "Emediong Umoh",
+    "source_page": "https://unsplash.com/photos/a-woman-with-a-blue-ribbon-around-her-neck-l5O4MpUJuy8",
+    "usage": "Illustrative blue scarf photograph for synthetic catalogue."
+  },
+  "collection.jpg": {
+    "source": "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1000&q=85",
+    "provider": "Unsplash",
+    "usage": "Synthetic demo catalogue illustration, not evidence of actual merchandise."
+  },
+  "Lora": {
+    "css_source": "https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap",
+    "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/OFL.txt",
+    "license": "SIL Open Font License 1.1"
+  },
+  "Be Vietnam Pro": {
+    "css_source": "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap",
+    "license_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/OFL.txt",
+    "license": "SIL Open Font License 1.1"
+  }
+}

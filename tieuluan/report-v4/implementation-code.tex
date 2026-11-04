@@ -1,0 +1,128 @@
+\section{Source delivery and executable architecture}
+The application source is published separately at \url{https://github.com/Hieuvu4438/atelier-fashion-v4}\cite{ateliersource}. The revision used for this document is linked here: \input{source-version}. The report and editable Visual Paradigm work are maintained in the author's ISA-D repository. The separate application directory is runnable without the report-generation tools.
+
+\begin{verbatim}
+atelier-system/
+  backend/app/       HTTP, schemas, entities, transactions, worker, AI
+  backend/tests/     isolated business/integrity/security scenarios
+  backend/migrations/versions/0001_initial.py
+  frontend/src/      React customer/staff screens and typed API client
+  frontend/tests/    real browser workflows
+  database/          PostgreSQL baseline SQL
+  docs/              API, operations, integrations, design mapping
+  scripts/           verification, schema comparison, measurements
+  evidence/v4/       command outcomes, JUnit, browser JSON, captures
+  docker-compose.yml
+\end{verbatim}
+
+React components call the HTTP API through \path{frontend/src/api.ts}. FastAPI parses typed input, resolves the session and required role, then calls business functions or maintenance queries. SQLAlchemy entities define persistence state. Transaction functions perform stock/money/state changes in one request session. Worker functions obtain durable commands, release their read transaction before external calls, then apply outcomes in a new transaction. This separation follows the responsibilities of Figure~\ref{fig:v3-layers}; the concrete implementation uses functional services and SQLAlchemy sessions rather than the proposed generated class wrappers.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=8mm,box/.style={draw,rounded corners,align=center,text width=115mm,minimum height=10mm,font=\small},>=Stealth]
+\node[box] (view) {React customer and staff views\\typed API client, cookie and CSRF header};
+\node[box,below=of view] (http) {FastAPI routes and request schemas\\session, ownership and role checks};
+\node[box,below=of http] (service) {Functional business services and AI eligibility\\checkout, allocation, event guards, returns and refunds};
+\node[box,below=of service] (data) {SQLAlchemy models and shared session\\SQLite demo / PostgreSQL configuration};
+\node[box,below=of data] (worker) {Durable worker and provider adapters\\claim command, external I/O after transaction, persist result};
+\draw[->] (view)--(http);\draw[->] (http)--(service);\draw[->] (service)--(data);
+\draw[<->] (data)--(worker);
+\end{tikzpicture}
+\caption{Executed application responsibilities. The worker shares durable database records; it is a separate execution path rather than a request-layer superclass.}\label{fig:v4-runtime}
+\end{figure}
+
+\section{Class diagram and corresponding code}
+Figures~\ref{fig:v3-design-domain}--\ref{fig:v3-design-integrations} describe the V3 refinement. Table~\ref{tab:v4-mapping} accounts for every classifier in that refinement. The first eight entries map domain state to concrete ORM classes. The remaining entries map controller, service, persistence, transaction and provider responsibilities. A responsibility mapping does not assert identical names, constructors or method signatures. The generated code in Section 4.5 remains an independent design scaffold; the executable app does not import it.
+
+{\small\input{implementation-mapping}}
+
+The implementation makes deliberate persistence choices. Order lines contain immutable purchase snapshots and use foreign keys rather than a populated in-memory \texttt{Order.lines} dataclass field. Reservation expiry follows the parent order. Return inspection separates received, accepted and saleable quantities, and a separate allocation record identifies original purchased unit ordinals for refunds. These additions preserve information needed by the existing business rules but go beyond the compact design view.
+
+There are also architectural differences. Some maintenance and report routes query ORM entities directly; there is no independent DAO class per entity. The services raise the shared HTTP exception helper, so their error representation is coupled to FastAPI. The finite dependency audit checks that models/db do not depend on HTTP or worker modules, adapters do not import services/worker, and transaction services do not import provider adapters. It does not claim full dependency inversion or nominal conformance to the generated Protocols. A future refactoring can introduce those wrappers while preserving the executed transaction tests.
+
+\section{Data model and corresponding executable database}
+The six relational views in Section 4.2 cover all business tables. The executable counterparts are the SQLAlchemy classes in \path{backend/app/models.py}, the frozen Alembic revision \texttt{0001}, and the PostgreSQL SQL baseline. The V4 schema check creates a fresh SQLite database through the migration, independently creates a second database from the ORM metadata, and compares every table's columns/types/nullability, primary keys, foreign keys, unique constraints and check expressions. All 31 application tables and 36 foreign keys agree. The migration revision is \texttt{0001}; integrity is \texttt{ok}, with zero FK violations.
+
+{\small\input{implementation-schema}}
+
+The following source-derived declarations show three different integrity concerns: one balance per SKU, nonnegative purchase arithmetic and physically bounded return inspection. The identity mixin supplies UUID-style keys and creation timestamps where applicable; \texttt{Inventory.sku} itself is the primary key. Nullable fields remain optional rather than being falsely described as mandatory relations.
+
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,numbers=left,numberstyle=\tiny,numbersep=5pt}
+\lstinputlisting[language=Python,caption={Concrete Inventory entity implementing the InventoryBalance responsibility.}]{snippets/stock-model.txt}
+\lstinputlisting[language=Python,caption={Original order-line values and snapshot persisted at purchase.}]{snippets/order-line-model.txt}
+\lstinputlisting[language=Python,caption={ReturnLine strengthens the compact design with accepted quantities and unit entitlement.}]{snippets/return-line-model.txt}
+
+Schema integrity alone cannot enforce every business rule. Ownership, quote consent, state transitions, expiry and original refund entitlement require transaction checks. The backend suite tests those paths with seeded valid records and attempted invalid actions. The retained seven DDL constraint cases in Section 4.2 remain separate evidence. PostgreSQL SQL and Compose are supplied for deployment, but the V4 executed schema comparison is explicitly SQLite, not a claim that a PostgreSQL server was exercised.
+
+\section{Code of the main functions through the layers}
+Every listing below is extracted from the named runnable source file. \path{snippet-manifest.json} records source hashes and exact line intervals. Non-ASCII characters inside printed code strings/comments are represented by Unicode escapes for the PDF font; original UTF-8 files remain unchanged in the source repository. The excerpts are executable application code, distinct from the generated design listings of Section 4.5.
+
+\subsection{Quote consent and atomic checkout}
+The browser obtains a quote before submission and binds a stable request key to its hash. The request contains the saved address identity, cart revision and quote hash. It cannot nominate a different payer, set the order total, mark payment successful or grant itself a staff role. On conflict the view clears consent and requests a new quote. Listing~\ref{lst:v4-client} implements that interaction from the React checkout view.
+\lstinputlisting[caption={frontend/src/customer.tsx: checkout request and conflict handling.},label={lst:v4-client}]{snippets/frontend-checkout.txt}
+
+The FastAPI route delegates to the transaction service after resolving the authenticated customer and shared database dependency. The dependency commits on success and rolls back on exceptions; worker transactions use their own context. This is the session responsibility represented by UnitOfWork in the design\cite{sqlalchemytx,fastapiyield}.
+\lstinputlisting[language=Python,caption={backend/app/main.py: the checkout HTTP controller.}]{snippets/http-checkout.txt}
+\lstinputlisting[language=Python,caption={backend/app/db.py: one transaction lifetime per request.}]{snippets/transaction.txt}
+
+The quote calculation re-reads catalogue values and the owned delivery address, calculates merchandise and shipping amounts, and hashes the complete payload. Checkout first locks the user and resolves an existing idempotent request. It rejects conflicting reuse and stale consent before allocating. It locks SKU balances in the order provided by the sorted cart query, validates every line, and then creates the order, original lines, reservations, payment attempt and durable command. Clearing the cart and increasing its revision belong to that same transaction. A later-line shortage therefore cannot leave an earlier hold committed.
+\lstinputlisting[language=Python,caption={backend/app/services.py: quote contents and consent hash.}]{snippets/quote.txt}
+\lstinputlisting[language=Python,caption={backend/app/services.py: atomic checkout and durable payment command.}]{snippets/checkout.txt}
+
+PostgreSQL statements request row locks; the local SQLite engine explicitly begins an IMMEDIATE transaction. SQLite permits only one active writer, so this demo serialises writers instead of proving PostgreSQL row-lock behaviour\cite{sqlitetx}. The concurrent last-unit integration test uses two clients and proves the selected SQLite allocation outcome: one allocation wins and the other cannot oversell. It is not a throughput test.
+
+\subsection{Payment event and durable provider execution}
+The payment interaction model is implemented by the callback, durable inbox and guarded event application. A return URL or a browser message cannot set Paid. The signed Stripe handler retains raw request bytes for verification, translates supported events and persists an inbox record. Its provider/event identity is unique in the schema. Duplicate receipts are acknowledged without repeating financial effects. Real Stripe execution is unconfigured; signature and duplicate-receipt tests use authored synthetic events.
+\lstinputlisting[language=Python,caption={backend/app/main.py: authenticated Stripe inbox receipt.}]{snippets/callback.txt}
+
+The event transaction verifies payment reference, amount and currency, observes the order deadline and handles late captures. It never revives an expired allocation merely because money arrived. Valid success confirms the order once; invalid financial evidence enters an exception path. Provider commands use stable operation identities. The worker reads the required payment/order snapshot, closes that transaction, performs provider I/O, then persists the outcome; database locks are not intentionally held during network timeouts.
+\lstinputlisting[language=Python,caption={backend/app/services.py: guarded payment application.}]{snippets/payment-event.txt}
+\lstinputlisting[language=Python,caption={backend/app/worker.py: snapshot reads followed by provider calls outside the read transaction.}]{snippets/worker.txt}
+
+The durable runner has bounded retries, lease timeouts and exception records. A repeated side effect is controlled by provider idempotency and the guarded local outcome, rather than an assertion of exactly-once network delivery. Finance staff can inspect/retry eligible failed work and reconcile provider evidence. The mock adapter completes local events only; it does not model every real provider failure.
+
+\subsection{Inspection, stock restoration and original refund entitlement}
+Return requests require delivered ownership, the return-window rule and original line quantities. Customer service approves the request; warehouse staff record received, accepted and saleable quantities under a unique receipt. A repeated receipt cannot restore stock twice. Only saleable units re-enter sellable inventory; accepted but unsaleable units remain separately accounted for. The completed implementation is stricter than the small V3 pure inspection template, which represented only received and saleable values.
+\lstinputlisting[language=Python,caption={backend/app/services.py: transactional inspection and stock consequences.}]{snippets/inspection.txt}
+
+Refunds allocate specific original unit ordinals and their original discounted amounts. The remaining cent/unit allocation is deterministic, so partial refunds sum to the agreed total. Pending or unresolved failed refunds continue to reserve their entitlement; retries cannot create a second independent claim to the same original units. Replacement allocation requires available exact SKU stock and the equal-price rule. If allocation fails, the customer must explicitly choose an alternative remedy.
+\lstinputlisting[language=Python,caption={backend/app/services.py: original-line refund allocation and durable provider request.}]{snippets/refund.txt}
+
+\subsection{Advisory discovery and grounded policy support}
+The local search uses catalogue text and performs lexical/low-rank/hybrid ranking, then applies sale eligibility and exact variant filters through the same catalogue boundary. A recommendation does not reserve inventory or prove fit. Advice can quote approved policy documents or hand off; optional image/voice/neural/LLM adapters require configuration. Chapter 6 retains the separate twelve-query relevance experiment. Those relevance values are not substituted for browser timings or unexecuted neural-model measurements.
+\lstinputlisting[language=Python,caption={backend/app/ai.py: executed local text retrieval and eligibility checks.}]{snippets/search.txt}
+
+\section{Module coverage and local demonstration}
+\begin{longtable}{P{.22\linewidth}P{.42\linewidth}P{.26\linewidth}}
+\caption{Main implemented modules and concrete verification boundaries}\label{tab:v4-modules}\\
+\toprule Module & Implemented responsibilities & Evidence\\\midrule\endfirsthead
+\toprule Module & Implemented responsibilities & Evidence\\\midrule\endhead
+Identity/access & Register/login, profile, addresses, session revocation, roles, CSRF, TOTP MFA & API integration; browser role/CSRF rejection; MFA production deployment unverified.\\
+Catalogue & Products, size charts, exact size/colour SKUs, publication, stock display & Exact-variant API tests; desktop/mobile and product captures.\\
+Cart/checkout & Revisioned persisted cart, no cart hold, consent, immutable snapshots, atomic allocation & API rollback/concurrency/replay; browser purchase and reload.\\
+Payment/order & Durable provider command, signed callback, amount/ref guards, expiry, cancellation & Synthetic event/API tests and mock browser payment.\\
+Warehouse & Unique receipts, guarded packing, checked SKU quantities, shipment registration and dispatch & Inventory/API cases; browser dispatch/delivery.\\
+Aftersales & Approve, inspect, saleable restoration, equal-price exchange, refund entitlement & Delivered return, refund and exchange integration tests.\\
+Finance/reports & Reconcile, retry, captured/refunded cash, event-date filters, audit & Backend report cases and finance browser captures.\\
+Engagement and AI & Verified moderated reviews, approved policy, local search and alternatives, optional neural adapters & Local AI/review tests; optional real model quality unmeasured.\\
+\bottomrule\end{longtable}
+
+Install Python dependencies from \path{backend/requirements.txt} and use the frontend lockfile with \texttt{npm ci}. Start the API, worker and frontend in separate terminals. The API defaults to the local SQLite demo and seeds synthetic records only when no user exists. The worker must be running for asynchronous outcomes; labelled demo tick controls are available in development. The isolated V4 browser suite invokes those controls, so it does not depend on a hidden continuously running worker process.
+
+\begin{verbatim}
+# From the application root; use an activated environment:
+python -m pip install -r backend/requirements.txt
+cd backend
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+# second terminal, backend directory:
+python -m app.worker
+# third terminal, frontend directory:
+npm ci
+npm run dev
+# browser: http://localhost:5173
+\end{verbatim}
+
+The synthetic accounts are \texttt{customer}, \texttt{merchandiser}, \texttt{warehouse}, \texttt{service}, \texttt{finance}, \texttt{manager}, and \texttt{admin}, each followed by \texttt{@atelier.local}. Their development password is \texttt{AtelierDemo2026!}. Admin access does not automatically grant every operational role. Production configuration disables demo seed/mock payment, requires secure cookies and real integration settings, and requires staff MFA. These demo credentials are not production credentials.
+
+For fresh V4 verification, run \path{scripts/verify_v4.py} from the application root. It records six command outcomes: backend tests, frontend build, browser suite, benchmark, schema comparison and dependency audit. The browser suite starts its own API/frontend on 8044/5174 and a unique ignored SQLite file; existing local user data is not used. \path{scripts/verify_implementation.py} resolves all eighteen design mappings and records source hashes. The source workflow runs the same commands in GitHub Actions; only observed workflow outcomes, not the presence of its YAML, can establish a remote CI pass.
+
+The dependency check initially identified frontend advisories. The updated same-major package versions and lockfile passed the saved \texttt{npm audit} check with zero reported vulnerabilities at validation time. This finite registry check does not prove the whole system secure or establish future dependency safety. Runtime sessions, private environment values, dependency trees, temporary databases and build caches are excluded from the submitted source.

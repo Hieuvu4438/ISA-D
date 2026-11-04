@@ -1,0 +1,20 @@
+{
+  "file": "Atelier_Fashion_System_V2_HieuVD_036.zip",
+  "files": 97,
+  "bytes": 3898932,
+  "sha256": "94ddb040c17816b496779a9e7be34f2905925f9db33c1ffd5644e244d2773504",
+  "excluded": [
+    "*.db",
+    "*.pyc",
+    "*.tsbuildinfo",
+    ".env",
+    ".git",
+    ".pytest_cache",
+    ".venv",
+    "__pycache__",
+    "dist",
+    "node_modules",
+    "playwright-report",
+    "test-results"
+  ]
+}

@@ -1,0 +1,7 @@
+FK01: return_requests.order_id -> orders.id
+FK02: return_lines.request_id -> return_requests.id
+FK03: return_lines.order_line_id -> order_lines.id
+FK04: return_lines.replacement_sku -> variants.sku
+FK05: inspections.return_line_id -> return_lines.id
+FK06: exchanges.return_line_id -> return_lines.id
+FK07: exchanges.sku -> variants.sku

@@ -1,0 +1,11 @@
+20-data-identity	CLASS_DIAGRAM	V3 relational schema - identity
+N	db-users	Class	db.users	80	80	340	200	id:PK VARCHAR(32);email:VARCHAR(254);name:VARCHAR(120)	
+N	db-sessions	Class	db.sessions	560	80	340	200	user_id:FK VARCHAR(32);id:PK VARCHAR(32);token_hash:VARCHAR(64);csrf:VARCHAR(64)	
+N	db-login_attempts	Class	db.login_attempts	1040	80	340	200	id:PK VARCHAR(32);key:VARCHAR(64);created_at:INTEGER	
+N	db-addresses	Class	db.addresses	80	400	340	200	user_id:FK VARCHAR(32);id:PK VARCHAR(32);recipient:VARCHAR(120);phone:VARCHAR(30)	
+N	db-cart_lines	Class	db.cart_lines	560	400	340	200	user_id:FK VARCHAR(32);sku:FK VARCHAR(64);id:PK VARCHAR(32);quantity:INTEGER;created_at:INTEGER	
+N	db-variants	Class	db.variants	1040	400	340	200	sku:PK VARCHAR(64)	
+R	sessions-user_id	Dependency	db-sessions	db-users					560,120;420,120	455,100,70,18
+R	addresses-user_id	Dependency	db-addresses	db-users					180,400;180,280	145,320,70,18
+R	cart_lines-user_id	Dependency	db-cart_lines	db-users					560,440;440,440;440,240;420,240	405,320,70,18
+R	cart_lines-sku	Dependency	db-cart_lines	db-variants					900,440;1040,440	935,420,70,18

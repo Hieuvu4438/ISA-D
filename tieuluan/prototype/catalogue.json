@@ -1,0 +1,20 @@
+[
+  {"id":"P01","title":"White cotton office shirt","description":"breathable long sleeve button shirt smart formal workwear so mi trang cong so cotton","price":299000,"stock":5,"active":true},
+  {"id":"P02","title":"Blue linen summer shirt","description":"lightweight breathable short sleeve beach casual so mi xanh mua he linen","price":349000,"stock":3,"active":true},
+  {"id":"P03","title":"Black tailored trousers","description":"formal office workwear straight leg pants quan tay den cong so","price":449000,"stock":4,"active":true},
+  {"id":"P04","title":"Navy office blazer","description":"structured formal workwear jacket suit ao khoac vest xanh cong so","price":799000,"stock":2,"active":true},
+  {"id":"P05","title":"Red floral midi dress","description":"lightweight summer flowers party vay hoa do mua he","price":549000,"stock":6,"active":true},
+  {"id":"P06","title":"Black evening dress","description":"formal party dinner elegant midi vay den du tiec","price":699000,"stock":2,"active":true},
+  {"id":"P07","title":"Blue denim jeans","description":"casual durable straight leg trousers quan jean xanh denim","price":499000,"stock":7,"active":true},
+  {"id":"P08","title":"White cotton basic tee","description":"casual breathable short sleeve tshirt ao thun trang cotton","price":199000,"stock":9,"active":true},
+  {"id":"P09","title":"Black running leggings","description":"stretch sports gym training breathable quan tap den the thao","price":329000,"stock":8,"active":true},
+  {"id":"P10","title":"Grey sports tee","description":"quick dry gym running training short sleeve ao thun xam the thao","price":249000,"stock":4,"active":true},
+  {"id":"P11","title":"Beige knitted cardigan","description":"warm winter wool sweater layering ao len be mua dong","price":599000,"stock":3,"active":true},
+  {"id":"P12","title":"Black winter coat","description":"warm long wool outerwear ao khoac den mua dong","price":1199000,"stock":2,"active":true},
+  {"id":"P13","title":"Green summer shorts","description":"lightweight linen casual beach quan short xanh mua he","price":279000,"stock":5,"active":true},
+  {"id":"P14","title":"Brown leather belt","description":"accessory formal office trousers that lung nau da","price":229000,"stock":6,"active":true},
+  {"id":"P15","title":"Blue silk scarf","description":"soft accessory neck wrap khan lua xanh","price":259000,"stock":5,"active":true},
+  {"id":"P16","title":"White running trainers","description":"sports gym shoes giay trang chay bo the thao","price":699000,"stock":4,"active":true},
+  {"id":"P17","title":"White cotton office shirt unavailable","description":"formal breathable workwear so mi trang cong so cotton","price":199000,"stock":0,"active":true},
+  {"id":"P18","title":"Red floral dress withdrawn","description":"summer party vay hoa do mua he","price":299000,"stock":5,"active":false}
+]

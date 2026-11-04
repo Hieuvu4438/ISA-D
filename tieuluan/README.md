@@ -1,34 +1,53 @@
-# Atelier Fashion — Information System Analysis and Design
+# Atelier Fashion — tiểu luận V4
 
-Academic English report for **Vu Dinh Hieu — B23DCCE036**, PTIT. Lecturer: **Tran Dinh Que**.
+Vũ Đình Hiếu — B23DCCE036 — lớp 03, nhóm 02. Giảng viên: Trần Đình Quế.
 
-## Deliverables
+PDF cuối: `tieuluan_V4_03_02_HieuVD_036.pdf`.
+V4 giữ nội dung yêu cầu, phân tích và thiết kế V3, bổ sung chương 5 về triển khai
+mã nguồn, ánh xạ đủ 18 lớp thiết kế, 31 bảng thực thi, các luồng nghiệp vụ,
+kiểm thử và ảnh chụp mới. Nội dung AI được giữ ở chương 6.
 
-- `deliverables/Atelier_Fashion_Ecommerce_Report.pdf`: final 72-page report.
-- `deliverables/Atelier_Fashion_Source.zip`: LaTeX chapters, official cover logo, native project, exported diagrams, modelling source/specifications and review evidence.
-- `diagrams/AtelierFashion.vpp`: editable Visual Paradigm 18 Community Edition project with 18 native diagrams.
-- `report/main.tex`: main report source. Chapter files are in the same directory.
+- [Source ứng dụng](https://github.com/Hieuvu4438/atelier-fashion-v4): React/TypeScript, FastAPI, SQLAlchemy, worker, migration, tests, cấu hình và hướng dẫn chạy.
+- `report-v4/`: LaTeX độc lập, các trích đoạn code, ảnh và manifest.
+- `diagrams/AtelierFashion.vpp`: 28 sơ đồ chỉnh sửa được bằng Visual Paradigm.
+- `design-v3/`, `generated-v3/`, `database-v3/`: giữ mô hình, mã khung và dữ liệu thiết kế V3.
+- `atelier-system/evidence/v4/`: kết quả lệnh, JUnit, browser JSON, schema, benchmark và ảnh chụp.
+- `research/v4-requirements.md`, `research/v4-completion-audit.md`: phạm vi đối chiếu và kết quả kiểm chứng.
+- `deliverables/`: PDF, ZIP nguồn báo cáo, ZIP source ứng dụng và SHA-256.
 
-The report covers business investigation, requirements identification, 20 functional and 9 nonfunctional requirements, 15 business rules, 18 use cases, UML analysis models, system design, data constraints, acceptance traceability, limitations, sources, and diagram construction guidance. The retailer and numerical policies are explicit case assumptions.
+Mã khung V3 và ứng dụng chạy là hai artifact riêng. Chương 5 nêu rõ việc dùng
+hàm nghiệp vụ/SQLAlchemy session thay cho các lớp repository/unit-of-work được
+đề xuất trong thiết kế. Thanh toán/giao nhận dùng mock trong minh chứng; chưa
+tuyên bố chạy provider thật, PostgreSQL production hay đo mô hình neural.
 
-## Rebuild the PDF
+Kiểm chứng ứng dụng trong thư mục `atelier-system` (cần Python 3.13, Node 22,
+Chrome, dependencies backend và `npm ci` trong frontend):
 
-Preserve the sibling `report/` and `diagrams/` directories. Install Tectonic, open a terminal in `report/` and run:
-
-```text
-tectonic --keep-logs main.tex
+```powershell
+python scripts/verify_v4.py
+python scripts/verify_implementation.py
 ```
 
-Alternatively use a complete TeX distribution and run `pdflatex main.tex` until cross-references stabilise. Required packages are listed in `main.tex`. Tool binaries and third-party sample PDFs are excluded from the source archive.
+Suite V4 tự tạo SQLite riêng và bật API/frontend ở 8044/5174. Không dùng database
+demo đang có. Kết quả local: 25 backend tests, 6 browser scenarios, build đạt,
+migration/ORM khớp 31 bảng/36 khóa ngoại. Đây là phạm vi kiểm chứng local, chưa
+phải chứng nhận an toàn hay kiểm thử tải production.
 
-## Edit the diagrams
+Biên dịch báo cáo từ thư mục `tieuluan`:
 
-Open `diagrams/AtelierFashion.vpp` in Visual Paradigm 18 CE. Choose a named diagram in Diagram Navigator; edit native UML elements and save. Export via Project → Export → Diagrams as Image (PNG). Keep default colors/fonts/styles and review node text, connectors, guards, multiplicities and the resulting PDF page. The CE watermark is retained.
+```powershell
+python -m pip install -r automation/requirements-v4.txt
+python automation/prepare_v4_report.py
+cd report-v4
+tectonic --keep-logs main.tex
+cd ..
+python automation/audit_v4.py
+python automation/package_v4.py
+python automation/verify_v4_package.py
+```
 
-`automation/FashionPlugin.java`, `plugin.xml`, the compiled plugin JAR and TSV specifications document the native Open API creation workflow. The plugin runs **inside VP**, not in a diagram renderer. For another workspace, update its `ROOT` constant, compile against that VP installation's `lib/openapi.jar`, and install the plugin using VP's plugin directory conventions. Generators submit `automation/job.tsv`; the plugin writes `done.txt` or `error.txt`. Do not submit a job while an earlier one is still pending. Manual editing of the delivered VPP does not require installing the plugin.
-
-## Review evidence and sources
-
-`research/diagram-review.md` records visual corrections and final review. `native-model-audit.tsv`, `export-manifest.tsv` and `final-artifact-audit.json` record saved native models, 18 exports and artifact checks. The final project was reopened and exported before the final PDF build. Tests in the report are proposed acceptance scenarios for an unimplemented system.
-
-Authoritative theory and commercial documentation are cited in the report. Supplied student samples informed coverage and cover layout; their text and diagrams were not copied into the report. PTIT logo provenance is in `report/assets/README.md`.
+Cài Tectonic riêng; trên máy hiện tại có bản local trong `automation/tectonic/`.
+Nguồn đã kèm hình và trang sơ đồ, không cần vẽ lại để biên dịch. Mười trang sơ
+đồ dùng A3 để giữ chi tiết; phần văn bản dùng A4. Khi in cần giữ cỡ giấy của trang.
+V1/V2/V3 được giữ lại để đối chiếu. Các bài tham khảo của sinh viên khác, secrets,
+runtime database, dependency/cache không được đưa vào các gói V4.

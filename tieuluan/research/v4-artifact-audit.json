@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "pdf_pages": 151,
+  "pdf_sha256": "e37db512b8e203c3a3e51e9e1e3204ce7cdedf0d1051126cdb253dc867d424b9",
+  "a3_pdf_pages": [
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    68,
+    69,
+    70,
+    73
+  ],
+  "native_diagrams": 28,
+  "retained_baseline_sources": true,
+  "embedded_unchanged_images": 27,
+  "source_snippets": 14,
+  "design_classes_mapped": 18,
+  "schema_tables": 31,
+  "foreign_keys": 36,
+  "backend_passed": 25,
+  "browser_passed": 6,
+  "command_exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "source_repository": "https://github.com/Hieuvu4438/atelier-fashion-v4",
+  "source_commit": "34098bfcb9a6586a612caba768b6d4b30278c3dc",
+  "github_ci": "https://github.com/Hieuvu4438/atelier-fashion-v4/actions/runs/41860657280",
+  "visual_review": "separately recorded in research/v4-completion-audit.md"
+}

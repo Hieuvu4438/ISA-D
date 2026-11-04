@@ -1,0 +1,72 @@
+{
+  "pdf_pages": 129,
+  "a3_pdf_pages": [
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    67,
+    68,
+    69,
+    72
+  ],
+  "pdf_sha256": "e987f7161c50e795cc57a22775e9c69447bf981607a87ea291e2108ff28c17f4",
+  "native_diagrams": 28,
+  "schema": {
+    "tables": 31,
+    "foreign_keys": 36,
+    "negative_constraint_cases": 7
+  },
+  "generated_code": {
+    "model_code_parity": {
+      "classes": 18,
+      "methods": 27
+    },
+    "checked_parity": [
+      "classes",
+      "attributes and types",
+      "method parameter names and types",
+      "return types",
+      "port Protocol declarations",
+      "concrete realization bases"
+    ],
+    "scenarios": [
+      "reserve reduces availability",
+      "oversell rejected without mutation",
+      "release restores availability",
+      "agreed discounted merchandise total",
+      "inspection separates accepted from saleable",
+      "invalid inspection rejected"
+    ],
+    "status": "passed",
+    "scope": "design scaffold; no SQL/provider integration claim"
+  },
+  "embedded_unchanged_images": {
+    "07-catalogue-class": "0409804552d4a7c0eb850fa0571edac11a705f2c3d2fa9853e41d2f5d9ff56f1",
+    "08-order-class": "ddb515a326a13fb43d41b0ded3cbd6d22dddeffb0ab372262693556bc0b3bace",
+    "17-reservation-class": "a8eaf78aa450243f7f0494953f08903a8630a09ac6c26f9551b60a818587158e",
+    "09-aftersales-class": "c31b87d497a91b84653876257f164c8508d5c02da81e3da23230c728b1b4efb0",
+    "20-data-identity": "744711c2a2e6d49575a4d20c37d9bae8f714191c2355a43322b08f8c46cbbfc2",
+    "19-data-catalogue": "72470a10fa06bd7f4588acd6c827659dbce63fac5875a236fb489d7166a48588",
+    "21-data-purchase": "ea2c713c02842532b2dfeaa96f705754be3c24d863502287eec511526dd88087",
+    "22-data-aftersales": "c18428ec6db10f0b1dd2de30fffbd14f7d077ab25843c5ab75afac92d61c0af3",
+    "28-data-refunds": "19f8db05383ea0afcf5a150a981da862b692a08c5ae31722f84ef87988f3cd67",
+    "23-data-support": "d195e9b7cc3752408b69060d700f79234b9eefc13cca54cb51d8663defbc41e7",
+    "24-design-domain": "90e11edd5cbbdf1540f88e1a5d24948d9ce5e30ab933ec1dc21392290baab7ed",
+    "25-design-services": "0f0026a13eef8bd76b1f613a3116ff451ab8ad314e97168a88fcf2c6280f1249",
+    "26-design-integrations": "37ccb71c6581d9f5018cfd4ab66f5d244c81e647229272e132ba24a4ed4c9521",
+    "27-layered-classes": "25400a9e383fa4fb2faebd95c54b3a585a4f4a09b26e05f8f0f0ab82828ab73e",
+    "database-screen": "c0e68e7b7011d57cc00d6a9bf8217b2e35ac884799603b96f94bfe791f222b20"
+  },
+  "coverage": {
+    "4.1": "four native analysis views + responsibilities/multiplicities",
+    "4.2": "six relational views + full relationship inventory + executed DDL + actual screenshot",
+    "4.3": "three native typed class views + operations + analysis refinement explanation",
+    "4.4": "native 18-class package view + dependency and transaction explanation",
+    "4.5": "manifest-driven five-module source + listings + verified signatures/behavior templates"
+  },
+  "structural_status": "passed",
+  "visual_review": "separate required human-readable evidence; not implied by this script"
+}

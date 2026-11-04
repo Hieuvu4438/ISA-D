@@ -1,0 +1,19 @@
+23-data-support	CLASS_DIAGRAM	V3 relational schema - support
+N	db-inbox_events	Class	db.inbox_events	80	80	340	200	id:PK VARCHAR(32);provider:VARCHAR(30);event_id:VARCHAR(160)	
+N	db-outbox_commands	Class	db.outbox_commands	560	80	340	200	id:PK VARCHAR(32);operation_key:VARCHAR(180);kind:VARCHAR(30)	
+N	db-audit_events	Class	db.audit_events	1040	80	340	200	actor_id:FK VARCHAR(32)?;id:PK VARCHAR(32);action:VARCHAR(100);reference:VARCHAR(180)	
+N	db-notifications	Class	db.notifications	80	400	340	200	user_id:FK VARCHAR(32);id:PK VARCHAR(32);operation_key:VARCHAR(180);message:TEXT	
+N	db-reviews	Class	db.reviews	560	400	340	200	user_id:FK VARCHAR(32);order_id:FK VARCHAR(32);product_id:FK VARCHAR(32);id:PK VARCHAR(32);rating:INTEGER;text:TEXT	
+N	db-policy_documents	Class	db.policy_documents	1040	400	340	200	id:PK VARCHAR(32);title:VARCHAR(160);content:TEXT	
+N	db-search_indexes	Class	db.search_indexes	80	720	340	200	id:PK VARCHAR(32);corpus_hash:VARCHAR(64);model:VARCHAR(160)	
+N	db-ai_feedback	Class	db.ai_feedback	560	720	340	200	user_id:FK VARCHAR(32)?;index_id:FK VARCHAR(32)?;id:PK VARCHAR(32);feature:VARCHAR(30);helpful:BOOLEAN	
+N	db-orders	Class	db.orders	1040	720	340	200	id:PK VARCHAR(32)	
+N	db-products	Class	db.products	80	1040	340	200	id:PK VARCHAR(32)	
+N	db-users	Class	db.users	560	1040	340	200	id:PK VARCHAR(32)	
+R	audit_events-actor_id	Dependency	db-audit_events	db-users					1040,240;920,240;920,1080;900,1080	885,640,70,18
+R	notifications-user_id	Dependency	db-notifications	db-users					420,560;440,560;440,1080;560,1080	405,800,70,18
+R	reviews-user_id	Dependency	db-reviews	db-users					660,600;660,700;540,700;540,1020;660,1020;660,1040	505,840,70,18
+R	reviews-order_id	Dependency	db-reviews	db-orders					900,560;1020,560;1020,760;1040,760	985,640,70,18
+R	reviews-product_id	Dependency	db-reviews	db-products					560,560;460,560;460,1140;420,1140	425,830,70,18
+R	ai_feedback-user_id	Dependency	db-ai_feedback	db-users					720,920;720,1040	685,960,70,18
+R	ai_feedback-index_id	Dependency	db-ai_feedback	db-search_indexes					560,760;420,760	455,740,70,18

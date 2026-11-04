@@ -1,0 +1,14 @@
+[
+  {"text":"white cotton shirt for office","relevant":["P01"]},
+  {"text":"ao thun trang","relevant":["P08"]},
+  {"text":"vay hoa do","relevant":["P05"]},
+  {"text":"warm winter outerwear","relevant":["P11","P12"]},
+  {"text":"gym running training","relevant":["P09","P10","P16"]},
+  {"text":"formal office trousers","relevant":["P03"]},
+  {"text":"linen beach summer","relevant":["P02","P13"]},
+  {"text":"elegant dinner party black","relevant":["P06"]},
+  {"text":"soft neck accessory","relevant":["P15"]},
+  {"text":"denim straight leg","relevant":["P07"]},
+  {"text":"breathable cotton shirt","max_price":300000,"relevant":["P01","P08"]},
+  {"text":"something for a chilly commute","relevant":["P11","P12"]}
+]

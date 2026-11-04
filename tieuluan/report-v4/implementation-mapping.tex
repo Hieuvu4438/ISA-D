@@ -1,0 +1,23 @@
+\begin{longtable}{P{.21\linewidth}P{.26\linewidth}P{.43\linewidth}}
+\caption{All eighteen V3 design classifiers mapped to executable responsibilities}\label{tab:v4-mapping}\\
+\toprule Design classifier & Runtime symbol & Correspondence and difference\\\midrule\endfirsthead
+\toprule Design classifier & Runtime symbol & Correspondence and difference\\\midrule\endhead
+Product\allowbreak{}Variant & models.py: Variant & ORM entity; design Product\allowbreak{}Variant is named Variant in code.\\
+Inventory\allowbreak{}Balance & models.py: Inventory & ORM entity; availability and reserve/release run in transaction services.\\
+Order\allowbreak{}Line & models.py: Order\allowbreak{}Line & ORM entity with saved JSON snapshot; net unit arithmetic is services.unit\_\allowbreak{}net.\\
+Order & models.py: Order & ORM entity uses user\_\allowbreak{}id instead of customer\_\allowbreak{}id; lines are selected by order\_\allowbreak{}id.\\
+Reservation & models.py: Reservation & status replaces state; expiry is held on its order, not duplicated per reservation.\\
+Payment & models.py: Payment & Concrete persisted payment attempt; optional provider\_\allowbreak{}ref before provider creation.\\
+Return\allowbreak{}Line & models.py: Return\allowbreak{}Line & Adds accepted quantity, request identity and original unit ordinals.\\
+Refund & models.py: Refund & operation\_\allowbreak{}key replaces request\_\allowbreak{}key; financial entitlement allocations are separate rows.\\
+Checkout\allowbreak{}Repository & services.py: checkout & Responsibility implemented with SQLAlchemy queries; generated Protocol is not imported by runtime.\\
+Unit\allowbreak{}Of\allowbreak{}Work & db.py: get\_\allowbreak{}db & Request dependency commits or rolls back one session; workers use Session\allowbreak{}Local.begin.\\
+Payment\allowbreak{}Gateway & adapters.py: payment\_\allowbreak{}adapter & Runtime factory selects Mock\allowbreak{}Payment or Stripe\allowbreak{}Payment; concrete adapter methods differ from scaffold.\\
+Checkout\allowbreak{}Service & services.py: checkout & Functional service accepts authenticated user, address, quote hash, revision and idempotency key.\\
+Payment\allowbreak{}Service & worker.py: perform & Worker performs network I/O after reading/detaching payment and order; services.apply\_\allowbreak{}payment\_\allowbreak{}event applies events.\\
+Return\allowbreak{}Service & services.py: inspect\_\allowbreak{}return & Transactional function persists inspection; validates received/accepted/saleable and restores only saleable units.\\
+Checkout\allowbreak{}Controller & main.py: place\_\allowbreak{}order & Fast\allowbreak{}API route with typed Checkout\allowbreak{}Input, authenticated user and transaction dependency.\\
+Sql\allowbreak{}Checkout\allowbreak{}Repository & services.py: lock & Concrete query and row-lock functions share the request session; no separate repository class.\\
+Sql\allowbreak{}Unit\allowbreak{}Of\allowbreak{}Work & db.py: get\_\allowbreak{}db & SQLAlchemy session implements commit/rollback rather than generated wrapper class.\\
+Provider\allowbreak{}Payment\allowbreak{}Adapter & adapters.py: Stripe\allowbreak{}Payment & Concrete provider adapter uses create/refund/cancel/reconcile; mock alternative requires no credentials.\\
+\bottomrule\end{longtable}

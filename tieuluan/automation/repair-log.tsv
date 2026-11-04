@@ -1,32 +1,80 @@
-BEFORE	Skes3IWAUtAAEAh9	Component17
-AFTER	Skes3IWAUtAAEAh9	Component17
-BEFORE	.kes3IWAUtAAEAiI	Component18
-AFTER	.kes3IWAUtAAEAiI	Component18
-BEFORE	Rkes3IWAUtAAEAiM	Component19
-AFTER	Rkes3IWAUtAAEAiM	Component19
-BEFORE	Zkes3IWAUtAAEAiQ	Component20
-AFTER	Zkes3IWAUtAAEAiQ	Component20
-BEFORE	lkes3IWAUtAAEAiU	Component21
-AFTER	lkes3IWAUtAAEAiU	Component21
-BEFORE	Nkes3IWAUtAAEAiY	Component22
-AFTER	Nkes3IWAUtAAEAiY	Component22
-BEFORE	9kes3IWAUtAAEAic	Component23
-AFTER	9kes3IWAUtAAEAic	Component23
-BEFORE	zkes3IWAUtAAEAig	Component24
-AFTER	zkes3IWAUtAAEAig	Component24
-SAVED	Skes3IWAUtAAEAh9	Component17
-SAVED	.kes3IWAUtAAEAiI	Component18
-SAVED	Rkes3IWAUtAAEAiM	Component19
-SAVED	Zkes3IWAUtAAEAiQ	Component20
-SAVED	lkes3IWAUtAAEAiU	Component21
-SAVED	Nkes3IWAUtAAEAiY	Component22
-SAVED	9kes3IWAUtAAEAic	Component23
-SAVED	zkes3IWAUtAAEAig	Component24
-SAVED	bkes3IWAUtAAEAik	HTTPS
-SAVED	_kes3IWAUtAAEAin	transactions
-SAVED	IUes3IWAUtAAEAiq	persisted jobs
-SAVED	UUes3IWAUtAAEAit	money API
-SAVED	8Ues3IWAUtAAEAiw	shipments
-SAVED	KUes3IWAUtAAEAiz	provider API
-SAVED	mUes3IWAUtAAEAi2	carrier API
-SAVED	eUes3IWAUtAAEAi5	outbox/inbox
+BEFORE	e084wYWGAqBwAQwh	Package
+AFTER	e084wYWGAqBwAQwh	L1 Presentation
+BEFORE	l084wYWGAqBwAQwr	Package2
+AFTER	l084wYWGAqBwAQwr	L2 Application
+BEFORE	N084wYWGAqBwAQwu	Package3
+AFTER	N084wYWGAqBwAQwu	L3 Port contracts
+BEFORE	9084wYWGAqBwAQwx	Package4
+AFTER	9084wYWGAqBwAQwx	L4 Infrastructure
+BEFORE	T084wYWGAqBwAQw0	Package5
+AFTER	T084wYWGAqBwAQw0	Domain model
+BEFORE	ip_YwYWGAqBwAREB	domain.ProductVariant
+AFTER	ip_YwYWGAqBwAREB	domain.ProductVariant
+BEFORE	Zp_YwYWGAqBwAREK	domain.InventoryBalance
+AFTER	Zp_YwYWGAqBwAREK	domain.InventoryBalance
+BEFORE	7p_YwYWGAqBwAREV	domain.OrderLine
+AFTER	7p_YwYWGAqBwAREV	domain.OrderLine
+BEFORE	QZ_YwYWGAqBwAREd	domain.Order
+AFTER	QZ_YwYWGAqBwAREd	domain.Order
+BEFORE	sZ_YwYWGAqBwAREl	domain.Reservation
+AFTER	sZ_YwYWGAqBwAREl	domain.Reservation
+BEFORE	WZ_YwYWGAqBwAREu	domain.Payment
+AFTER	WZ_YwYWGAqBwAREu	domain.Payment
+BEFORE	zoyYwYWGAqBwARoi	domain.ReturnLine
+AFTER	zoyYwYWGAqBwARoi	domain.ReturnLine
+BEFORE	VZ_YwYWGAqBwARFE	domain.Refund
+AFTER	VZ_YwYWGAqBwARFE	domain.Refund
+BEFORE	X5CYwYWGAqBwARmy	ports.CheckoutRepository
+AFTER	X5CYwYWGAqBwARmy	ports.CheckoutRepository
+BEFORE	aFCYwYWGAqBwARm_	ports.UnitOfWork
+AFTER	aFCYwYWGAqBwARm_	ports.UnitOfWork
+BEFORE	yoyYwYWGAqBwARoJ	ports.PaymentGateway
+AFTER	yoyYwYWGAqBwARoJ	ports.PaymentGateway
+BEFORE	h5CYwYWGAqBwARmp	application.CheckoutService
+AFTER	h5CYwYWGAqBwARmp	application.CheckoutService
+BEFORE	uIyYwYWGAqBwARoB	application.PaymentService
+AFTER	uIyYwYWGAqBwARoB	application.PaymentService
+BEFORE	FoyYwYWGAqBwARoa	application.ReturnService
+AFTER	FoyYwYWGAqBwARoa	application.ReturnService
+BEFORE	M5CYwYWGAqBwARmh	presentation.CheckoutController
+AFTER	M5CYwYWGAqBwARmh	presentation.CheckoutController
+BEFORE	hFCYwYWGAqBwARnF	infrastructure.SqlCheckoutRepository
+AFTER	hFCYwYWGAqBwARnF	infrastructure.SqlCheckoutRepository
+BEFORE	DFCYwYWGAqBwARnT	infrastructure.SqlUnitOfWork
+AFTER	DFCYwYWGAqBwARnT	infrastructure.SqlUnitOfWork
+BEFORE	uoyYwYWGAqBwARoR	infrastructure.ProviderPaymentAdapter
+AFTER	uoyYwYWGAqBwARoR	infrastructure.ProviderPaymentAdapter
+SAVED	e084wYWGAqBwAQwh	L1 Presentation
+SAVED	l084wYWGAqBwAQwr	L2 Application
+SAVED	N084wYWGAqBwAQwu	L3 Port contracts
+SAVED	9084wYWGAqBwAQwx	L4 Infrastructure
+SAVED	T084wYWGAqBwAQw0	Domain model
+SAVED	ip_YwYWGAqBwAREB	domain.ProductVariant
+SAVED	Zp_YwYWGAqBwAREK	domain.InventoryBalance
+SAVED	7p_YwYWGAqBwAREV	domain.OrderLine
+SAVED	QZ_YwYWGAqBwAREd	domain.Order
+SAVED	sZ_YwYWGAqBwAREl	domain.Reservation
+SAVED	WZ_YwYWGAqBwAREu	domain.Payment
+SAVED	zoyYwYWGAqBwARoi	domain.ReturnLine
+SAVED	VZ_YwYWGAqBwARFE	domain.Refund
+SAVED	X5CYwYWGAqBwARmy	ports.CheckoutRepository
+SAVED	aFCYwYWGAqBwARm_	ports.UnitOfWork
+SAVED	yoyYwYWGAqBwARoJ	ports.PaymentGateway
+SAVED	h5CYwYWGAqBwARmp	application.CheckoutService
+SAVED	uIyYwYWGAqBwARoB	application.PaymentService
+SAVED	FoyYwYWGAqBwARoa	application.ReturnService
+SAVED	M5CYwYWGAqBwARmh	presentation.CheckoutController
+SAVED	hFCYwYWGAqBwARnF	infrastructure.SqlCheckoutRepository
+SAVED	DFCYwYWGAqBwARnT	infrastructure.SqlUnitOfWork
+SAVED	uoyYwYWGAqBwARoR	infrastructure.ProviderPaymentAdapter
+SAVED	YC84wYWGAqBwARJO	
+SAVED	SC84wYWGAqBwARJR	
+SAVED	2C84wYWGAqBwARJU	
+SAVED	JC84wYWGAqBwARJX	
+SAVED	1C84wYWGAqBwARJa	
+SAVED	TC84wYWGAqBwARJd	
+SAVED	XC84wYWGAqBwARJg	
+SAVED	gi84wYWGAqBwARJj	
+SAVED	ki84wYWGAqBwARJm	
+SAVED	Si84wYWGAqBwARJp	
+SAVED	mi84wYWGAqBwARJs	

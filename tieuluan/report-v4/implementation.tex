@@ -1,0 +1,84 @@
+\chapter{Implementation: Code, Database, and Running Results}
+\label{chap:implementation}
+\input{system-evidence}
+\section{Implemented scope and evidence categories}
+The retained design is implemented by a separately packaged application in \texttt{atelier-system/}. It contains a React/TypeScript frontend, a FastAPI backend, a 31-table relational model, a frozen Alembic migration, PostgreSQL SQL, a durable worker, optional service adapters, tests, and deployment instructions. The frontend production build and the locally executed SQLite application demonstrate a concrete implementation beyond the earlier algorithm-only experiment. The business remains fictional; all catalogue records, accounts, addresses, financial events, and screenshots use synthetic demonstration data.
+
+The evidence has three distinct categories. First, local functions execute against a real application/database and have measured test outcomes. Second, payment and carrier simulations execute the same local state-handling paths using labelled mock provider events; they do not transfer funds or transport goods. Third, adapters for real hosted payment, carrier, SMTP, neural models, and hosted generation are supplied as code/configuration but have not been verified with those external services. Missing credentials or model downloads are not replaced by fabricated benchmark scores.
+
+\begin{longtable}{P{.19\linewidth}P{.47\linewidth}P{.24\linewidth}}
+\caption{Application components and implementation status}\label{tab:implementation-status}\\
+\toprule Component & Concrete implementation & Evidence status \\\midrule\endfirsthead
+\toprule Component & Concrete implementation & Evidence status \\\midrule\endhead
+Customer frontend & Catalogue/filtering, exact SKU selection, cart, address, consented quote, checkout, order status, returns, reviews, policy assistance & Built and exercised in Chrome; responsive screenshots captured.\\
+Staff frontend & Role-specific catalogue, inventory, packing/dispatch, inspection, refund, finance exceptions, reports, access and audit screens & Code complete; warehouse/finance browser workflows executed.\\
+API and database & FastAPI, SQLAlchemy, 31 tables, SQLite demo, PostgreSQL schema, migration, sessions/CSRF/roles/MFA & SQLite integration tests and migration executed. PostgreSQL runtime not benchmarked.\\
+Worker & Expiry, durable inbox/outbox, idempotent provider calls, event application, retry/lease/exception review, in-app notices & Exercised by local workflow tests and simulation.\\
+Payment/carrier & Mock and Stripe adapters; generic carrier interface and signed callback handlers & Mock paths and synthetic signature tests executed. Real services require configuration/contract validation.\\
+AI local paths & TF--IDF/LSA/hybrid discovery, available alternatives, approved-document extraction/handoff & Executed API checks and local timing. Earlier relevance experiment remains separately scoped.\\
+AI optional paths & Multilingual neural text, CLIP image search, PhoWhisper audio, evidence-grounded HTTP LLM adapter & Code supplied; model downloads/hosted inference not executed.\\
+Deployment & Dockerfiles, PostgreSQL Compose, nginx proxy, environment template, backup starting point & Configuration supplied. Docker deployment was not executed in this validation; deployment not claimed tested.\\
+\bottomrule
+\end{longtable}
+
+\input{implementation-code}
+
+\section{Code organisation and transaction implementation}
+The backend separates HTTP/authentication concerns in \texttt{app/main.py} and \texttt{security.py} from business transactions in \texttt{services.py}. The model module defines the relational constraints; the frozen migration preserves the initial schema independently of later model edits. OpenAPI exports request schemas for the API's 62 distinct paths. Customer/session/address data, catalogue master data, purchase snapshots, stock allocations/movements, return inspection, financial commitments, durable work, and AI metadata have distinct persistence responsibilities.
+
+Checkout locks the customer/cart revision and sorted SKU balances, verifies the consented quote hash, creates the order and immutable line/address snapshots, adds all reservations, and records a payment outbox command together. Any shortage rolls back the entire transaction. A stored request fingerprint rejects reuse of a checkout key with different input. Once a transaction commits, worker I/O proceeds independently. PostgreSQL uses row-lock statements; SQLite's demonstration engine uses explicit BEGIN IMMEDIATE because SQLite does not implement the same row-lock semantics. The executed concurrent last-unit test proves the selected local transaction path, not PostgreSQL performance under production load.
+
+Payment callbacks preserve raw bytes for signature verification and persist a unique inbox event before acknowledgement. The handler checks provider reference, original amount/currency, the current order lock, and the payment deadline. Duplicate success cannot repeat business effects, and an expired allocation cannot be revived by a late capture. Return requests allocate original unit ordinals, inspection records received/accepted/saleable quantities, and refund allocations preserve exact original money entitlements. Pending/failed unresolved refunds continue to reserve their entitlement. These controls are represented in executable code as well as the earlier UML and business rules.
+
+Sessions use random tokens whose hashes are stored in the database, an HttpOnly cookie, and a per-session CSRF token for mutations. Public registration cannot submit a staff role. Staff access is role-specific; role changes invalidate existing sessions. TOTP enrolment and validation are supplied, and production operational access requires a verified MFA session. The supplied shared accounts and simulation endpoints are development-only. This is implemented control evidence rather than a security certification.
+
+\section{Customer interface and workflow}
+The interface uses Vietnamese labels, local fonts, a restrained ivory/ink palette, and garment photography. The screenshots below are browser captures of the implemented application. Product photographs illustrate synthetic catalogue records and are not evidence of a real stock collection or exact fabric/colour. The included asset provenance and font licences identify the visual sources.
+
+Figure~\ref{fig:ui-store} shows the desktop catalogue with actual API-backed filters. The smart-search option changes the retrieval method while retaining the same eligibility boundary. Voice upload returns editable text for explicit confirmation; an unconfigured neural feature reports unavailability and retains typed search. Figure~\ref{fig:ui-mobile} records the narrow viewport rather than a separately invented mobile mockup. The browser check confirms no horizontal page overflow at 390 pixels.
+\systemshot{store-desktop}{Implemented desktop collection interface, captured at 1440 by 1000 pixels with synthetic catalogue data.}{fig:ui-store}
+\begin{figure}[H]\centering\includegraphics[height=.72\textheight,keepaspectratio]{assets/system/store-mobile.png}\caption{Implemented storefront at 390 by 844 pixels; this is a real browser capture.}\label{fig:ui-mobile}\end{figure}
+
+The product page in Figure~\ref{fig:ui-product} requires both size and colour before resolving a SKU and enabling cart addition. The displayed stock remains advisory until checkout. The quote page in Figure~\ref{fig:ui-checkout} repeats the saved recipient, exact variant, quantities, delivery charge, and total. Its final action remains disabled until the customer confirms that evidence. When price/cart/address content changes, the server rejects the old quote and requires new consent.
+\systemshot{product-desktop}{Exact size/colour selection resolves one SKU; alternatives and the size chart remain accessible.}{fig:ui-product}
+\systemshot{checkout-desktop}{Implemented quote consent: original SKU, recipient, shipping and total are shown before placing an order.}{fig:ui-checkout}
+
+Figure~\ref{fig:ui-order} separates fulfilment, payment, delivery, and refund status. The browser test places a real local order, creates a mock provider session, delivers a mock capture through the inbox worker, and verifies Confirmed. The mock label discloses that this sequence does not charge money. The customer later uses the same order page for per-line returns and reviews after the delivery condition is met.
+\systemshot{order-desktop}{Order status after a locally processed mock capture; financial and delivery states remain distinct.}{fig:ui-order}
+
+\section{Operational interface and reporting}
+Figure~\ref{fig:ui-inventory} shows stock by exact SKU, with on-hand, reserved, available, and damaged values separated. A warehouse user records a unique receipt reference and reason; duplicate receipt effects are rejected or return the existing outcome. Dispatch requires the actual checked SKU/quantity map to match the pick list and a registered shipment before consuming stock. The executed warehouse browser workflow continues from the confirmed customer order through packing, shipment registration, dispatch and a validated mock delivery event.
+\systemshot{inventory-desktop}{Warehouse interface with SKU filtering and distinct stock measures. Values are persisted synthetic data.}{fig:ui-inventory}
+
+Finance views show provider references, captured amounts, refund commitments, received events, outbound commands, retry attempts and exception messages. Reports use placed time for order value, verified capture time for money received, and confirmed refund completion time for money returned. Figure~\ref{fig:ui-reports} therefore shows observed local demo transactions, not an invented revenue forecast. Repeated browser runs can add new demo orders; screenshot totals are a dated database snapshot, not a benchmark input or fixed expected commercial outcome.
+\systemshot{reports-desktop}{Implemented financial reporting over saved demo events; net cash is explicitly distinguished from profit.}{fig:ui-reports}
+
+\section{Executed tests and measured API timings}
+The fresh V4 test evidence contains \SystemApiTests{} passed backend tests and \SystemBrowserTests{} passed browser scenarios. Backend tests create isolated temporary databases and include same-variant filters, no cart reservation, stale revisions, atomic multi-line rollback, concurrent last-unit allocation, quote/idempotency checks, purchase snapshots, duplicate/mismatched/late payment events, cancellation/packing restrictions, physical return quantities, refund replay, exchanges, role/ownership/CSRF rejection, staff-session revocation, signed synthetic callbacks, non-delivery restock caps, review moderation, and local AI grounding/eligibility. These are concrete selected tests; they do not exhaust every acceptance scenario, accessibility criterion or production threat.
+
+The six browser scenarios cover desktop/mobile catalogue use; customer SKU selection through confirmed mock payment; warehouse dispatch and delivery; finance reporting; role/CSRF rejection from the browser session; and the running OpenAPI contract. Reloading the customer order confirms persistence. They run in headless Chrome against the actual React application and API. Screenshot captures and a machine-readable browser report are delivered with the system. The frontend also passes its TypeScript check and production build. SQLite Alembic migration reaches revision 0001.
+
+The microbenchmark uses FastAPI TestClient/ASGI transport in the same process, a local SQLite file, one sequential client, eight synthetic products and 43 variants. It includes request validation, database work, and response serialisation while excluding network/TLS, browser rendering, provider I/O and seed setup. Each read case has five warm-up requests and 50 measured requests. Checkout has five warm-up transactions and 20 measured transactions; cart preparation/quote retrieval are outside the timed allocation request. The catalogue is unsaturated for those synthetic allocations. p50 and p95 use linear interpolation over ordered wall-clock durations.
+
+\begin{table}[H]\centering\small
+\caption{Measured local in-process API timings; milliseconds, not a production load benchmark}\label{tab:system-benchmark}
+\input{system-metrics}
+\end{table}
+
+The measured environment is Windows 11, Python 3.13.5, FastAPI 0.115.0, SQLAlchemy 2.0.35 and scikit-learn 1.6.1. The host reports an Intel64 Family 6 Model 183 processor and 20 logical CPUs. \texttt{evidence/benchmark.json} records the timestamp, protocol and detailed values. The same record supplies Table~\ref{tab:system-benchmark}; values are not invented to satisfy a target. These small sequential timings cannot prove the NFR01 condition of 100 active sessions and 10,000 variants, and they do not establish month-long availability, production throughput, conversion improvement or cloud cost.
+
+\section{Unexecuted integrations and reproducible delivery}
+Stripe requests use stable keys, configured secrets and signed callbacks; the carrier adapter has an explicit HTTP contract; SMTP and a compatible LLM endpoint are optional. Neural text, image and voice adapters are implemented behind a configuration flag and optional dependencies. Their output relevance, word error rate, end-to-end latency and operating cost remain unmeasured. Rather than assign fictitious scores, this report marks them not executed. The provided mock payment/carrier events and catalogue fixtures are the explicit demonstration substitutes.
+
+The separate V4 system ZIP includes the complete frontend/backend source, lockfile, SQL/migration, environment example, Dockerfiles/Compose, operator CLI, tests, screenshot and benchmark evidence, API schema, requirement mapping and run instructions. It excludes runtime databases, sessions, dependencies, caches and real secrets. Rebuild the frontend with \texttt{npm ci} and \texttt{npm run build}; install the backend requirements and run FastAPI plus the worker. Local defaults need no API key. Real integrations require environment values and account setup by the operator, as described in the included integration document.
+
+
+\section{Persisted results and API contract}
+Figure~\ref{fig:v4-delivery} records the warehouse result after dispatch and a mock carrier event. The saved order is Delivered; payment remains Succeeded. Figure~\ref{fig:v4-database} is a read-only browser viewer populated directly from that browser run's SQLite database, after the test servers stopped. It displays the executed SQL, the saved order/line/payment join, stock balance and actual order-line DDL. The viewer records 31 tables, integrity result ok and zero foreign-key violations. Its query JSON and database digest identify the captured synthetic snapshot; runtime sessions and databases are excluded from publication.
+\systemshot{delivery-desktop}{Warehouse running result after verified mock delivery.}{fig:v4-delivery}
+\systemshot{database-viewer}{Custom read-only viewer of actual persisted browser-run data and SQLite DDL.}{fig:v4-database}
+
+Figure~\ref{fig:v4-api} captures Swagger UI from the running API. Its OpenAPI JSON is obtained over HTTP during the browser suite and compared with the source contract. It exposes 62 distinct paths with typed request definitions. The additional browser security check obtains HTTP 403 for a customer requesting staff finance and for a mutation without its CSRF header; this is server-side enforcement, rather than a hidden navigation link.
+\systemshot{api-docs}{Swagger UI served by the actual FastAPI V4 process.}{fig:v4-api}
+\systemshot{account-desktop}{Customer account page in the fresh browser session used for authorization checks.}{fig:v4-account}
+\systemshot{finance-desktop}{Finance view of the persisted mock payment and durable processing records.}{fig:v4-finance}

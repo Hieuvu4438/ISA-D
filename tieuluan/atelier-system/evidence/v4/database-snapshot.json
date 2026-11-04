@@ -1,0 +1,68 @@
+{
+  "captured_at_utc": "2026-11-04T15:39:03.310775+00:00",
+  "source_database": "runtime-v4-1793806690609.db",
+  "source_sha256": "c2f3b2d877ee957500ebd530d42416a87d69b019914c3c3c6b29ab318d9e61d1",
+  "tables": [
+    "addresses",
+    "ai_feedback",
+    "audit_events",
+    "cart_lines",
+    "categories",
+    "exchanges",
+    "inbox_events",
+    "inspections",
+    "inventory",
+    "login_attempts",
+    "notifications",
+    "order_lines",
+    "orders",
+    "outbox_commands",
+    "payments",
+    "policy_documents",
+    "products",
+    "refund_allocations",
+    "refunds",
+    "reservations",
+    "return_lines",
+    "return_requests",
+    "reviews",
+    "search_indexes",
+    "sessions",
+    "shipments",
+    "size_charts",
+    "stock_movements",
+    "tracking_events",
+    "users",
+    "variants"
+  ],
+  "integrity": "ok",
+  "foreign_key_violations": 0,
+  "queries": {
+    "Saved order, original SKU and verified mock payment": {
+      "sql": "SELECT substr(o.id,1,8) AS order_ref, o.status, l.sku, l.quantity, o.total, p.status AS payment_status FROM orders o JOIN order_lines l ON l.order_id=o.id JOIN payments p ON p.order_id=o.id",
+      "rows": [
+        {
+          "order_ref": "c32db486",
+          "status": "Delivered",
+          "sku": "AT-01-M-1",
+          "quantity": 1,
+          "total": 479000,
+          "payment_status": "Succeeded"
+        }
+      ]
+    },
+    "Stock after dispatch": {
+      "sql": "SELECT sku,on_hand,reserved,on_hand-reserved AS available FROM inventory WHERE sku='AT-01-M-1'",
+      "rows": [
+        {
+          "sku": "AT-01-M-1",
+          "on_hand": 7,
+          "reserved": 0,
+          "available": 7
+        }
+      ]
+    }
+  },
+  "order_lines_ddl": "CREATE TABLE order_lines (\n\torder_id VARCHAR(32) NOT NULL, \n\tsku VARCHAR(64) NOT NULL, \n\tsnapshot JSON NOT NULL, \n\tquantity INTEGER NOT NULL, \n\tunit_price INTEGER NOT NULL, \n\tdiscount INTEGER NOT NULL, \n\tid VARCHAR(32) NOT NULL, \n\tcreated_at INTEGER NOT NULL, \n\tPRIMARY KEY (id), \n\tUNIQUE (order_id, sku), \n\tCHECK (quantity > 0 AND unit_price >= 0 AND discount >= 0 AND discount <= quantity * unit_price), \n\tFOREIGN KEY(order_id) REFERENCES orders (id), \n\tFOREIGN KEY(sku) REFERENCES variants (sku)\n)",
+  "synthetic_data": true
+}

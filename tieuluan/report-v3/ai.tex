@@ -1,0 +1,114 @@
+\chapter{AI for Fashion Ecommerce}
+\label{chap:ai}
+\section{Business motivation and candidate applications}
+The transactional baseline solves SKU identity, stock commitment, and financial reconciliation. It does not resolve every discovery problem: a shopper may describe an occasion rather than a product name, upload a garment photograph, or seek alternatives when a size is unavailable. AI can support these uncertain matching tasks while deterministic services retain authority over prices, ownership, eligibility, and money. An AI application is a business capability; a model is a particular learned mapping; stock filters, keyword indexes, and policy checks are supporting software rather than evidence of machine learning.
+
+\begin{longtable}{P{.17\linewidth}P{.26\linewidth}P{.25\linewidth}P{.22\linewidth}}
+\caption{Candidate AI applications and domain-specific decisions}\label{tab:ai-options}\\
+\toprule Application & Business need & Technique and evidence needed & Decision for this study \\\midrule\endfirsthead
+\toprule Application & Business need & Technique and evidence needed & Decision for this study \\\midrule\endhead
+Semantic discovery & N01: Find garments from descriptions and occasion language & Text embeddings; judged Vietnamese and English query/product pairs & Local LSA experiment; neural replacement proposed.\\
+Visual discovery & N01: Find similar garments without knowing a name & Joint image/text embeddings; authorised catalogue images and relevance labels & Specify CLIP-style candidate; no image benchmark claimed.\\
+Voice discovery & N01: Enter a query without typing & Speech recognition followed by retrieval; consented audio and transcripts & Specify PhoWhisper candidate; typed search retained.\\
+Product alternatives & N01,N02: Compare styles and available substitutes & Content similarity or collaborative ranking; catalogue attributes or consented events & Local content-based recommendation experiment.\\
+Policy/product assistance & N01,N04: Understand sizing references and return policy & Retrieval-grounded generation; approved versioned documents & Design only; deterministic handoff for transactions.\\
+Demand forecasting & N03,N06: Plan purchases by size and colour & Seasonal baseline versus supervised time-series prediction; SKU sales, stockouts, promotions & Defer until sufficient reliable history.\\
+Content drafting & N02: Prepare descriptions & Generative language model; reviewed fabric/care attributes & Defer; human publication approval required.\\
+\bottomrule
+\end{longtable}
+
+No measured increase in sales, conversion, or customer satisfaction is inferred from this table. Forecasting sales alone would confuse suppressed demand during stockouts with low customer interest. Collaborative filtering cannot be justified by synthetic catalogue descriptions alone because it needs interaction information. Fit prediction would require suitable measurement/fit outcome data and explicit evaluation; a size-chart lookup is not a trained fit model.
+
+\section{Version 2 requirements and use case extension}
+FR01--FR20 and UC01--UC18 retain their original meanings. The following extension identifiers avoid silently changing their acceptance scope. They are proposed Should features after the transactional Must baseline; failure of an advisory feature must not prevent typed browsing or an existing order from being fulfilled. The eighteen native UML diagrams describe the baseline. The additional goals below are specified textually and by the logical pipeline in Figure~\ref{fig:ai-pipeline}; they are not claimed to appear in those baseline actor views.
+
+\begin{longtable}{P{.1\linewidth}P{.44\linewidth}P{.17\linewidth}P{.19\linewidth}}
+\caption{AI extension requirements, goals, and acceptance evidence}\label{tab:ai-fr}\\
+\toprule ID & Observable obligation & Actor goal & Verification \\\midrule\endfirsthead
+\toprule ID & Observable obligation & Actor goal & Verification \\\midrule\endhead
+AI01 & Accept a text query; return ranked published, available products with exact filters and advisory explanations; provide an empty result when unsupported. & UC19 Discover by meaning; Visitor/Customer & AIT01: Judged queries, filter checks, empty/OOV input.\\
+AI02 & Transcribe consented audio, display editable text, and search only after confirmation; permit typed fallback. & UC19 voice alternative & AIT02: Vietnamese audio, correction, denial and timeout.\\
+AI03 & Accept an authorised garment image and return visually related eligible products; reject unsupported files and avoid identity inference. & UC19 image alternative & AIT03: Image relevance, upload limits and deletion.\\
+AI04 & Suggest available alternatives to a selected product, exclude the seed, explain shared attributes, and preserve explicit size/colour constraints. & UC20 Compare alternatives; Visitor/Customer & AIT04: Seed/filter checks and judged recommendations.\\
+AI05 & Answer product/policy questions using approved evidence or hand off; never directly alter orders, stock, permissions, or money. & UC21 Ask product/policy advice; Customer & AIT05: Grounding, refusal and unauthorised mutation cases.\\
+\bottomrule
+\end{longtable}
+
+\textbf{UC19: Discover by meaning.} The trigger is submission of text, confirmation of a transcript, or submission of a valid image. Preconditions are public browsing access and a published index version; login is not required. Main flow: validate modality and limits, derive a representation, retrieve candidate product identifiers, apply authoritative publication and requested variant filters, rank and display results with a model/index version. The selected product must still resolve to an exact SKU in UC03/UC04. Alternatives include permission denial, unsupported upload, empty representation, encoder timeout, and index unavailability. Typed lexical search remains available; the system never invents a product identifier. The minimum guarantee is no purchase, reservation, or financial change.
+
+\textbf{UC20: Compare alternatives.} Selecting a published product triggers content-based retrieval. The system excludes the seed, filters active candidates and any requested variant constraints, and returns shared descriptive attributes with links. A shopper may open a result or dismiss it. No eligible candidate produces an empty recommendation panel. A recommendation neither guarantees fit nor holds inventory; checkout performs the existing stock and price checks. The small standalone retrieval experiment supports product-level availability and seed exclusion. The integrated application additionally checks requested size/colour constraints, as documented in Chapter~\ref{chap:implementation}.
+
+\textbf{UC21: Ask product/policy advice.} An authenticated customer asks a product or policy question. The service retrieves only public approved documents and the chosen product facts. It returns an answer with document/version context or requests clarification/human assistance when evidence is absent. Customer-specific order questions use an independently authorised status API rather than indexing private orders into the shared catalogue. Provider failure produces a status explanation and service contact route. No generated instruction bypasses UC07 cancellation, UC08 eligibility, or UC14 refund controls.
+
+\section{Algorithms, alternatives, and selection rationale}
+\subsection{Text retrieval: lexical baseline and learned representations}
+The transparent baseline vectorises title and description text with TF--IDF unigrams and bigrams and ranks by cosine similarity. Token weights distinguish common from specific terms; this is a lexical retrieval baseline rather than a neural language model. It handles known garment vocabulary economically but cannot reliably connect unseen synonyms or intent language to products.
+
+The executed learned alternative is latent semantic analysis (LSA). Given a catalogue term matrix $X$, truncated singular value decomposition estimates $X\approx U_k\Sigma_k V_k^{T}$. Catalogue and query vectors are projected through the same learned $V_k$ and normalised before cosine scoring. The low-rank representation is learned from catalogue term co-occurrence, not from labelled sales outcomes. scikit-learn documents truncated SVD on term/TF--IDF matrices as LSA\cite{lsa}. The experiment fixes $k=8$ and seed 36 before evaluation; it does not tune on the relevance labels.
+
+A stronger proposed candidate is \texttt{paraphrase-multilingual-MiniLM-L12-v2}, which the Sentence Transformers model documentation lists among multilingual pretrained models\cite{sbert}. An embedding encoder can represent broader semantic relations, but multilingual training alone does not establish suitability for Vietnamese fashion vocabulary. Compare it with the lexical baseline on the same independently judged queries, including colloquial terms, mixed languages, negation, size tokens, and unseen occasions. Keep exact SKU, price, size, and colour conditions as structured filters. Do not treat a high embedding score as calibrated probability of relevance.
+
+\subsection{Image and voice input}
+For image search, a CLIP-style dual encoder maps images and text into a shared representation learned through image/text contrastive supervision\cite{clip}. Index approved catalogue photographs with their product, colour, and image-version identifiers. Encode the shopper's image, retrieve neighbours, and apply availability/variant filters. Compare this with an image-only classifier or handcrafted colour features: the classifier requires a fixed label set, while colour matching misses garment shape and material cues. CLIP remains a candidate rather than a measured winner here. Evaluate background clutter, multiple garments, lighting, near-duplicate photos, and irrelevant uploads; similarity must not be advertised as identification of the exact same garment.
+
+For voice, PhoWhisper-small is an available VinAI speech-recognition model candidate\cite{phowhisper}. Speech transcription is the learned component; passing text into search is orchestration. The customer should be able to correct ``M'' versus ``L'', numbers, and garment names before retrieval. Compare Vietnamese word error rate and end-to-end search relevance against a browser/service transcription option using consented recordings. Typed search is the accessibility and failure fallback. This study has not downloaded or benchmarked either speech or visual model and reports no latency, accuracy, or cost comparison for them.
+
+\subsection{Recommendations and grounded assistance}
+The local recommendation path reuses learned catalogue vectors. For selected product $p$, rank $q\ne p$ by cosine similarity and exclude withdrawn or unavailable products. It is content-based item similarity, not personalised collaborative filtering. It requires no customer profile, making it usable for a visitor and during cold start. Its main weakness is repetitive near-duplicates and sensitivity to catalogue descriptions. A production reranker can introduce diversity by category and a clearly disclosed reason, but weights require validation rather than arbitrary claims of optimality.
+
+For policy assistance, a retrieval-grounded language model can synthesise short answers from versioned product/policy passages. A deterministic FAQ retriever is cheaper and more predictable for fixed questions; generation is justified only if judged helpfulness improves without unacceptable unsupported claims. Candidate deployment compares a hosted instruction model and a locally operated instruction model using the same evidence and evaluation prompts. No vendor/model winner or operating cost is asserted without current contractual, hardware, language, and privacy evidence. Treat retrieved and user text as data: document text must never grant tool permissions. An answer that cannot cite approved evidence should abstain or hand off.
+
+\section{Logical architecture, data, and trust boundaries}
+Figure~\ref{fig:ai-pipeline} is a logical dataflow design, separate from the native UML baseline. Encoders and ranking use read-only catalogue information. A model outage therefore affects discovery rather than the authoritative order state machine.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=8mm, every node/.style={font=\small,align=center}, box/.style={draw,minimum width=105mm,minimum height=10mm}, >=Stealth]
+\node[box] (input) {Text / confirmed transcript / validated garment image};
+\node[box,below=of input] (encode) {Input validation and modality-specific encoder};
+\node[box,below=of encode] (retrieve) {Versioned read-only catalogue index: candidate product IDs};
+\node[box,below=of retrieve] (filter) {Authoritative publication, SKU, availability and price filters};
+\node[box,below=of filter] (rank) {Ranking, explanation, empty-result or typed-search fallback};
+\node[box,below=of rank] (choose) {Customer selects exact SKU; existing cart and checkout rules};
+\draw[->] (input)--(encode); \draw[->] (encode)--(retrieve);
+\draw[->] (retrieve)--(filter); \draw[->] (filter)--(rank); \draw[->] (rank)--(choose);
+\end{tikzpicture}
+\caption{Proposed advisory discovery pipeline; transaction authority remains in checkout.}\label{fig:ai-pipeline}
+\end{figure}
+
+Catalogue publication emits an outbox event containing a product identifier and revision. An index worker builds a new version from approved titles, material/care facts, images, chart references, and active variant attributes. Publish the version atomically; preserve the previous version for rollback. Search rechecks live eligibility after candidate retrieval to prevent stale index data exposing a withdrawn or unavailable item. For per-variant criteria, at least one \emph{same} eligible SKU must satisfy all selected predicates; combining size from one unavailable SKU with colour from another is invalid. Stock can still change before checkout, so neither search nor AI reserves it.
+
+Proposed persistence adds IndexVersion(model, corpus revision, builtAt, status), ProductEmbedding(product/image revision, index version, vector reference), and EvaluationRun(dataset hash, model/config version, metrics). Optional query feedback uses minimised identifiers and approved retention. Private addresses, provider secrets, payment records, and raw customer conversations do not belong in public catalogue embeddings. New encoder dimensions require a new index namespace; mixing vectors from incompatible model versions is invalid.
+
+\section{Executed local experiment and reproducibility}
+\subsection{Dataset and protocol}
+The accompanying \texttt{prototype/} directory contains 18 authored synthetic product records, including one zero-stock item and one withdrawn item, plus 12 fixed queries with relevance labels. The active in-stock search universe therefore contains 16 products. Text is deliberately small and bilingual through English descriptions and unaccented Vietnamese garment terms. The labels were authored for this experiment and have not undergone independent assessor review. They are evaluation fixtures, not user behaviour or a representative Vietnamese benchmark.
+
+The vectoriser fits only the catalogue, using accent stripping and unigram/bigram features. LSA fits the same catalogue without query labels. Both methods use identical publication, stock, and optional budget filters and return at most three positive-score candidates with product-ID tie breaking. An all-zero query abstains. No result is forced when every term is outside the vocabulary. Using the catalogue during unsupervised fitting is appropriate for retrieval, but a future temporal evaluation must keep future products/events and relevance judgements out of tuning.
+
+For a query with judged relevant set $R_q$ and returned top-three list $L_q$, Recall@3 is $|R_q\cap L_q|/|R_q|$. Reciprocal rank at three is $1/r$ when the first relevant result occurs at position $r\leq3$, otherwise zero. Report the mean of each metric over the twelve queries, counting failed/empty queries as zero. These measures describe this closed product set; they do not quantify conversion, personalisation, fit accuracy, or production performance.
+
+\begin{table}[H]\centering
+\caption{Executed retrieval results on twelve authored queries}\label{tab:experiment}
+\input{experiment-results}
+\end{table}
+
+Both methods obtain the same aggregate scores: mean Recall@3 of 0.917 and MRR@3 of 0.875 after rounding. This experiment therefore provides no evidence that LSA improves retrieval over the simpler baseline. The raw per-query rankings, environment versions, seed, and checks are recorded in \texttt{prototype/results.json}. The query ``something for a chilly commute'' has no matching catalogue vocabulary in this fixture and produces an empty result from both methods. This failure demonstrates that low-rank projection cannot recover meaning absent from its input vocabulary. A successful lexical query such as ``vay hoa do'' can identify a floral dress because those terms were deliberately included in catalogue text. Neither outcome establishes general Vietnamese language understanding.
+
+The experiment also executes five invariant checks: empty input abstains, unknown terms abstain, unavailable/withdrawn items are excluded from all evaluated results, the seed is excluded from recommendations, and the explicit budget filter is respected. These are prototype behaviour checks, not tests of database transactions or deployed application security. The command \texttt{python prototype/experiment.py} reproduces the run; exact installed versions are included in the generated results file. The report table is generated from the measured results rather than hand-entered scores.
+
+\clearpage
+\section{Evaluation gates and operational limitations}
+\begin{longtable}{P{.16\linewidth}P{.4\linewidth}P{.34\linewidth}}
+\caption{Proposed AI quality gates before a production pilot}\label{tab:ai-gates}\\
+\toprule Gate & Proposed evidence and threshold & Failure response \\\midrule\endfirsthead
+\toprule Gate & Proposed evidence and threshold & Failure response \\\midrule\endhead
+AQ01 Relevance & At least 100 independently judged Vietnamese/mixed-language queries; candidate Recall@5 must exceed the lexical baseline with paired-query uncertainty reported. & Retain lexical path; inspect failed slices rather than declare superiority.\\
+AQ02 Constraint safety & Zero forbidden publication/ownership/stock-filter leaks in curated boundary scenarios; exact SKU checks at checkout. & Block candidate release and correct filtering; an embedding score cannot override a rule.\\
+AQ03 Latency & Proposed search p95 at most 2 s under the NFR01 workload, including encoder and retrieval; separately report voice/image processing. & Timeout to lexical/typed path; display a recoverable state.\\
+AQ04 Voice/image & Independently labelled consented audio/images; report WER and retrieval Recall@5 by relevant input conditions. & Do not enable modality until thresholds are agreed with stakeholders.\\
+AQ05 Grounding & At least 50 policy prompts including absent evidence and hostile instructions; zero fabricated financial actions and complete document-version traceability. & Abstain/handoff; disable generated advice if a control fails.\\
+AQ06 Operations & Record model/index versions, error/abstention rates, drift review and tested rollback; approved retention/deletion procedure. & Restore previous index/model and investigate without repeating financial operations.\\
+\bottomrule
+\end{longtable}
+
+These thresholds are proposed acceptance policies rather than measured achievements. Recall changes on twelve queries are too weak to select a production semantic encoder. A subsequent assessment must include out-of-vocabulary terms, negated colours, size-specific stock, misspellings, accessibility, and queries with no appropriate products. Recommendation evaluation additionally needs judged usefulness/diversity and, only after consent and sufficient traffic, a controlled online trial with disclosed success metrics. Deterministic order and refund acceptance remains mandatory even if AI relevance improves.

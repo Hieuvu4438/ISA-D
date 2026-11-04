@@ -1,0 +1,16 @@
+.env
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+test-results/
+playwright-report/
+evidence/runtime*
+.local-processes.json
+.delivery/
+!evidence/v4/*.log

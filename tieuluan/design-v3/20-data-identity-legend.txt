@@ -1,0 +1,4 @@
+FK01: sessions.user_id -> users.id
+FK02: addresses.user_id -> users.id
+FK03: cart_lines.user_id -> users.id
+FK04: cart_lines.sku -> variants.sku

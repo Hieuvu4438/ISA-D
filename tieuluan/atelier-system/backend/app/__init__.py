@@ -1,0 +1,1 @@
+"""Atelier Fashion application."""
