@@ -14,3 +14,4 @@ evidence/runtime*
 .local-processes.json
 .delivery/
 !evidence/v4/*.log
+!evidence/v5/*.log

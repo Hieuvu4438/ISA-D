@@ -1,0 +1,98 @@
+\chapter{Evaluation and Design Defense}
+\label{chap:v5-evaluation}
+
+\section{End-to-end traceability of checkout}
+\label{sec:v5-proof}
+Checkout provides a demanding test of the design because it turns an editable shopping intention into stock and financial commitments. FR04 requires place order from a validated cart, FR05 adds all-or-nothing reservation, and FR06 initiates payment. FR07 governs verification of the resulting capture. Table~\ref{tab:v5-trace} follows that chain from the stakeholder need to effects stored in the local database.
+
+\begin{longtable}{P{.24\linewidth}P{.68\linewidth}}
+\caption{Checkout trace from requirement to executable evidence}\label{tab:v5-trace}\\
+\toprule Link & Inspectable evidence \\\midrule\endfirsthead
+\toprule Link & Inspectable evidence \\\midrule\endhead
+Requirements $\rightarrow$ use case & Table~\ref{tab:fr}, FR04--FR07; Table~\ref{tab:rules}, BR02--BR06; UC04 Place order and UC05 Reconcile payment event in Chapter 3. The consented quote fixes what is being bought; checking stock again is a server responsibility.\\
+Use case $\rightarrow$ design & The checkout activity and reservation class views show the allocation boundary. Figures~\ref{fig:v5-quote}--\ref{fig:v5-checkout-commit} trace revalidation, writes and commit; Figures~\ref{fig:v5-payment-start} and \ref{fig:v5-payment-event} trace the separate provider interactions.\\
+Static classes $\rightarrow$ runtime roles & Figures~\ref{fig:v3-design-services} and \ref{fig:v3-layers} allocate application and persistence responsibilities. Table~\ref{tab:v5-runtime-roles} maps them to the actual React, FastAPI, service, SQLAlchemy, worker and adapter participants.\\
+Operations $\rightarrow$ source & \path{frontend/src/customer.tsx}, \texttt{CheckoutPage}; \path{backend/app/main.py}, \texttt{cart\_quote()}, \texttt{place\_order()} and \texttt{stripe\_webhook()}; \path{backend/app/services.py}, \texttt{quote()}, \texttt{checkout()} and \texttt{apply\_payment\_event()}; \path{backend/app/db.py}, \texttt{get\_db()}; \path{backend/app/worker.py}, \texttt{perform()}, \texttt{complete()} and \texttt{process\_inbox()}.\\
+Objects $\rightarrow$ database & Order, OrderLine, Inventory, Reservation, Payment, Outbox and InboxEvent map to \texttt{orders}, \texttt{order\_lines}, \texttt{inventory}, \texttt{reservations}, \texttt{payments}, \texttt{outbox} and \texttt{inbox\_events}. Compare Figure~\ref{fig:v3-data-purchase}, \path{backend/app/models.py} and migration \path{backend/migrations/versions/0001_initial.py}.\\
+Database $\rightarrow$ integrity & The order owner/request-key constraint prevents duplicate identity. Foreign keys tie lines and holds to the original order and SKU. The inventory check bounds reserved quantity between zero and on-hand; locking and transaction scope enforce all-line allocation. Section~\ref{sec:v5-normalization} explains what is stored and derived.\\
+Behaviour $\rightarrow$ observation & \path{backend/tests/test_checkout_sequence.py}, \path{backend/tests/test_workflows.py}, and the Playwright checkout scenario cover the order of calls, replay, rollback, stock competition, price consent and mock payment. Section~\ref{sec:v5-execution} records the runs.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Observed sequence and transaction effects}
+The new checkout sequence test uses the actual FastAPI route and production request dependency with a seeded, isolated SQLite database. Observers call through to the real service functions and the configured mock adapter. The test records the following subsequences and verifies durable state from an independent session.
+
+\begin{description}[style=nextline]
+\item[New checkout] Checkout, lock User, recompute quote, lock Inventory, enqueue payment, serialize order, commit. The independent read finds one order, one line, one reservation, one payment and one pending payment command. Two units are reserved, the cart is empty, and the payment has no provider reference yet.
+\item[Identical replay] Checkout, lock User, serialize existing order, commit. The response contains the same order ID. No second quote calculation, SKU lock or payment enqueue occurs; the row counts and reserved quantity remain as above.
+\item[Worker] Perform, call adapter create outside the allocation transaction, complete, lock Outbox and Order. The test reads the order in an independent session during adapter execution. A subsequent database read finds the provider reference and a Done outbox row.
+\item[Controlled fault] A separate run flushes allocation, order, payment and outbox writes and raises a controlled exception. The request rolls back. The subsequent session finds no new order, line, reservation, payment or payment outbox, plus the original cart revision and zero reserved units for the tested SKU.
+\end{description}
+
+The earlier last-unit test runs two independent SQLite transactions and observes one accepted allocation and one 409. The multiline shortage case is rejected during the initial validation pass. The controlled fault exercises rollback after SQL writes. A modified fingerprint on the same key is refused, and a post-purchase catalogue price edit preserves the order line's agreed price. The JUnit properties retain the execution subsequences.
+
+Figure~\ref{fig:v5-confirmed} shows the saved order after the browser creates it and pays through the mock inbox. The scenario reloads the page to verify that Confirmed persists. Backend tests separately cover signed receipt deduplication, a wrong amount, a duplicate payment outcome and capture after hold expiry.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=.43\textheight,keepaspectratio]{../atelier-system/evidence/v5/screenshots/order-desktop.png}
+\caption{V5 browser verification. Confirmed order after the mock payment event.}
+\label{fig:v5-confirmed}
+\end{figure}
+
+\section{Design decisions and trade-offs}
+\begin{longtable}{P{.23\linewidth}P{.36\linewidth}P{.32\linewidth}}
+\caption{Decision rationale and implications for maintenance}\\
+\toprule Decision & Rationale and alternative considered & Implication and evidence \\\midrule\endfirsthead
+\toprule Decision & Rationale and alternative considered & Implication and evidence \\\midrule\endhead
+Reserve at order placement & Reserving when a cart changes would block scarce sizes during ordinary browsing. Waiting for capture would let two payments compete for one SKU. An explicit commitment protects accepted checkout and gives abandoned orders an expiry. & Inventory remains saleable on-hand with a separate reserved balance. The UI states PendingPayment; dispatch reduces both balances, whereas cancellation or expiry releases the hold. Last-unit and late-capture tests exercise the boundary.\\
+Persist the accepted quote & Recomputing old receipts from the catalogue or editable addresses changes what past orders appear to promise. Persisted line and address snapshots retain the original customer agreement. & Each snapshot is owned by its order or line. The stored payable total is financially meaningful and must equal the accepted lines plus shipping. Price and address edit tests verify historical stability.\\
+Use a durable outbox and inbox & A synchronous provider call inside checkout would extend the stock transaction across remote I/O and cannot roll back a provider charge. Durable local records allow recovery and verification of provider outcomes. & A pending session or delayed event is possible, so UI and staff operations expose payment status separately. The stable operation key and worker state support retries; real-provider timeout and reconciliation drills are still needed.\\
+Keep discovery advisory & Rank catalogue documents to support natural queries, then apply deterministic published/SKU filters. Directly using semantic similarity to reserve stock would bypass the inventory checks. & Availability is rechecked at purchase. The local relevance experiment and filtered retrieval tests support the baseline and motivate a larger judged Vietnamese dataset.\\
+\bottomrule
+\end{longtable}
+
+\section{Known limitations and their consequences}
+\begin{longtable}{P{.31\linewidth}P{.30\linewidth}P{.30\linewidth}}
+\caption{Prototype limitations and the evidence needed to close them}\\
+\toprule Limitation & Consequence & Verification or design action \\\midrule\endfirsthead
+\toprule Limitation & Consequence & Verification or design action \\\midrule\endhead
+Local SQLite serializes writers using BEGIN IMMEDIATE. PostgreSQL deployment is configured but unexecuted here. & The last-unit result establishes a local invariant, while row-lock order and contention in PostgreSQL still need independent evidence. & Execute migration, last-unit, multi-SKU, expiry/capture and worker-claim tests against PostgreSQL under concurrent requests.\\
+The executable services accept a concrete SQLAlchemy Session; the generated repository and UnitOfWork ports remain a design refinement. & Storage changes touch service/query code and make persistence isolation less complete than the static design proposes. & Extract one checkout persistence adapter behind the declared port; keep one request transaction and rerun the exact call-order, rollback and concurrency checks.\\
+Browser payment and transport use mock services. A signed webhook fixture exercises the local Stripe ingress. & Local effects can be inspected, while remote creation, delayed delivery, provider retry semantics and settlement remain unmeasured. & Run a configured provider sandbox with replay, delayed capture and a refund, and reconcile provider receipts with local records.\\
+Historical quote production uses zero line discount. The data model and refund arithmetic can represent allocated discounts. & Existing arithmetic tests do not establish promotional pricing or redemption behaviour. & Specify eligibility and discount allocation rules before adding promotions, then verify quote changes, usage caps and partial refunds together.\\
+The catalogue and relevance judgments are synthetic. Optional external/neural providers were not measured. & Tests demonstrate eligibility and fallback boundaries locally; they do not estimate recall on real user language, embeddings, photos or audio. & Evaluate with a larger held-out Vietnamese query set and consented media before choosing a model or a release threshold.\\
+\bottomrule
+\end{longtable}
+
+\section{Change impact: a configurable payment hold}
+Consider a policy change from a fixed 15-minute hold to a configurable duration, initially 20 minutes for new orders. Each existing order retains the deadline it already received. An order reaching its recorded deadline still closes with stock released, and a verified capture at or after that deadline follows the compensation path. This change is evaluated as a design exercise.
+
+\begin{longtable}{P{.23\linewidth}P{.69\linewidth}}
+\caption{Impact of changing the payment-hold policy}\\
+\toprule Artifact or layer & Required change and acceptance criterion \\\midrule\endfirsthead
+\toprule Artifact or layer & Required change and acceptance criterion \\\midrule\endhead
+Requirements and analysis & Revise BR03, FR05 and UC04 timing language; keep the expiry/capture boundary in UC05. Update the checkout, expiry and payment-event guards to use the order's recorded deadline.\\
+Presentation and contract & Show the recorded expiry time on PendingPayment where it helps the customer act. Keep server time authoritative and render expiry from API state. Replace fixed-duration copy in the quote, policy and error messages where applicable.\\
+Application and configuration & Replace the constant \texttt{HOLD\_SECONDS} used by \texttt{checkout()} with a validated configuration injected at the transaction boundary. Compute the deadline once on creation. The worker's skip/expiry checks and the callback read the persisted \texttt{expires\_at}.\\
+Persistence and migration & \texttt{orders.expires\_at} already represents an absolute deadline. A single configurable policy can reuse it without changing old rows or adding an order column. A later audit requirement for the policy version would justify a separate schema change.\\
+Verification and rollout & Pin the clock in tests. Assert 1,200 seconds for a new order under the new configuration, preserve an older order's 900-second deadline, replay the same key without extending its hold, and verify capture one second before, exactly at, and after the deadline. Test no duplicate release or compensation after worker replay. Deploy the same configuration to API instances and watch expiry and compensation counts.\\
+\bottomrule
+\end{longtable}
+
+\section{Quality attributes and verification scope}
+\label{sec:v5-execution}
+\input{v5-run-results}
+
+\begin{longtable}{P{.22\linewidth}P{.42\linewidth}P{.28\linewidth}}
+\caption{Quality attributes, observed evidence and outstanding acceptance}\\
+\toprule Attribute & Observed evidence & Outstanding acceptance \\\midrule\endfirsthead
+\toprule Attribute & Observed evidence & Outstanding acceptance \\\midrule\endhead
+Integrity (NFR03, NFR09) & Checkout, replay and injected rollback; last-unit concurrency; schema introspection; selected payment/return effects traced to orders and events. & Cross-engine concurrency, crash recovery, and representative audit reconstruction.\\
+Security and privacy (NFR04, NFR05) & Selected role, owner, CSRF, revocation and webhook checks. Hosted payment boundary keeps raw card entry outside the retailer's forms. & Deployment TLS, complete ASVS and data/log review with real integrations.\\
+Performance (NFR01) & Single-client timings for filtered catalogue, hybrid search, cart and allocation in a local SQLite fixture. & The specified 100-session, 10,000-variant workload.\\
+Maintainability and testability (NFR08) & Reusable services, a payment adapter, automated scenarios and exact source/transaction evidence make policy changes testable. & Port-based refactoring and end-to-end correlation across a real adapter.\\
+Accessibility (NFR06) & Desktop and mobile browser scenarios exercise layout and the shopping flow. & Manual keyboard and screen-reader review and WCAG 2.2 AA verification.\\
+Availability and recovery (NFR02, NFR07) & Durable work, state and stable retry keys provide a basis for recovery. & Monthly monitoring, measured restore time, data loss and reconciliation drills.\\
+\bottomrule
+\end{longtable}

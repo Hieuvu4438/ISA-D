@@ -1,0 +1,22 @@
+def quote(db, user, address_id):
+    address = db.get(Address, address_id)
+    if not address or address.user_id != user.id:
+        fail(404, 'Kh\xf4ng t\xecm th\u1ea5y \u0111\u1ecba ch\u1ec9 c\u1ee7a b\u1ea1n.')
+    cart = cart_record(db, user)
+    if not cart['lines']:
+        fail(409, 'Gi\u1ecf h\xe0ng \u0111ang tr\u1ed1ng.')
+    lines = []
+    for row in cart['lines']:
+        v, p = row['variant'], row['product']
+        if not v['active'] or not p['published']:
+            fail(409, 'C\xf3 s\u1ea3n ph\u1ea9m ng\u1eebng b\xe1n trong gi\u1ecf h\xe0ng.')
+        lines.append({'sku': v['sku'], 'quantity': row['quantity'], 'unit_price': v['price'], 'discount': 0,
+                      'snapshot': {'title': p['title'], 'size': v['size'], 'colour': v['colour'],
+                                   'image': p['images'][0] if p['images'] else None,
+                                   'product_id': p['id'], 'size_chart_id': p['size_chart_id']}})
+    total = sum(x['quantity']*x['unit_price']-x['discount'] for x in lines)
+    delivery = 0 if total >= 1000000 else SHIPPING_VND
+    payload = {'revision': cart['revision'], 'address': {k: getattr(address, k) for k in ['recipient', 'phone', 'line', 'city']},
+               'lines': lines, 'shipping': delivery, 'total': total+delivery, 'currency': 'VND'}
+    payload['quote_hash'] = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    return payload

@@ -1,0 +1,3 @@
+@app.post('/api/checkout')
+def place_order(data: CheckoutInput, user=Depends(current_user), db=Depends(get_db)):
+    return svc.checkout(db, user, data)

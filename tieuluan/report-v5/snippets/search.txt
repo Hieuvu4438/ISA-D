@@ -1,0 +1,38 @@
+def search(db, query, method='hybrid', *, size='', colour='', category='', min_price=None, max_price=None, exclude=None, limit=12):
+    products, docs, digest, index = corpus(db)
+    if not products or not query.strip():
+        return {'items': [], 'index_id': index.id, 'method': method, 'message': 'Nh\u1eadp t\xean, ch\u1ea5t li\u1ec7u ho\u1eb7c d\u1ecbp s\u1eed d\u1ee5ng.'}
+    vectorizer, matrix, svd, vectors = _cache[digest]
+    q = vectorizer.transform([words(query)])
+    if method == 'neural':
+        if not settings.ai_neural:
+            fail(503, 'T\xecm ki\u1ebfm neural ch\u01b0a b\u1eadt. B\u1ea1n c\xf3 th\u1ec3 d\xf9ng t\xecm ki\u1ebfm v\u0103n b\u1ea3n.')
+        from sentence_transformers import SentenceTransformer
+        with _mutex:
+            if 'text_model' not in _models:
+                _models['text_model'] = SentenceTransformer('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')
+            model = _models['text_model']
+        scores = model.encode([query], normalize_embeddings=True) @ model.encode(docs, normalize_embeddings=True).T
+        scores = scores[0]
+    elif q.nnz == 0:
+        return {'items': [], 'index_id': index.id, 'method': method, 'message': 'Ch\u01b0a t\xecm th\u1ea5y n\u1ed9i dung ph\xf9 h\u1ee3p. H\xe3y th\u1eed t\xean s\u1ea3n ph\u1ea9m ho\u1eb7c ch\u1ea5t li\u1ec7u.'}
+    else:
+        lexical = (q @ matrix.T).toarray()[0]
+        semantic = (normalize(svd.transform(q)) @ vectors.T)[0]
+        scores = lexical if method == 'lexical' else semantic if method == 'lsa' else .7*lexical+.3*semantic
+    # Same-variant intersection: size, colour, price and availability on one SKU.
+    allowed = {p['id']: p for p in eligible_products(db, category=category, size=size, colour=colour, min_price=min_price, max_price=max_price)}
+    ranked = sorted(range(len(products)), key=lambda i: (-float(scores[i]), products[i].id))
+    output = []
+    for i in ranked:
+        p = products[i]
+        item = allowed.get(p.id)
+        if not item or p.id == exclude or scores[i] <= 1e-8:
+            continue
+        if not any(v['active'] and v['available'] > 0 and v['sku'] in item['matching_skus'] for v in item['variants']):
+            continue
+        output.append({**item, 'score': round(float(scores[i]), 4), 'explanation': f"Ph\xf9 h\u1ee3p n\u1ed9i dung m\xf4 t\u1ea3 v\xe0 ch\u1ea5t li\u1ec7u: {p.material}."})
+        if len(output) >= limit:
+            break
+    return {'items': output, 'index_id': index.id, 'method': method,
+            'message': '' if output else 'Ch\u01b0a c\xf3 s\u1ea3n ph\u1ea9m ph\xf9 h\u1ee3p \u0111ang c\xf2n h\xe0ng.'}

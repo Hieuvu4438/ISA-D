@@ -1,0 +1,9 @@
+class OrderLine(Identity, Base):
+    __tablename__ = 'order_lines'
+    order_id = Column(ForeignKey('orders.id'), nullable=False, index=True)
+    sku = Column(ForeignKey('variants.sku'), nullable=False)
+    snapshot = Column(JSON, nullable=False)
+    quantity = Column(Integer, nullable=False)
+    unit_price = Column(Integer, nullable=False)
+    discount = Column(Integer, default=0, nullable=False)
+    __table_args__ = (UniqueConstraint('order_id', 'sku'), CheckConstraint('quantity > 0 AND unit_price >= 0 AND discount >= 0 AND discount <= quantity * unit_price'))

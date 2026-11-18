@@ -1,0 +1,2 @@
+{'checked_at_utc': '2026-11-18T14:38:49.014003+00:00', 'dialect': 'SQLite', 'migration_revision': '0001', 'orm_migration_exact_match': True, 'tables': 31, 'foreign_keys': 36, 'integrity_check': 'ok', 'foreign_key_violations': 0, 'limitation': 'PostgreSQL DDL supplied separately; PostgreSQL runtime not tested here.'}
+

@@ -1,0 +1,33 @@
+def apply_payment_event(db, event):
+    payload = event.payload
+    payment_id = payload.get('payment_id')
+    payment = db.get(Payment, payment_id) if payment_id else db.scalar(select(Payment).where(Payment.provider_ref == payload.get('provider_ref')))
+    if not payment or not payment.provider_ref or payment.provider_ref != payload.get('provider_ref'):
+        raise ValueError('Unknown/mismatched payment reference')
+    order = lock(db, Order, payment.order_id)
+    payment = lock(db, Payment, payment.id)
+    if payload.get('currency') != payment.currency or payload.get('amount') != payment.amount:
+        raise ValueError('Amount/currency mismatch: manual reconciliation required')
+    status = payload.get('status')
+    if status == 'Succeeded':
+        if payment.status == 'Succeeded':
+            return
+        expire_order(db, order)
+        another = db.scalar(select(Payment).where(Payment.order_id == order.id, Payment.status == 'Succeeded', Payment.id != payment.id))
+        payment.status = 'Succeeded'
+        payment.captured_at = now()
+        payment.error = None
+        if order.status == 'PendingPayment' and not another:
+            holds = db.scalars(select(Reservation).where(Reservation.order_id == order.id, Reservation.kind == 'purchase', Reservation.status == 'Active')).all()
+            if not holds:
+                raise ValueError('Missing active allocation')
+            order.status = 'Confirmed'
+            order.version += 1
+            notify(db, order, f'notice:paid:{order.id}', '\u0110\xe3 x\xe1c nh\u1eadn thanh to\xe1n. \u0110\u01a1n h\xe0ng \u0111ang ch\u1edd \u0111\xf3ng g\xf3i.')
+        elif another or order.status in ['Expired', 'Cancelled', 'DeliveryFailed']:
+            refund_commit(db, payment, f'compensate:{payment.id}', payment.amount, 'Thanh to\xe1n tr\u1ec5 ho\u1eb7c thu th\xeam ngo\xe0i \u0111\u01a1n \u0111\xe3 \u0111\u01b0\u1ee3c t\xe0i tr\u1ee3')
+    elif status in ['Failed', 'Cancelled'] and payment.status != 'Succeeded':
+        payment.status = status
+    elif status == 'Processing' and payment.status not in ['Succeeded', 'Cancelled']:
+        payment.status = status
+    audit(db, None, 'payment.event', payment.id, event_id=event.event_id, status=status)

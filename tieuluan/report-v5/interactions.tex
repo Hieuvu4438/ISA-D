@@ -1,0 +1,44 @@
+\section{Sequence Diagrams for the Implemented Workflows}
+\label{sec:v5-interactions}
+
+The class and package views define static responsibilities. The sequence diagrams below add the runtime order of calls: who validates input, where the transaction ends, and which side effects are deferred to a worker. They follow the executable application in Chapter~\ref{chap:implementation}. The correspondence with the proposed class-based design is explicit in Table~\ref{tab:v5-runtime-roles}. Read messages from top to bottom within each panel. Dashed arrows denote replies; a satisfied \texttt{break} guard ends the illustrated request after its enclosed messages. A \texttt{loop} repeats its messages for the stated lines. A lifeline qualified by a source filename represents that module's runtime responsibility. A database message may summarize several SQLAlchemy calls issued by its caller.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{P{.25\linewidth}P{.33\linewidth}Y}
+\toprule Responsibility & Design classifier or interface & Executable participant \\\midrule
+Presentation and validation & CheckoutController & React \texttt{CheckoutPage}, FastAPI routes and typed request validation \\
+Use case coordination & CheckoutService, PaymentService, ReturnService & \path{backend/app/services.py} and the inbox/outbox functions in \path{backend/app/worker.py} \\
+Data access and transactions & CheckoutRepository, UnitOfWork and their SQL realizations & SQLAlchemy Session and mapped entities, with transaction finalization by \texttt{get\_db()} or the worker's session context \\
+External payment communication & PaymentGateway, ProviderPaymentAdapter & \texttt{payment\_adapter()} provides the selected real or mock adapter \\
+Advisory discovery & AI retrieval component in Chapter 6 & \texttt{ai.search()} scores documents; \texttt{eligible\_products()} checks live catalogue and SKU eligibility \\
+\bottomrule
+\end{tabularx}
+\caption{Static design responsibilities and executable sequence participants.}
+\label{tab:v5-runtime-roles}
+\end{table}
+
+\subsection{Quote, consent and atomic order placement}
+UC04 is split into three panels. In Figure~\ref{fig:v5-quote}, the customer asks \texttt{CheckoutPage} for a quote for an owned address. The server reads the customer cart and constructs the delivery and product snapshots, price, shipping charge, total and quote hash. The UI displays those values and requires consent before it submits the quote revision and hash with a request key. Selection of a different address clears the displayed quote and consent. In the runtime code the quote's line discount is currently zero, and the hash includes the agreed address and lines.
+
+Figure~\ref{fig:v5-checkout-validate} begins a separate HTTP request. After authentication and input validation, \texttt{place\_order()} delegates to \texttt{services.checkout()}. The service locks the customer, looks up the order by owner and key, and uses the stored request fingerprint to distinguish replay from a conflict. Both existing-key outcomes end this request. A new key proceeds to fresh quote computation. A changed revision or quote hash raises HTTP 409 and ends the request. A 409 clears consent in the current UI, so the user can request a new quote; an identical replay can still succeed even though the normal successful order clears the original cart.
+
+Figure~\ref{fig:v5-checkout-commit} continues the same new-key request after the quote checks pass. The first loop checks every SKU under the transaction. An unavailable line raises 409 and leaves the cart and stock unchanged. A second pass over the lines increases reserved stock and adds the order-line and reservation rows after the order has an identifier. The service adds the payment and outbox command, removes the cart lines, updates the revision, records an audit event, and builds the response. Flushing is required to make pending rows available inside the transaction. The request dependency commits that work together; an exception from the service causes rollback. The response represents PendingPayment, with a payment URL available only after provider creation. Section~\ref{sec:v5-proof} verifies both the successful chain and rollback after writes have already been flushed.
+
+\subsection{Provider session and durable capture}
+Figure~\ref{fig:v5-payment-start} starts after the order transaction. \texttt{next\_command()} leases a pending or retryable outbox command. \texttt{perform()} reads a snapshot of the payment and order and exits the read session before calling the configured adapter; an expired or otherwise ineligible order skips this call. \texttt{complete()} stores the provider reference and hosted URL and marks work done in a new transaction. A retry uses the same operation key under the adapter contract. If the order was closed after the worker's initial read, completion records the returned reference and enqueues cancellation. The checkout HTTP request does not hold a transaction open while waiting for this operation.
+
+Figure~\ref{fig:v5-payment-event} traces the signed payment receipt and later inbox processing. The FastAPI webhook verifies the raw request and signature before reading or inserting the provider/event identity. Unsupported types are acknowledged as ignored; an invalid signature receives 400. The response acknowledges the stored event; the worker subsequently calls \texttt{apply\_payment\_event()} inside a savepoint. The operation checks reference, amount and currency, locks the relevant order and payment, and considers the order deadline and funding state before confirming, recording another status, or queuing a compensation refund. An already successful payment exits without duplicate business effects. A validation failure rolls back the savepoint and may put the inbox event in Exception for staff reconciliation. The mock browser flow enters the same inbox processing through the local demo route.
+
+\subsection{Advisory discovery and after-sales}
+Figure~\ref{fig:v5-discovery} follows AI01 and UC19 for typed text using the local hybrid method. The API calls \texttt{ai.search()}, which builds or accesses a versioned corpus, computes TF--IDF and LSA scores, and exits early for unsupported terms. For scored results it calls \texttt{eligible\_products()} and retains products with an active, available SKU satisfying the supplied size, colour, and price filters. The ranking may suggest a product, while checkout remains responsible for verifying availability and committing stock. Voice/image processing and optional neural methods are covered in Chapter 6. The client offers regular text search separately; optional neural configuration errors do not constitute automatic fallback inside this API route.
+
+Figure~\ref{fig:v5-return-refund} concerns a delivered purchase with an approved return. The role-gated warehouse call validates a receipt against the permitted quantities. A new inspection can restore only saleable units and must preserve receipt identity in storage. Finance invokes a separate refund endpoint; the service reads the accepted and remaining original entitlement under locks and persists a refund commitment and an outbox command. Worker/provider processing then determines completion. A damaged item can be accepted for financial remedy under the case rules without being restored to saleable inventory. Inspection, financial commitment and payout remain independently visible.
+
+\platediagram{29-v5-quote}{UC04 part 1. The customer sees and consents to a server-generated quote.}{fig:v5-quote}
+\platediagram{30-v5-checkout-validate}{UC04 part 2. Replay exits early and a new request revalidates consent.}{fig:v5-checkout-validate}
+\platediagram{31-v5-checkout-commit}{UC04 part 3. Stock validation precedes any writes, and local effects commit together.}{fig:v5-checkout-commit}
+\platediagram{32-v5-payment-start}{UC04 payment initiation. The worker calls the provider between database transactions.}{fig:v5-payment-start}
+\platediagram{33-v5-payment-event}{UC05. Receipt acknowledgement and business reconciliation are separate transactions.}{fig:v5-payment-event}
+\platediagram{34-v5-discovery}{UC19 and AI01. Text scoring is followed by live SKU eligibility checks.}{fig:v5-discovery}
+\platediagram{35-v5-return-refund}{UC13 and UC14. Warehouse inspection precedes a separate finance request and deferred provider work.}{fig:v5-return-refund}

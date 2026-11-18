@@ -1,0 +1,137 @@
+\chapter{Design}\label{chap:design-v3}
+This chapter refines the Atelier Fashion requirements and analysis retained from Version 2. The analysis model expresses business concepts; the data model identifies stored facts and constraints; the design model allocates executable responsibilities. These views are related, but do not require one table per analysis class. In particular, the V2 implementation combines customer and staff credentials in a role-bearing User and stores the agreed delivery address inside the order snapshot.
+
+\section{Class Diagram in Analysis}
+\subsection{Domain concepts and responsibilities}
+The catalogue contains Category, Product, ProductVariant and SizeChart. Product describes a garment; ProductVariant identifies a sellable size--colour combination by SKU. InventoryBalance describes the physical and reserved quantities for that SKU. A cart records an intention to purchase; Order and OrderLine record the accepted purchase commitment. Reservation represents a time-limited stock commitment, independently of the customer's cart. Payment represents financial evidence, rather than an order's fulfilment status.
+
+The after-sales model separates ReturnRequest, ReturnLine, Inspection, Refund and ExchangeFulfilment. A request is a customer's commercial claim. An inspection records physically received and accepted quantities. A refund records a financial remedy; an exchange commits replacement stock. This distinction prevents a refund from implicitly restocking goods that have not been inspected. Shipment and TrackingEvent describe transport; InboxEvent and OutboxCommand provide durable integration records rather than additional business actors.
+
+\subsection{Associations and multiplicities}
+Each Product belongs to exactly one Category; a Category may describe zero or more Products. A Product may have zero or more variants while being drafted; a published, purchasable product must have an active variant. Each ProductVariant belongs to exactly one Product and has one InventoryBalance. A SizeChart may serve several Products; a Product may omit a chart where sizing does not apply.
+
+A Customer has at most one current Cart in the conceptual model. Each CartLine refers to one variant, and a variant may occur in many customers' carts. An Order belongs to one Customer and contains one or more OrderLines. Each line retains the agreed description, price, quantity and discount. Its variant association supports picking and traceability; the immutable snapshot supports historical interpretation even after the catalogue changes. The delivery AddressSnapshot belongs to exactly one order and is independent of subsequent profile edits.
+
+An Order can have several payment attempts and reservations. A reservation refers to one variant and one order; an exchange may additionally identify why that stock was reserved. Each ReturnLine identifies one original OrderLine. Several requests may refer to an original line over time, but the combined allocated quantity must not exceed its delivered entitlement. A Refund refers to one Payment and may contain several RefundAllocations. These quantity and money caps are cross-row invariants enforced within transactions, not multiplicities alone.
+
+The existing native analysis views in the V2 project cover catalogue, purchasing, reservations and after-sales separately. They remain the semantic starting point for the V3 design. Ordinary associations express traceability without implying physical cascading deletion. Historical purchases, stock movements and financial records must survive ordinary catalogue deactivation.
+
+\landdiagram{07-catalogue-class}{Analysis concepts: garment identity, sellable SKU and inventory.}{fig:v3-analysis-catalogue}
+\landdiagram{08-order-class}{Analysis concepts: temporary shopping intention and committed purchase snapshots.}{fig:v3-analysis-order}
+\landdiagram{17-reservation-class}{Analysis concepts: reservations, orders and exchange stock commitments.}{fig:v3-analysis-reservation}
+\landdiagram{09-aftersales-class}{Analysis concepts: physical inspection and financial or replacement remedies.}{fig:v3-analysis-aftersales}
+
+\section{Data Model}
+\subsection{Mapping analysis concepts to relational storage}
+The executable V2 ORM provides the baseline for the V3 schema: 31 tables and 36 foreign-key constraints. Customer and staff are authorization roles of users, not disjoint credential tables. The conceptual Cart is represented by users.cart\_revision plus cart\_lines; the unique owner/SKU combination prevents duplicate line identities. The conceptual AddressSnapshot is embedded in the order's JSON snapshot, while addresses stores editable profile addresses. Therefore the diagram must distinguish conceptual ownership from physical foreign keys.
+
+Products reference categories and optionally size\_charts. Variants reference products and have a unique product/size/colour combination. Inventory uses the variant SKU as both primary and foreign key. Inventory checks prohibit negative quantities and reserved quantities above on-hand stock. Availability is derived as on\_hand minus reserved rather than maintained as a second independently writable balance.
+
+Orders reference users; order\_lines reference orders and variants. Payments, reservations and shipments refer to the original order. Return requests refer to orders, while return lines refer to the original order lines. Inspections refer to return lines. Refund allocations link refunds to the quantities being remedied. These references preserve a traversable path from physical stock and financial effects to the original purchase.
+
+\input{data-relations}
+
+The relational figures use UML dependencies from a referencing table to its referenced parent. PK identifies primary keys, FK identifies foreign keys, and a question mark denotes a nullable column. For readability, each table shows keys and selected descriptive columns; the generated dictionary and DDL contain every column and constraint. Repeated parent tables provide context. Each view draws the foreign keys of its focal tables only, rather than duplicating every parent relationship from other views.
+\platediagram{20-data-identity}{Relational identity and shopping-intention view: owned sessions, profile addresses and SKU cart lines.}{fig:v3-data-identity}
+\platediagram{19-data-catalogue}{Relational catalogue and stock view: category and chart links, SKU balances and authorized stock movements.}{fig:v3-data-catalogue}
+\platediagram{21-data-purchase}{Relational purchase view: customer ownership, SKU order lines, payment attempts, reservations and shipment events.}{fig:v3-data-purchase}
+\platediagram{22-data-aftersales}{Relational return view: original purchase entitlement, physical inspection and replacement SKU allocation.}{fig:v3-data-returns}
+\platediagram{28-data-refunds}{Relational refund view: financial commitments linked to original payments and order-line allocations.}{fig:v3-data-refunds}
+\platediagram{23-data-support}{Relational support view: durable integration records, notifications, verified reviews and AI feedback references.}{fig:v3-data-support}
+
+SQL foreign keys prevent orphan references, but do not prove ownership, refund caps, allowed status transitions or cumulative return limits. Service operations must check these conditions while holding the appropriate transaction locks. JSON fields preserve bounded snapshots, role assignments and flexible measurements; they do not provide the same referential guarantees as normalized child tables. The design documents this deliberate mapping instead of drawing nonexistent foreign keys inside JSON.
+
+\input{normalization}
+
+\subsection{Database generation and verification}
+The metadata generator reads the SQLAlchemy models used by the application. It emits SQLite DDL, PostgreSQL DDL, a machine-readable dictionary and this table relationship inventory. The SQLite DDL has been executed against a separate database, \path{database-v3/atelier_v3_schema.db}. Schema verification found all 31 expected tables and 36 foreign keys; PRAGMA integrity\_check returned ok and PRAGMA foreign\_key\_check returned no rows. This is an empty schema verification, not proof of business transaction correctness. PostgreSQL DDL is generated but has not yet been executed in a PostgreSQL server.
+
+The V2 application database is preserved. Figure~\ref{fig:v3-db-screen} captures a read-only viewer connected to the generated SQLite database. The left panel lists the 31 tables; the right panel displays the actual CREATE TABLE statement and foreign keys queried for order\_lines. This is schema evidence, with no customer data inserted in the report database.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{assets/database-order-lines.png}
+\caption{Actual SQLite database inspection: table inventory, order-line DDL, foreign keys and integrity results.}
+\label{fig:v3-db-screen}
+\end{figure}
+
+\subsection{Executed constraint checks}
+The separate verification program automation/verify\_v3\_constraints.py executes the generated SQLite DDL in memory and inserts a valid category, product, variant and inventory fixture. Each negative case runs inside a savepoint; rejected writes are rolled back before the next case. Seven checks confirmed that the database rejects an orphan product category, a duplicate product/size/colour variant, a negative variant price, reserved inventory above on-hand stock, negative on-hand stock, deletion of a referenced category, and a missing required product title. The valid inventory balance remains $(2,1)$ after these failures. The full engine error evidence is retained in database-v3/constraint-tests.json. These checks establish selected storage constraints; they do not establish the correctness of service-level refund or return allocation under concurrency.
+
+\section{Class Diagram in Design}
+\platediagram{24-design-domain}{Typed domain design classes: attributes, local operations and multiplicities.}{fig:v3-design-domain}
+\platediagram{25-design-services}{Checkout design: controller delegation, repository and transaction contracts, and concrete realizations.}{fig:v3-design-services}
+\platediagram{26-design-integrations}{Payment and return design: provider abstraction, inspection validation and transaction contract.}{fig:v3-design-integrations}
+\subsection{Refinement from business concepts to typed classes}
+The V3 design introduces explicit domain, application, presentation, port and infrastructure packages. The domain view retains SKU identity, separate reservation state, agreed order-line prices and the distinction between received and saleable return quantities. Identifier and money concepts become Python str and int respectively; integer VND values avoid binary floating-point rounding. Associations identify which objects are related; scalar identifiers support persistence without forcing the in-memory object graph to load every historical payment or reservation.
+
+InventoryBalance adds available(), reserve(quantity) and release(quantity). The first derives availability; the latter two reject invalid quantities before mutation. OrderLine.net\_total() applies the agreed discount to the original quantity and unit price; Order.merchandise\_total() sums those net line totals. It excludes delivery charges and must not be described as the complete payable total. Reservation retains its own expiry and lifecycle state. Payment retains order linkage, amount, currency and provider reference; a browser cannot set a verified successful state merely by invoking a constructor.
+
+\subsection{Services, ports and method contracts}
+CheckoutController.submit(customer\_id, request\_key, lines) delegates to CheckoutService.place\_order(). Authentication and request validation belong at the API boundary; authoritative price and availability checks belong inside the checkout transaction. The method signature expresses the request boundary, not permission to trust client prices. The V2 consented-quote and cart-revision checks must remain when implementing this class-based refinement.
+
+CheckoutRepository declares find\_order(), lock\_inventory(), save\_order() and enqueue\_payment(). UnitOfWork declares begin(), commit() and rollback(). The checkout service depends on these ports rather than a concrete SQL driver. An implementation must search for the existing customer/request-key result, acquire SKU locks in stable order, validate the quote, persist the order with holds and outbox command, and commit them atomically. Any failure rolls back. Merely calling save\_order() followed by an unrelated outbox commit would violate the design.
+
+PaymentService.initiate() delegates to PaymentGateway.request\_payment() with a stable operation key after the original order transaction commits. ProviderPaymentAdapter realizes that port. SQL repository and transaction classes realize the persistence ports. Realization means implementing a declared contract; dependency means requiring another classifier; ordinary associations describe domain linkage and show multiplicities. Port interfaces are rendered as named classifiers and are identified as interfaces in the model manifest and generated Protocol declarations.
+
+ReturnService.inspect() validates $0\leq saleable\leq received\leq approved$ for one inspection result. Its generated method returns a replacement value without persisting a stock effect. The complete receipt operation must additionally enforce cumulative quantities, receipt deduplication, authorization, stock movement and transaction commit in the V2 service workflow. A local value check cannot establish these cross-record guarantees.
+
+The proposed class boundaries refine the existing implementation: V2 uses FastAPI route functions in app/main.py, SQLAlchemy entities in app/models.py, transactional service functions in app/services.py and provider wrappers in app/adapters.py. V3 does not assert that this existing application has already been migrated into the generated classes. Separating the executable V2 implementation from the V3 generated design scaffold makes this transition reviewable.
+
+\input{interactions}
+
+\section{Layers, Classes and Relationships}
+Figure~\ref{fig:v3-layers} groups all 18 design classifiers by responsibility. Member compartments are suppressed in this overview; full typed attributes and operations appear in Section 4.3 and the generated code. Dashed open arrows denote dependencies; dashed triangular arrows point toward realized port contracts. The domain associations are detailed in Figure~\ref{fig:v3-design-domain}; they are omitted from the layer overview to keep cross-package dependencies legible. Package numbering indicates responsibility bands, not a chronological sequence or permission for application code to depend on concrete infrastructure.
+\platediagram{27-layered-classes}{Layered class allocation: presentation, application, port contracts, concrete infrastructure and domain model.}{fig:v3-layers}
+
+\subsection{Dependency direction and responsibility}
+The presentation layer contains CheckoutController and translates validated request data to an application call. The application layer contains CheckoutService, PaymentService and ReturnService. These coordinate use cases and depend on domain concepts and port contracts. The domain layer contains ProductVariant, InventoryBalance, OrderLine, Order, Reservation, Payment, ReturnLine and Refund. It has no SQL or HTTP dependency.
+
+Ports declare CheckoutRepository, UnitOfWork and PaymentGateway. The infrastructure layer contains SqlCheckoutRepository, SqlUnitOfWork and ProviderPaymentAdapter. Infrastructure implements the ports; application services refer to the contracts. The composition root supplies concrete adapters at startup. Consequently the source dependency from a concrete adapter to a port points inward even though a runtime request eventually reaches the database or provider. A dependency arrow is not a timeline of calls or a database foreign key.
+
+\begin{longtable}{P{.18\linewidth}P{.40\linewidth}P{.31\linewidth}}
+\caption{Layer allocation and permitted dependencies}\\
+\toprule Package & Classes & Dependency rule \\\midrule\endfirsthead
+\toprule Package & Classes & Dependency rule \\\midrule\endhead
+presentation & CheckoutController & Calls the application service; never issues SQL.\\
+application & CheckoutService, PaymentService, ReturnService & Uses domain objects and ports; coordinates transaction boundaries.\\
+domain & ProductVariant, InventoryBalance, OrderLine, Order, Reservation, Payment, ReturnLine, Refund & Describes business state and local invariants; no transport or storage driver.\\
+ports & CheckoutRepository, UnitOfWork, PaymentGateway & Declares storage, transaction and provider contracts.\\
+infrastructure & SqlCheckoutRepository, SqlUnitOfWork, ProviderPaymentAdapter & Realizes ports using SQL/provider clients.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Transaction and integration consequences}
+One checkout uses one database session and one unit of work across order creation, reservation and the durable payment command. The repository must not independently commit each method. Locks protect both availability validation and the subsequent hold until commit. The durable worker calls a provider after commit, using the operation key for retry; it must not hold inventory locks across network timeouts. Callback signature validation, durable inbox receipt and guarded financial processing remain separate responsibilities described in the retained V2 interaction models.
+
+The full retained architecture, sequence, deployment, recovery and interface rationale is included in the supplemental design appendix. Those V2 diagrams provide broader operational context; the V3 class views refine source-code dependencies and do not replace the original transaction invariants.
+
+\section{Generate Code from the Layered Design}
+\subsection{Generation input and package structure}
+The explicit model design-v3/model.json contains 18 classifiers, their package assignments, attributes, 27 method signatures and relationships. automation/define\_v3\_design.py emits both the manifest and native Visual Paradigm diagram jobs. automation/generate\_v3\_code.py reads that manifest and generates Python modules. Generation is reproducible without requiring a paid Visual Paradigm code-engineering feature. The diagrams and generated signatures have the same explicit model source; UML arrows alone do not determine algorithm bodies.
+
+\begin{verbatim}
+generated-v3/
+  generation-manifest.json
+  verification.json
+  atelier_design/
+    __init__.py
+    domain.py          # eight domain classes
+    ports.py           # three Protocol interfaces
+    application.py     # three use-case services
+    presentation.py    # CheckoutController
+    infrastructure.py  # three concrete adapter declarations
+\end{verbatim}
+
+The generator writes dataclass fields, typed method signatures, Protocol declarations and concrete port realizations. Eight methods have authored generation templates for domain arithmetic/validation, controller delegation, payment delegation and inspection validation. Checkout orchestration and SQL/provider adapter hooks deliberately raise NotImplementedError until they are wired to the V2 transaction and integration mechanisms. This is generated, importable design code with explicitly bounded behavior, not a second claim of a fully deployed store.
+
+\subsection{Representative generated code}
+The domain listing illustrates attributes and methods refined from analysis. The port listing illustrates the persistence and transaction contracts used by the service. The application listing exposes which methods have template behavior and which remain integration hooks. The complete five-module source accompanies the report.
+
+\lstinputlisting[language=Python,basicstyle=\ttfamily\scriptsize,breaklines=true,caption={Generated domain classes and local invariant methods.}]{../generated-v3/atelier_design/domain.py}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\scriptsize,breaklines=true,caption={Generated repository, transaction and payment port contracts.}]{../generated-v3/atelier_design/ports.py}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\scriptsize,breaklines=true,caption={Generated use-case service signatures and explicit behavior templates.}]{../generated-v3/atelier_design/application.py}
+
+\subsection{Execution and traceability evidence}
+Run the model definition, generation and verification programs from the repository root. The generation manifest records the model digest and output digests. The verifier imports every generated module, checks all 18 class names and 27 method parameter/return signatures against the manifest, then exercises six scenarios: reservation reduces availability, an oversized hold is rejected without mutation, release restores availability, agreed discounted line totals sum correctly, inspection distinguishes received from saleable, and an impossible inspection is rejected. These checks passed locally. They verify the generated declaration mapping and selected template behavior; they do not prove transaction concurrency, callback authenticity or provider integration for the generated scaffold.
+
+The existing V2 application remains the executable reference for the end-to-end storefront and staff workflows. A future migration may move its service bodies behind these ports while preserving the existing transaction tests. Generated code is useful here because it makes class ownership, dependency direction and method contracts concrete and inspectable; unfinished adapter wiring is visible instead of being presented as successful external behavior.

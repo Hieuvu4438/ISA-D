@@ -49,7 +49,8 @@ def main():
                   'tables': len(actual), 'foreign_keys': sum(len(x['foreign_keys']) for x in actual.values()),
                   'integrity_check': integrity, 'foreign_key_violations': len(violations), 'schema': actual,
                   'limitation': 'PostgreSQL DDL supplied separately; PostgreSQL runtime not tested here.'}
-        dest = ROOT / 'evidence/v4/schema.json'; dest.parent.mkdir(parents=True, exist_ok=True)
+        dest = Path(os.environ.get('ATELIER_SCHEMA_OUTPUT', ROOT / 'evidence/v4/schema.json'))
+        dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(json.dumps(output, indent=2), encoding='utf-8')
         migrated.dispose(); reference.dispose()
         print({k: v for k, v in output.items() if k != 'schema'})

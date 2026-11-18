@@ -1,0 +1,127 @@
+[
+  {
+    "label": "http-checkout",
+    "source": "backend/app/main.py",
+    "symbol": "place_order",
+    "first_line": 222,
+    "last_line": 224,
+    "source_sha256": "6ff01ec90b0af501717858edec29cff30145f56775577afa8482cb81e24f45f5",
+    "excerpt_sha256": "d0731941a8149449ac1544f32c9e8ce18299d617fe359a7ea4f4844b9d28c358"
+  },
+  {
+    "label": "transaction",
+    "source": "backend/app/db.py",
+    "symbol": "get_db",
+    "first_line": 31,
+    "last_line": 38,
+    "source_sha256": "f20b8b09493e6ae22351760c2558b419c82db8ad149814f1dcf54c0722d807f1",
+    "excerpt_sha256": "bd5f8a0b0968ae25de2e6e1ee37245186f21a5dcab5134413cea699baf041da8"
+  },
+  {
+    "label": "quote",
+    "source": "backend/app/services.py",
+    "symbol": "quote",
+    "first_line": 108,
+    "last_line": 129,
+    "source_sha256": "5530233c1945b780106576f1465de95a9ad58ebbaae5ff51cf774b10921ee955",
+    "excerpt_sha256": "15c1a7ce2812ec40828e8cdcea78d38796082a84b03dfc4c9368dfe0bf881f60"
+  },
+  {
+    "label": "checkout",
+    "source": "backend/app/services.py",
+    "symbol": "checkout",
+    "first_line": 132,
+    "last_line": 165,
+    "source_sha256": "5530233c1945b780106576f1465de95a9ad58ebbaae5ff51cf774b10921ee955",
+    "excerpt_sha256": "44fbf27b47c65164e58811052203d4cfdf0010415258ea3d35163e5019fe06b6"
+  },
+  {
+    "label": "stock-model",
+    "source": "backend/app/models.py",
+    "symbol": "Inventory",
+    "first_line": 93,
+    "last_line": 99,
+    "source_sha256": "72f0d4709e2286b04df1545a4ebf13f37e19bd6642fb534e8b5cc182c7b06e5a",
+    "excerpt_sha256": "d8ac1f5f0eae2285f2bab18d050f304119d018ffea6efed821018e51fd904b4f"
+  },
+  {
+    "label": "order-line-model",
+    "source": "backend/app/models.py",
+    "symbol": "OrderLine",
+    "first_line": 137,
+    "last_line": 145,
+    "source_sha256": "72f0d4709e2286b04df1545a4ebf13f37e19bd6642fb534e8b5cc182c7b06e5a",
+    "excerpt_sha256": "3ad6d185c28d3e9d8b0f6ea8471ece39431806e2905fd89bb1b707c91d45b969"
+  },
+  {
+    "label": "return-line-model",
+    "source": "backend/app/models.py",
+    "symbol": "ReturnLine",
+    "first_line": 198,
+    "last_line": 208,
+    "source_sha256": "72f0d4709e2286b04df1545a4ebf13f37e19bd6642fb534e8b5cc182c7b06e5a",
+    "excerpt_sha256": "54a6d75967a458bdac562c6c5f0a5237e3f25b7b38dda09644e79f3cdc594d13"
+  },
+  {
+    "label": "payment-event",
+    "source": "backend/app/services.py",
+    "symbol": "apply_payment_event",
+    "first_line": 239,
+    "last_line": 271,
+    "source_sha256": "5530233c1945b780106576f1465de95a9ad58ebbaae5ff51cf774b10921ee955",
+    "excerpt_sha256": "89abea140275cd5f3a40a0f6e979067d335f99275aececd994b9515ad3c82ef5"
+  },
+  {
+    "label": "inspection",
+    "source": "backend/app/services.py",
+    "symbol": "inspect_return",
+    "first_line": 422,
+    "last_line": 459,
+    "source_sha256": "5530233c1945b780106576f1465de95a9ad58ebbaae5ff51cf774b10921ee955",
+    "excerpt_sha256": "d3699c9c0d3cfc83dfe09bb6d167e3df2d256ed7c110e7aaaddc32d0ad58143f"
+  },
+  {
+    "label": "refund",
+    "source": "backend/app/services.py",
+    "symbol": "refund_return",
+    "first_line": 521,
+    "last_line": 543,
+    "source_sha256": "5530233c1945b780106576f1465de95a9ad58ebbaae5ff51cf774b10921ee955",
+    "excerpt_sha256": "c242886a12439d9d58c12486f2793e06b0bd00dcd908cd01a3cec3e0f3226fc2"
+  },
+  {
+    "label": "callback",
+    "source": "backend/app/main.py",
+    "symbol": "stripe_webhook",
+    "first_line": 641,
+    "last_line": 663,
+    "source_sha256": "6ff01ec90b0af501717858edec29cff30145f56775577afa8482cb81e24f45f5",
+    "excerpt_sha256": "1e389dc02580ba9463aac08e08e852e66157b5a12489ff433c08fcbe2f1d8624"
+  },
+  {
+    "label": "worker",
+    "source": "backend/app/worker.py",
+    "symbol": "perform",
+    "first_line": 22,
+    "last_line": 81,
+    "source_sha256": "5e3cd73b2451abb479e130bf036c9b7d2170492c864763216fcf3d27b136c395",
+    "excerpt_sha256": "230d7a8b25e61b6cce2f2c85c0526b5394fe440116b912f32ac1225724bd0708"
+  },
+  {
+    "label": "search",
+    "source": "backend/app/ai.py",
+    "symbol": "search",
+    "first_line": 50,
+    "last_line": 87,
+    "source_sha256": "752143d274beaa245aac2d79aa26959e6b6374d4898fd1fc929547494e14495c",
+    "excerpt_sha256": "023a1e47593dd10f9cc4ec844aea97a9683835b06175e4d1695b006b939ba44f"
+  },
+  {
+    "label": "frontend-checkout",
+    "source": "frontend/src/customer.tsx",
+    "first_line": 777,
+    "last_line": 804,
+    "source_sha256": "30b1f33a063426dc6f939fe9f0852cb3541bd078246297489cb7c557e65840e7",
+    "excerpt_sha256": "2863cfdfdbf2404039a7572329f4eee66a143d2597586b40b1b490cb8f788016"
+  }
+]

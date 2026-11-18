@@ -1,6 +1,11 @@
 # Ignore PDF files in data folder
 storage/data/*.pdf
 
+# Local third-party reference material
+third_party/
+thirdparty/
+third-party/
+
 # Local environments, caches and private configuration
 .venv/
 __pycache__/

@@ -1,5 +1,4 @@
-# Supplied comparison papers are local research inputs, not authored deliverables.
-/third_party/*.pdf
+# Local research extracts from comparison papers.
 /research/reference-repository-readme.md
 /research/*NhiCT*.txt
 /research/*huongpt*.txt
@@ -13,6 +12,7 @@
 /automation/tectonic/
 /automation/tectonic.zip
 /automation/vp-workspace/
+/automation/vp-v5-work/
 /automation/classes/
 /automation/__pycache__/
 /automation/job.tsv
@@ -21,3 +21,4 @@
 /automation/plugin-loaded.txt
 /report-v4/main.log
 /report-v4/build.log
+/report-v5/main.log

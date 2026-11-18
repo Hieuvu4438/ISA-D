@@ -1,0 +1,14 @@
+{
+  "deliverables/tieuluan_V5_03_02_HieuVD_036.pdf": {
+    "bytes": 6823581,
+    "sha256": "ae3d4eadb7584e3ae296bcc2e52aaf00950ef39df02d25f391c6bb57b310d51b"
+  },
+  "deliverables/tieuluan_V5_03_02_HieuVD_036_source.zip": {
+    "bytes": 27389673,
+    "sha256": "d0634aa242e4a3fb49418d389b70fad136d50e49007f564e36f4b8149fb06bf6"
+  },
+  "diagrams/AtelierFashion_V5.vpp": {
+    "bytes": 3166208,
+    "sha256": "0821c10118335631549867644d4582ae1f73f6db46ea50097add4c00a4394ee7"
+  }
+}

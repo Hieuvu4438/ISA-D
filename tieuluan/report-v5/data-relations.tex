@@ -1,0 +1,37 @@
+\begin{longtable}{P{.22\linewidth}P{.67\linewidth}}
+\caption{Implemented tables, primary keys and foreign-key relationships}\\
+\toprule Table & Keys and references \\\midrule\endfirsthead
+\toprule Table & Keys and references \\\midrule\endhead
+categories & PK: id. No foreign keys.\\
+inbox\_events & PK: id. No foreign keys.\\
+login\_attempts & PK: id. No foreign keys.\\
+outbox\_commands & PK: id. No foreign keys.\\
+policy\_documents & PK: id. No foreign keys.\\
+search\_indexes & PK: id. No foreign keys.\\
+size\_charts & PK: id. No foreign keys.\\
+users & PK: id. No foreign keys.\\
+addresses & PK: id. FK: user\_id -> users.id\\
+ai\_feedback & PK: id. FK: user\_id -> users.id; index\_id -> search\_indexes.id\\
+audit\_events & PK: id. FK: actor\_id -> users.id\\
+notifications & PK: id. FK: user\_id -> users.id\\
+orders & PK: id. FK: user\_id -> users.id\\
+products & PK: id. FK: category\_id -> categories.id; size\_chart\_id -> size\_charts.id\\
+sessions & PK: id. FK: user\_id -> users.id\\
+payments & PK: id. FK: order\_id -> orders.id\\
+return\_requests & PK: id. FK: order\_id -> orders.id\\
+reviews & PK: id. FK: user\_id -> users.id; order\_id -> orders.id; product\_id -> products.id\\
+shipments & PK: id. FK: order\_id -> orders.id\\
+variants & PK: sku. FK: product\_id -> products.id\\
+cart\_lines & PK: id. FK: user\_id -> users.id; sku -> variants.sku\\
+inventory & PK: sku. FK: sku -> variants.sku\\
+order\_lines & PK: id. FK: order\_id -> orders.id; sku -> variants.sku\\
+refunds & PK: id. FK: payment\_id -> payments.id; request\_id -> return\_requests.id\\
+reservations & PK: id. FK: order\_id -> orders.id; sku -> variants.sku\\
+stock\_movements & PK: id. FK: sku -> variants.sku; actor\_id -> users.id\\
+tracking\_events & PK: id. FK: shipment\_id -> shipments.id\\
+refund\_allocations & PK: id. FK: refund\_id -> refunds.id; order\_line\_id -> order\_lines.id\\
+return\_lines & PK: id. FK: request\_id -> return\_requests.id; order\_line\_id -> order\_lines.id; replacement\_sku -> variants.sku\\
+exchanges & PK: id. FK: return\_line\_id -> return\_lines.id; sku -> variants.sku\\
+inspections & PK: id. FK: return\_line\_id -> return\_lines.id\\
+\bottomrule
+\end{longtable}

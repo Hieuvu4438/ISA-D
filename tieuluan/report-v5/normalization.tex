@@ -1,0 +1,23 @@
+\subsection{Normalization and transaction-owned snapshots}
+\label{sec:v5-normalization}
+
+A single checkout record containing customer details, editable address, product descriptions, current stock, multiple line items and all payment attempts would repeat independent facts. Repeating item/payment groups would make updates ambiguous, a category rename would affect many purchase rows, and changing a live variant price could overwrite the evidence of old purchases. The design separates repeating groups into related rows first, then assigns each mutable fact to its owning key. The principal dependencies in the purchase slice are shown in Table~\ref{tab:v5-dependencies}.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{P{.23\linewidth}P{.31\linewidth}Y}
+\toprule Fact stored & Determinant & Reason and integrity rule \\\midrule
+Catalogue identity & \texttt{products.id}, \texttt{variants.sku}; also unique product/size/colour for a variant & A variant depends on its product by foreign key; the variant owns the current price. Category data belongs to its own keyed row.\\
+Cart quantity & Consistent unique pair \texttt{(user\_id, sku)} & The quantity requires both members. The buyer owns the cart revision; stock is independent of cart changes.\\
+Inventory balance & \texttt{inventory.sku} & The primary key also refers to a variant. Available stock is calculated from on-hand and reserved, which are bounded by a check.\\
+Order and order line & Order ID or owner/request key; for a line, order/SKU or line ID & The order owns agreed delivery and payable total. A line owns quantity, agreed unit price and discount for that purchase; a SKU alone cannot determine those historical values.\\
+Payment, hold, event & Payment operation key, reservation operation/SKU, and provider/event ID & Their separate rows preserve retry identities and permit multiple events for an order without repeating the order itself.\\
+\bottomrule
+\end{tabularx}
+\caption{Business dependencies and candidate identities in the purchase slice.}
+\label{tab:v5-dependencies}
+\end{table}
+
+On the scalar relational portion, removing repeating line and attempt groups addresses first normal form. Keeping line facts on the full order/SKU key addresses second normal form. Keeping mutable product, category and customer data on their own keys removes the corresponding transitive dependencies, which supports third normal form. The argument covers the facts listed above. JSON line and address snapshots, images and roles are embedded structures of the physical schema.
+
+The agreed payable total and reserved counter are intentionally materialized. Checkout computes order total from the accepted line amounts and shipping inside the allocation transaction. Payment stores its own provider-facing amount and currency and verifies incoming events against those values. The inventory counter makes the capacity check efficient under a SKU lock; reservations retain the reason each quantity is committed. An index or foreign key alone does not ensure agreement between these rows. A consistency check must compare totals to accepted line snapshots and reserved counters to active commitments, taking the stock transition rules into account. Editable catalogue, customer address and order snapshots therefore have distinct update rules.

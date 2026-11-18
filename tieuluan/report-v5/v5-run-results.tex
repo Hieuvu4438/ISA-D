@@ -1,0 +1,16 @@
+On 2026-11-18, 27 backend cases passed, including the two checkout interaction tests. The TypeScript/Vite production build succeeded and 6 Chrome scenarios passed. The SQLite migration and ORM agreed on 31 tables and 36 foreign keys. Integrity check returned ok and the foreign-key check found zero violations. Command logs, JUnit, browser JSON, schema, benchmark and captures are in \path{atelier-system/evidence/v5/}.
+
+The benchmark uses a single local ASGI client and SQLite with 8 synthetic products and 43 variants. The timed calls include parsing, database access and serialization. Browser work, networking, external providers and the production load target are outside this protocol.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrr}
+\toprule Operation & Requests & Median (ms) & P95 (ms) \\\midrule
+Filtered catalogue & 50 & 7.96 & 9.52 \\
+Hybrid text search & 50 & 8.62 & 10.38 \\
+Cart read & 50 & 3.02 & 4.35 \\
+Checkout allocation & 20 & 17.08 & 27.86 \\
+\bottomrule
+\end{tabular}
+\caption{Version 5 local API timings.}
+\end{table}

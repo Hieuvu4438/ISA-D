@@ -1,0 +1,1943 @@
+{
+  "checked_at_utc": "2026-11-18T14:38:49.014003+00:00",
+  "dialect": "SQLite",
+  "migration_revision": "0001",
+  "orm_migration_exact_match": true,
+  "tables": 31,
+  "foreign_keys": 36,
+  "integrity_check": "ok",
+  "foreign_key_violations": 0,
+  "schema": {
+    "addresses": {
+      "columns": [
+        [
+          "user_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "recipient",
+          "VARCHAR(120)",
+          false
+        ],
+        [
+          "phone",
+          "VARCHAR(30)",
+          false
+        ],
+        [
+          "line",
+          "VARCHAR(500)",
+          false
+        ],
+        [
+          "city",
+          "VARCHAR(120)",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "user_id"
+          ],
+          "users",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [],
+      "checks": []
+    },
+    "ai_feedback": {
+      "columns": [
+        [
+          "user_id",
+          "VARCHAR(32)",
+          true
+        ],
+        [
+          "feature",
+          "VARCHAR(30)",
+          false
+        ],
+        [
+          "helpful",
+          "BOOLEAN",
+          false
+        ],
+        [
+          "index_id",
+          "VARCHAR(32)",
+          true
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "index_id"
+          ],
+          "search_indexes",
+          [
+            "id"
+          ]
+        ],
+        [
+          [
+            "user_id"
+          ],
+          "users",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [],
+      "checks": []
+    },
+    "audit_events": {
+      "columns": [
+        [
+          "actor_id",
+          "VARCHAR(32)",
+          true
+        ],
+        [
+          "action",
+          "VARCHAR(100)",
+          false
+        ],
+        [
+          "reference",
+          "VARCHAR(180)",
+          false
+        ],
+        [
+          "detail",
+          "JSON",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "actor_id"
+          ],
+          "users",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [],
+      "checks": []
+    },
+    "cart_lines": {
+      "columns": [
+        [
+          "user_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "sku",
+          "VARCHAR(64)",
+          false
+        ],
+        [
+          "quantity",
+          "INTEGER",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "sku"
+          ],
+          "variants",
+          [
+            "sku"
+          ]
+        ],
+        [
+          [
+            "user_id"
+          ],
+          "users",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "user_id",
+          "sku"
+        ]
+      ],
+      "checks": [
+        "quantity > 0"
+      ]
+    },
+    "categories": {
+      "columns": [
+        [
+          "name",
+          "VARCHAR(120)",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique": [
+        [
+          "name"
+        ]
+      ],
+      "checks": []
+    },
+    "exchanges": {
+      "columns": [
+        [
+          "return_line_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "sku",
+          "VARCHAR(64)",
+          false
+        ],
+        [
+          "quantity",
+          "INTEGER",
+          false
+        ],
+        [
+          "status",
+          "VARCHAR(30)",
+          false
+        ],
+        [
+          "tracking_ref",
+          "VARCHAR(160)",
+          true
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "return_line_id"
+          ],
+          "return_lines",
+          [
+            "id"
+          ]
+        ],
+        [
+          [
+            "sku"
+          ],
+          "variants",
+          [
+            "sku"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "return_line_id"
+        ],
+        [
+          "tracking_ref"
+        ]
+      ],
+      "checks": []
+    },
+    "inbox_events": {
+      "columns": [
+        [
+          "provider",
+          "VARCHAR(30)",
+          false
+        ],
+        [
+          "event_id",
+          "VARCHAR(160)",
+          false
+        ],
+        [
+          "payload",
+          "JSON",
+          false
+        ],
+        [
+          "status",
+          "VARCHAR(20)",
+          false
+        ],
+        [
+          "attempts",
+          "INTEGER",
+          false
+        ],
+        [
+          "error",
+          "TEXT",
+          true
+        ],
+        [
+          "next_retry",
+          "INTEGER",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique": [
+        [
+          "provider",
+          "event_id"
+        ]
+      ],
+      "checks": []
+    },
+    "inspections": {
+      "columns": [
+        [
+          "return_line_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "receipt_ref",
+          "VARCHAR(160)",
+          false
+        ],
+        [
+          "received",
+          "INTEGER",
+          false
+        ],
+        [
+          "accepted",
+          "INTEGER",
+          false
+        ],
+        [
+          "saleable",
+          "INTEGER",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "return_line_id"
+          ],
+          "return_lines",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "return_line_id",
+          "receipt_ref"
+        ]
+      ],
+      "checks": []
+    },
+    "inventory": {
+      "columns": [
+        [
+          "sku",
+          "VARCHAR(64)",
+          false
+        ],
+        [
+          "on_hand",
+          "INTEGER",
+          false
+        ],
+        [
+          "reserved",
+          "INTEGER",
+          false
+        ],
+        [
+          "damaged",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "sku"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "sku"
+          ],
+          "variants",
+          [
+            "sku"
+          ]
+        ]
+      ],
+      "unique": [],
+      "checks": [
+        "on_hand >= 0 AND reserved >= 0 AND reserved <= on_hand AND damaged >= 0"
+      ]
+    },
+    "login_attempts": {
+      "columns": [
+        [
+          "key",
+          "VARCHAR(64)",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique": [],
+      "checks": []
+    },
+    "notifications": {
+      "columns": [
+        [
+          "user_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "operation_key",
+          "VARCHAR(180)",
+          false
+        ],
+        [
+          "message",
+          "TEXT",
+          false
+        ],
+        [
+          "read",
+          "BOOLEAN",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "user_id"
+          ],
+          "users",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "operation_key"
+        ]
+      ],
+      "checks": []
+    },
+    "order_lines": {
+      "columns": [
+        [
+          "order_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "sku",
+          "VARCHAR(64)",
+          false
+        ],
+        [
+          "snapshot",
+          "JSON",
+          false
+        ],
+        [
+          "quantity",
+          "INTEGER",
+          false
+        ],
+        [
+          "unit_price",
+          "INTEGER",
+          false
+        ],
+        [
+          "discount",
+          "INTEGER",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "order_id"
+          ],
+          "orders",
+          [
+            "id"
+          ]
+        ],
+        [
+          [
+            "sku"
+          ],
+          "variants",
+          [
+            "sku"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "order_id",
+          "sku"
+        ]
+      ],
+      "checks": [
+        "quantity > 0 AND unit_price >= 0 AND discount >= 0 AND discount <= quantity * unit_price"
+      ]
+    },
+    "orders": {
+      "columns": [
+        [
+          "user_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "request_key",
+          "VARCHAR(100)",
+          false
+        ],
+        [
+          "fingerprint",
+          "VARCHAR(64)",
+          false
+        ],
+        [
+          "status",
+          "VARCHAR(30)",
+          false
+        ],
+        [
+          "address",
+          "JSON",
+          false
+        ],
+        [
+          "total",
+          "INTEGER",
+          false
+        ],
+        [
+          "shipping",
+          "INTEGER",
+          false
+        ],
+        [
+          "currency",
+          "VARCHAR(3)",
+          false
+        ],
+        [
+          "expires_at",
+          "INTEGER",
+          false
+        ],
+        [
+          "delivered_at",
+          "INTEGER",
+          true
+        ],
+        [
+          "version",
+          "INTEGER",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "user_id"
+          ],
+          "users",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "user_id",
+          "request_key"
+        ]
+      ],
+      "checks": [
+        "total >= 0 AND shipping >= 0"
+      ]
+    },
+    "outbox_commands": {
+      "columns": [
+        [
+          "operation_key",
+          "VARCHAR(180)",
+          false
+        ],
+        [
+          "kind",
+          "VARCHAR(30)",
+          false
+        ],
+        [
+          "payload",
+          "JSON",
+          false
+        ],
+        [
+          "status",
+          "VARCHAR(20)",
+          false
+        ],
+        [
+          "attempts",
+          "INTEGER",
+          false
+        ],
+        [
+          "next_retry",
+          "INTEGER",
+          false
+        ],
+        [
+          "error",
+          "TEXT",
+          true
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique": [
+        [
+          "operation_key"
+        ]
+      ],
+      "checks": []
+    },
+    "payments": {
+      "columns": [
+        [
+          "order_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "provider_ref",
+          "VARCHAR(160)",
+          true
+        ],
+        [
+          "operation_key",
+          "VARCHAR(160)",
+          false
+        ],
+        [
+          "status",
+          "VARCHAR(30)",
+          false
+        ],
+        [
+          "amount",
+          "INTEGER",
+          false
+        ],
+        [
+          "currency",
+          "VARCHAR(3)",
+          false
+        ],
+        [
+          "hosted_url",
+          "TEXT",
+          true
+        ],
+        [
+          "captured_at",
+          "INTEGER",
+          true
+        ],
+        [
+          "error",
+          "TEXT",
+          true
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "order_id"
+          ],
+          "orders",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "operation_key"
+        ],
+        [
+          "provider_ref"
+        ]
+      ],
+      "checks": []
+    },
+    "policy_documents": {
+      "columns": [
+        [
+          "title",
+          "VARCHAR(160)",
+          false
+        ],
+        [
+          "content",
+          "TEXT",
+          false
+        ],
+        [
+          "version",
+          "INTEGER",
+          false
+        ],
+        [
+          "approved",
+          "BOOLEAN",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique": [],
+      "checks": []
+    },
+    "products": {
+      "columns": [
+        [
+          "slug",
+          "VARCHAR(160)",
+          false
+        ],
+        [
+          "title",
+          "VARCHAR(160)",
+          false
+        ],
+        [
+          "category_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "size_chart_id",
+          "VARCHAR(32)",
+          true
+        ],
+        [
+          "description",
+          "TEXT",
+          false
+        ],
+        [
+          "material",
+          "VARCHAR(200)",
+          false
+        ],
+        [
+          "care",
+          "TEXT",
+          false
+        ],
+        [
+          "images",
+          "JSON",
+          false
+        ],
+        [
+          "published",
+          "BOOLEAN",
+          false
+        ],
+        [
+          "revision",
+          "INTEGER",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "category_id"
+          ],
+          "categories",
+          [
+            "id"
+          ]
+        ],
+        [
+          [
+            "size_chart_id"
+          ],
+          "size_charts",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "slug"
+        ]
+      ],
+      "checks": []
+    },
+    "refund_allocations": {
+      "columns": [
+        [
+          "refund_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "order_line_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "ordinal",
+          "INTEGER",
+          false
+        ],
+        [
+          "amount",
+          "INTEGER",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "order_line_id"
+          ],
+          "order_lines",
+          [
+            "id"
+          ]
+        ],
+        [
+          [
+            "refund_id"
+          ],
+          "refunds",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "order_line_id",
+          "ordinal"
+        ]
+      ],
+      "checks": [
+        "amount >= 0"
+      ]
+    },
+    "refunds": {
+      "columns": [
+        [
+          "payment_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "request_id",
+          "VARCHAR(32)",
+          true
+        ],
+        [
+          "operation_key",
+          "VARCHAR(160)",
+          false
+        ],
+        [
+          "provider_ref",
+          "VARCHAR(160)",
+          true
+        ],
+        [
+          "amount",
+          "INTEGER",
+          false
+        ],
+        [
+          "status",
+          "VARCHAR(30)",
+          false
+        ],
+        [
+          "reason",
+          "TEXT",
+          false
+        ],
+        [
+          "completed_at",
+          "INTEGER",
+          true
+        ],
+        [
+          "error",
+          "TEXT",
+          true
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "payment_id"
+          ],
+          "payments",
+          [
+            "id"
+          ]
+        ],
+        [
+          [
+            "request_id"
+          ],
+          "return_requests",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "operation_key"
+        ],
+        [
+          "provider_ref"
+        ]
+      ],
+      "checks": [
+        "amount > 0"
+      ]
+    },
+    "reservations": {
+      "columns": [
+        [
+          "order_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "sku",
+          "VARCHAR(64)",
+          false
+        ],
+        [
+          "quantity",
+          "INTEGER",
+          false
+        ],
+        [
+          "kind",
+          "VARCHAR(20)",
+          false
+        ],
+        [
+          "operation",
+          "VARCHAR(100)",
+          false
+        ],
+        [
+          "status",
+          "VARCHAR(20)",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "order_id"
+          ],
+          "orders",
+          [
+            "id"
+          ]
+        ],
+        [
+          [
+            "sku"
+          ],
+          "variants",
+          [
+            "sku"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "operation",
+          "sku"
+        ]
+      ],
+      "checks": [
+        "quantity > 0"
+      ]
+    },
+    "return_lines": {
+      "columns": [
+        [
+          "request_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "order_line_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "quantity",
+          "INTEGER",
+          false
+        ],
+        [
+          "received",
+          "INTEGER",
+          false
+        ],
+        [
+          "accepted",
+          "INTEGER",
+          false
+        ],
+        [
+          "saleable",
+          "INTEGER",
+          false
+        ],
+        [
+          "replacement_sku",
+          "VARCHAR(64)",
+          true
+        ],
+        [
+          "ordinals",
+          "JSON",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "order_line_id"
+          ],
+          "order_lines",
+          [
+            "id"
+          ]
+        ],
+        [
+          [
+            "replacement_sku"
+          ],
+          "variants",
+          [
+            "sku"
+          ]
+        ],
+        [
+          [
+            "request_id"
+          ],
+          "return_requests",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "request_id",
+          "order_line_id"
+        ]
+      ],
+      "checks": [
+        "quantity > 0 AND saleable >= 0 AND saleable <= accepted AND accepted <= received AND received <= quantity"
+      ]
+    },
+    "return_requests": {
+      "columns": [
+        [
+          "order_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "request_key",
+          "VARCHAR(100)",
+          false
+        ],
+        [
+          "status",
+          "VARCHAR(30)",
+          false
+        ],
+        [
+          "reason",
+          "TEXT",
+          false
+        ],
+        [
+          "decision",
+          "TEXT",
+          true
+        ],
+        [
+          "remedy",
+          "VARCHAR(20)",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "order_id"
+          ],
+          "orders",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "order_id",
+          "request_key"
+        ]
+      ],
+      "checks": []
+    },
+    "reviews": {
+      "columns": [
+        [
+          "user_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "order_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "product_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "rating",
+          "INTEGER",
+          false
+        ],
+        [
+          "text",
+          "TEXT",
+          false
+        ],
+        [
+          "published",
+          "BOOLEAN",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "order_id"
+          ],
+          "orders",
+          [
+            "id"
+          ]
+        ],
+        [
+          [
+            "product_id"
+          ],
+          "products",
+          [
+            "id"
+          ]
+        ],
+        [
+          [
+            "user_id"
+          ],
+          "users",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "user_id",
+          "order_id",
+          "product_id"
+        ]
+      ],
+      "checks": [
+        "rating >= 1 AND rating <= 5"
+      ]
+    },
+    "search_indexes": {
+      "columns": [
+        [
+          "corpus_hash",
+          "VARCHAR(64)",
+          false
+        ],
+        [
+          "model",
+          "VARCHAR(160)",
+          false
+        ],
+        [
+          "product_ids",
+          "JSON",
+          false
+        ],
+        [
+          "status",
+          "VARCHAR(30)",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique": [
+        [
+          "corpus_hash"
+        ]
+      ],
+      "checks": []
+    },
+    "sessions": {
+      "columns": [
+        [
+          "token_hash",
+          "VARCHAR(64)",
+          false
+        ],
+        [
+          "user_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "csrf",
+          "VARCHAR(64)",
+          false
+        ],
+        [
+          "expires_at",
+          "INTEGER",
+          false
+        ],
+        [
+          "mfa_verified",
+          "BOOLEAN",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "user_id"
+          ],
+          "users",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "token_hash"
+        ]
+      ],
+      "checks": []
+    },
+    "shipments": {
+      "columns": [
+        [
+          "order_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "tracking_ref",
+          "VARCHAR(160)",
+          false
+        ],
+        [
+          "status",
+          "VARCHAR(30)",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "order_id"
+          ],
+          "orders",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "order_id"
+        ],
+        [
+          "tracking_ref"
+        ]
+      ],
+      "checks": []
+    },
+    "size_charts": {
+      "columns": [
+        [
+          "name",
+          "VARCHAR(120)",
+          false
+        ],
+        [
+          "version",
+          "INTEGER",
+          false
+        ],
+        [
+          "measurements",
+          "JSON",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique": [],
+      "checks": []
+    },
+    "stock_movements": {
+      "columns": [
+        [
+          "sku",
+          "VARCHAR(64)",
+          false
+        ],
+        [
+          "quantity",
+          "INTEGER",
+          false
+        ],
+        [
+          "damaged_quantity",
+          "INTEGER",
+          false
+        ],
+        [
+          "reference",
+          "VARCHAR(200)",
+          false
+        ],
+        [
+          "reason",
+          "VARCHAR(200)",
+          false
+        ],
+        [
+          "actor_id",
+          "VARCHAR(32)",
+          true
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "actor_id"
+          ],
+          "users",
+          [
+            "id"
+          ]
+        ],
+        [
+          [
+            "sku"
+          ],
+          "variants",
+          [
+            "sku"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "sku",
+          "reference"
+        ]
+      ],
+      "checks": []
+    },
+    "tracking_events": {
+      "columns": [
+        [
+          "shipment_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "event_id",
+          "VARCHAR(160)",
+          false
+        ],
+        [
+          "status",
+          "VARCHAR(30)",
+          false
+        ],
+        [
+          "occurred_at",
+          "INTEGER",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "shipment_id"
+          ],
+          "shipments",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "event_id"
+        ]
+      ],
+      "checks": []
+    },
+    "users": {
+      "columns": [
+        [
+          "email",
+          "VARCHAR(254)",
+          false
+        ],
+        [
+          "name",
+          "VARCHAR(120)",
+          false
+        ],
+        [
+          "password_hash",
+          "TEXT",
+          false
+        ],
+        [
+          "roles",
+          "JSON",
+          false
+        ],
+        [
+          "active",
+          "BOOLEAN",
+          false
+        ],
+        [
+          "totp_secret",
+          "VARCHAR(64)",
+          true
+        ],
+        [
+          "pending_totp_secret",
+          "VARCHAR(64)",
+          true
+        ],
+        [
+          "last_totp_counter",
+          "INTEGER",
+          true
+        ],
+        [
+          "cart_revision",
+          "INTEGER",
+          false
+        ],
+        [
+          "id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "created_at",
+          "INTEGER",
+          false
+        ]
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique": [],
+      "checks": []
+    },
+    "variants": {
+      "columns": [
+        [
+          "sku",
+          "VARCHAR(64)",
+          false
+        ],
+        [
+          "product_id",
+          "VARCHAR(32)",
+          false
+        ],
+        [
+          "size",
+          "VARCHAR(20)",
+          false
+        ],
+        [
+          "colour",
+          "VARCHAR(40)",
+          false
+        ],
+        [
+          "price",
+          "INTEGER",
+          false
+        ],
+        [
+          "active",
+          "BOOLEAN",
+          false
+        ]
+      ],
+      "primary_key": [
+        "sku"
+      ],
+      "foreign_keys": [
+        [
+          [
+            "product_id"
+          ],
+          "products",
+          [
+            "id"
+          ]
+        ]
+      ],
+      "unique": [
+        [
+          "product_id",
+          "size",
+          "colour"
+        ]
+      ],
+      "checks": [
+        "price >= 0"
+      ]
+    }
+  },
+  "limitation": "PostgreSQL DDL supplied separately; PostgreSQL runtime not tested here."
+}

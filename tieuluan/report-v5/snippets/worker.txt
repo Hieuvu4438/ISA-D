@@ -1,0 +1,60 @@
+def perform(command, factory):
+    kind, data = command['kind'], command['payload']
+    # Read a snapshot then release the DB transaction before provider I/O.
+    with factory() as db:
+        if kind == 'payment':
+            payment = db.get(Payment, data['payment_id'])
+            order = db.get(Order, payment.order_id)
+            if order.status != 'PendingPayment' or order.expires_at <= now():
+                return {'skip': True}
+            db.expunge(payment); db.expunge(order)
+        elif kind == 'refund':
+            refund = db.get(Refund, data['refund_id'])
+            payment = db.get(Payment, refund.payment_id)
+            if refund.status == 'Succeeded':
+                return {'skip': True}
+            db.expunge(refund); db.expunge(payment)
+        elif kind == 'shipment':
+            order = db.get(Order, data['order_id'])
+            if order.status != 'Packing':
+                return {'skip': True}
+            lines = [{'sku': x.sku, 'quantity': x.quantity} for x in db.scalars(select(OrderLine).where(OrderLine.order_id == order.id))]
+            db.expunge(order)
+        elif kind == 'exchange_shipment':
+            exchange = db.get(Exchange, data['exchange_id'])
+            request = db.get(ReturnRequest, db.get(ReturnLine, exchange.return_line_id).request_id)
+            order = db.get(Order, request.order_id)
+            if exchange.status != 'Allocated':
+                return {'skip': True}
+            lines = [{'sku': exchange.sku, 'quantity': exchange.quantity}]
+            db.expunge(order)
+        elif kind == 'notify':
+            user = db.get(User, data['user_id'])
+            email = user.email
+        elif kind == 'cancel_payment':
+            payments = db.scalars(select(Payment).where(Payment.order_id == data['order_id'])).all()
+            for p in payments:
+                db.expunge(p)
+        elif kind == 'reconcile':
+            payment = db.get(Payment, data['payment_id'])
+            db.expunge(payment)
+        elif kind == 'index':
+            return {}
+        else:
+            raise ValueError(f'Unknown command kind {kind}')
+    if kind == 'payment':
+        return payment_adapter().create(payment, order)
+    if kind == 'refund':
+        return payment_adapter().refund(refund, payment)
+    if kind in ['shipment', 'exchange_shipment']:
+        return {'tracking_ref': register_shipment(order, lines, command['operation_key'])}
+    if kind == 'notify':
+        email_notice(email, data['message'])
+    if kind == 'cancel_payment':
+        for payment in payments:
+            if payment.status != 'Succeeded':
+                payment_adapter().cancel(payment)
+        return {}
+    if kind == 'reconcile':
+        return {'event': payment_adapter().reconcile(payment)}
+    return {}
