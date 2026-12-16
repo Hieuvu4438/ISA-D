@@ -1,0 +1,70 @@
+\chapter{Enterprise Scope, Requirements and Use Case Specification}
+
+\section{Enterprise Retail Context and Motivation}
+The \textbf{Atelier Fashion V6 Enterprise Full Edition} extends the core direct-to-consumer fashion commerce foundation into a complete enterprise retail platform. Beyond variant shopping, atomic reservations, payment webhooks, and return remedies, full-scale fashion operations require:
+\begin{itemize}[leftmargin=18pt]
+  \item \textbf{Customer Personalization \& Retention (M1):} Anthropometric \texttt{BodyProfile} fit matching, tiered \texttt{LoyaltyAccount} (\texttt{Silver} $\to$ \texttt{Gold} $\to$ \texttt{Platinum} $\to$ \texttt{AtelierPrive}) with immutable \texttt{LoyaltyTransaction} ledgers, saved \texttt{Wishlist} edits, multi-channel \texttt{Notification} dispatch, and \texttt{SupportTicket} case tracking.
+  \item \textbf{Editorial Merchandising (M2):} Multi-angle \texttt{ProductMedia} colour galleries and shoppable seasonal \texttt{Lookbook} capsules linking editorial photography directly to sellable SKUs.
+  \item \textbf{Upstream Procurement \& Stock Audit (M3):} \texttt{Supplier} directory, \texttt{PurchaseOrder} and \texttt{PurchaseOrderLine} replenishment workflows, and an append-only \texttt{StockMovement} ledger tracking every receipt, adjustment, dispatch, and return restock by actor.
+  \item \textbf{Multi-Channel Settlement \& Carrier Logistics (M4):} Four payment channels (\texttt{CardPayment}, \texttt{EWalletPayment}, \texttt{CashOnDelivery}, and VietQR \texttt{BankTransferPayment}), multi-carrier \texttt{Carrier} routing with signed tracking callbacks, and durable \texttt{InboxEvent} webhook deduplication.
+  \item \textbf{Enterprise After-Sales, AI Telemetry \& Governance (M5):} Three return remedies (\texttt{RefundRemedy}, \texttt{ExchangeRemedy}, and \texttt{StoreCreditRemedy}), unit-ordinal \texttt{RefundAllocation} accounting, AI \texttt{ProductEmbedding}, \texttt{AdviceSession}, \texttt{PolicyCitation}, \texttt{AIFeedback}, offline \texttt{EvaluationRun} metrics, and immutable \texttt{AuditEvent} governance trails.
+\end{itemize}
+
+Figure~\ref{fig:v6-context} establishes the enterprise system boundary and its six external stakeholder groups.
+
+\diagram{05-context-diagram}{System Context Diagram defining the Atelier Fashion Enterprise boundary and external system exchanges.}{fig:v6-context}
+
+\section{Functional Requirements and Business Rules (BR01--BR15)}
+Table~\ref{tab:v6-fr} summarizes the five enterprise subsystem modules and their functional scope, while Table~\ref{tab:v6-br} specifies the fifteen formal business rules enforced uniformly across diagrams, 67-table DDL, and Python services.
+
+\begin{table}[H]
+\centering
+\caption{Enterprise Functional Requirements Across Five Bounded Modules (M1--M5)}\label{tab:v6-fr}
+\small
+\begin{tabularx}{\linewidth}{P{16mm}P{36mm}Y}
+\toprule
+\textbf{Module} & \textbf{Bounded Context} & \textbf{Enterprise Functional Capabilities} \\
+\midrule
+M1 & Identity, Security \& Engagement & Registration, PBKDF2 login, TOTP MFA, CSRF sessions, RBAC, addresses, \cid{BodyProfile}, \cid{LoyaltyAccount}/\cid{LoyaltyTransaction}, \cid{Wishlist}, \cid{Notification}, \cid{SupportTicket}. \\
+M2 & Fashion Catalogue \& Merchandising & Recursive \cid{Category}, \cid{Collection}, \cid{Lookbook}, \cid{ProductMedia}, \cid{SizeChart}/\cid{SizeMeasurement}, polymorphic \cid{Product} hierarchy, and \cid{ProductVariant} SKUs. \\
+M3 & Inventory, Warehouse \& Procurement & Multi-warehouse \cid{InventoryBalance}, 15-minute \cid{StockReservation}, append-only \cid{StockMovement}, \cid{Supplier}, and \cid{PurchaseOrder} goods receipt. \\
+M4 & Cart, Checkout, Payment \& Fulfilment & Revision-tracked \cid{Cart}, single-use \cid{Voucher}/\cid{VoucherRedemption}, atomic \cid{Orders} + \cid{AddressSnapshot}, 4-subtype \cid{Payment}, \cid{Carrier}, \cid{Shipment}, \cid{TrackingEvent}. \\
+M5 & After-Sales, Multimodal AI \& Audit & 14-day \cid{ReturnRequest}, physical \cid{Inspection}, 3-subtype \cid{ReturnRemedy}, \cid{RefundAllocation}, verified \cid{Review}, CLIP/Whisper \cid{SearchIndex}/\cid{ProductEmbedding}/\cid{EvaluationRun}, grounded RAG \cid{AdviceSession}/\cid{PolicyCitation}, \cid{OutboxCommand}, \cid{InboxEvent}, \cid{AuditEvent}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{longtable}{P{14mm}P{38mm}P{100mm}}
+\caption{Authoritative Enterprise Business Rules (BR01--BR15)}\label{tab:v6-br}\\
+\toprule
+\textbf{Rule} & \textbf{Invariant} & \textbf{Formal System Guarantee} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Rule} & \textbf{Invariant} & \textbf{Formal System Guarantee} \\
+\midrule
+\endhead
+BR01 & Idempotent Placement & Unique \cid{(CustomerID, RequestKey)} replays committed orders safely without double charging. \\
+BR02 & Quote Consent Hash & Server recomputes pricing and rejects mismatched \cid{quote\_hash} with HTTP 409 \cid{StaleQuoteError}. \\
+BR03 & Sorted SKU Locking & Inventory balances lock in ascending SKU order; \cid{Reserved <= OnHand} enforced in domain and SQL \cid{CHECK}. \\
+BR04 & 15-Minute Hold Expiry & Expired unpaid holds automatically release stock and transition \cid{Orders} to \cid{Expired}. \\
+BR05 & Voucher Eligibility & Single-use per customer via \cid{VoucherRedemption}, enforcing validity window, minimum subtotal, and usage cap. \\
+BR06 & Controlled Cancellation & Permitted only in \cid{PendingPayment} or \cid{Confirmed}; releases holds and enqueues refund outbox if paid. \\
+BR07 & Signed Webhooks & Payment and carrier webhooks require constant-time HMAC verification and \cid{InboxEvent} deduplication. \\
+BR08 & Late-Pay Compensation & Verified capture on an \cid{Expired} order never revives it; marks \cid{Compensated} and enqueues compensating refund. \\
+BR09 & 14-Day Return Window & Returns permitted only on \cid{Delivered} orders within 14 days of \cid{DeliveredAt}. \\
+BR10 & Physical Inspection & Only \cid{SaleableQty <= ReceivedQty} units restock \cid{OnHand}; damaged units log to \cid{Damaged} and \cid{StockMovement}. \\
+BR11 & Equal-Price Exchange & Exchange requires prior inspection, equal unit price, and atomic replacement reservation. \\
+BR12 & Net-Paid Refund Cap & Cumulative \cid{RefundRemedy} + \cid{RefundAllocation} never exceeds net paid \cid{Subtotal - DiscountTotal}. \\
+BR13 & Verified Reviews & Reviews require a \cid{Delivered} order owned by the customer, bound 1-to-1 to \cid{OrderLineID}. \\
+BR14 & Live-Eligible AI Search & Multimodal CLIP/PhoWhisper retrieval filters strictly against published products with active sellable SKUs. \\
+BR15 & Grounded Policy RAG & Policy answers cite approved \cid{PolicyDocument} entries via \cid{PolicyCitation} or flag human CS handoff. \\
+\bottomrule
+\end{longtable}
+
+\section{System Use Case Diagrams}
+Figures~\ref{fig:v6-uc-gen} and~\ref{fig:v6-uc-det} capture all actors, actor specialization (\texttt{Customer} $\to$ \texttt{Visitor}), operational use cases, and UML 2.5 \texttt{<<Include>>} / \texttt{<<Extend>>} relationships.
+
+\diagram{06-use-case-general}{Enterprise General Use Case Diagram covering all actors and 16 functional use-case groups.}{fig:v6-uc-gen}
+
+\diagram{07-use-case-customer-ai}{Detailed Customer Shopping \& Multimodal AI Discovery Use Case Diagram with UML 2.5 <<Include>> and <<Extend>> relationships.}{fig:v6-uc-det}

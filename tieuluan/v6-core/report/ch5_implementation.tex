@@ -1,0 +1,52 @@
+\chapter{Clean Python Reference Implementation}
+
+\section{Package Layout and Oral-Defense Code Map}
+To make every designed UML class, port, adapter, and business rule immediately inspectable during oral defense, the Core codebase under \texttt{v6-core/code/} mirrors the 5-layer Clean Architecture package hierarchy verbatim:
+\begin{itemize}[leftmargin=18pt]
+  \item \texttt{database/schema.sql} --- Auto-generated 42-table 3NF SQLite DDL matching Figure~\ref{fig:core-erd}.
+  \item \texttt{src/atelier/domain/} --- Pure L5b domain modules (\texttt{enums.py}, \texttt{value\_objects.py}, \texttt{identity.py}, \texttt{catalogue.py}, \texttt{inventory.py}, \texttt{commerce.py}, \texttt{payment\_fulfilment.py}, \texttt{aftersales\_ai.py}).
+  \item \texttt{src/atelier/application/dto/contracts.py} --- L5a immutable DTOs and Commands.
+  \item \texttt{src/atelier/application/port/} --- L3 abstract repository and gateway interfaces.
+  \item \texttt{src/atelier/application/service/} --- Six L2 application services (one file per service).
+  \item \texttt{src/atelier/infrastructure/adapter/} --- Concrete L4 SQLite, Stripe/VNPay, and CLIP/Whisper/RAG adapters.
+  \item \texttt{src/atelier/presentation/controller/controllers.py} --- Six thin L1 controllers.
+  \item \texttt{CODE\_MAP.md} --- One-page rapid lookup table mapping every UML class, layer column, and business rule BR01--BR15 to its exact source file and test function.
+\end{itemize}
+
+Table~\ref{tab:core-codemap} summarizes the 6-column diagram-to-code mapping.
+
+\begin{table}[H]
+\centering
+\caption{Diagram-to-Code Mapping Across the 6 Vertical Slices of V6 Core}\label{tab:core-codemap}
+\footnotesize
+\begin{tabularx}{\linewidth}{P{7mm}P{34mm}P{37mm}P{34mm}Y}
+\toprule
+\textbf{\#} & \textbf{L1 Controller} & \textbf{L2 Service} & \textbf{L3 Port} & \textbf{L4 Concrete Adapter} \\
+\midrule
+1 & \cid{AuthController} & \cid{AuthAccountService} & \cid{IAccountRepository} & \cid{SqlAccountRepository} \\
+2 & \cid{CatalogueController} & \cid{CatalogueMerchandisingService} & \cid{ICatalogueRepository} & \cid{SqlCatalogueRepository} \\
+3 & \cid{CheckoutController} & \cid{CheckoutOrderService} & \cid{ICartOrderRepository} + \cid{IUnitOfWork} & \cid{SqlCartOrderRepository} + \cid{SqlAlchemyUnitOfWork} \\
+4 & \cid{PaymentWebhookController} & \cid{PaymentReconciliationService} & \cid{IPaymentGateway} & \cid{StripePaymentAdapter} / \cid{VnPayGatewayAdapter} \\
+5 & \cid{AfterSalesController} & \cid{ReturnRemedyService} & \cid{ICartOrderRepository} + \cid{IPaymentGateway} & \cid{SqlCartOrderRepository} + \cid{StripePaymentAdapter} \\
+6 & \cid{AIAdvisorController} & \cid{AIDiscoveryAdviceService} & \cid{IMultimodalSearchEngine} & \cid{ClipWhisperAdapter} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Source-Derived Implementation Highlights}
+All code listings below are included directly from the tested Python source tree via \texttt{\textbackslash lstinputlisting}, ensuring 100\% fidelity between thesis text and executed code.
+
+\subsection{Pure Domain Invariants: \texttt{InventoryBalance} (L5b)}
+Listing~\ref{lst:core-inv} demonstrates how \texttt{InventoryBalance} encapsulates stock arithmetic (\texttt{available\_qty}, \texttt{reserve}, \texttt{release}, \texttt{consume}, \texttt{restock\_saleable}) with zero framework or SQL dependencies.
+
+\lstinputlisting[language=Python,firstline=21,lastline=68,caption={Pure Domain Class \texttt{InventoryBalance} enforcing BR03 stock invariants in \texttt{src/atelier/domain/inventory.py}.},label={lst:core-inv}]{../code/src/atelier/domain/inventory.py}
+
+\subsection{Atomic Checkout Orchestration: \texttt{CheckoutOrderService.place\_order\_atomic} (L2)}
+Listing~\ref{lst:core-checkout} shows the exact realization of Sequence Diagram Figure~\ref{fig:core-seq-chk}: BR01 idempotent replay check, BR02 server quote-hash consent check, BR03 deterministic sorted SKU lock order, proportional line-discount calculation, 15-minute stock holds, and Transactional Outbox queueing within one \texttt{IUnitOfWork} transaction.
+
+\lstinputlisting[language=Python,firstline=136,lastline=235,caption={Atomic checkout orchestration implementing BR01--BR05 in \texttt{src/atelier/application/service/checkout\_order\_service.py}.},label={lst:core-checkout}]{../code/src/atelier/application/service/checkout_order_service.py}
+
+\subsection{Late-Capture Payment Compensation: \texttt{PaymentReconciliationService} (L2)}
+Listing~\ref{lst:core-pay} demonstrates BR07 HMAC verification and BR08 non-revival compensation when a late capture webhook arrives for an already \texttt{Expired} order.
+
+\lstinputlisting[language=Python,firstline=24,lastline=76,caption={Signed webhook reconciliation and late-capture compensation (BR07--BR08) in \texttt{src/atelier/application/service/payment\_reconciliation\_service.py}.},label={lst:core-pay}]{../code/src/atelier/application/service/payment_reconciliation_service.py}

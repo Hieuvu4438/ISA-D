@@ -1,0 +1,41 @@
+\chapter{Object-Oriented, Layered and System Architecture Design}
+
+\section{Core Design Class Diagram}
+The Core Design Class Diagram (Figure~\ref{fig:core-design}, 51 classifiers) refines the Analysis Class Diagram into implementation-ready object contracts:
+\begin{itemize}[leftmargin=18pt]
+  \item Every persistent entity carries explicit UML visibility (\texttt{-}, \texttt{+}), fully typed attributes and method parameter/return signatures, and the \texttt{<<ORM Persistable>>} stereotype matching the 42-table ERD.
+  \item Monetary arithmetic is encapsulated in the immutable \texttt{<<valueObject>>} \texttt{Money} class to eliminate floating-point rounding defects and cross-currency bugs.
+  \item Technical boundary classes (\texttt{SessionToken}, \texttt{OutboxCommand}) and external integration ports (\texttt{<<interface>>} \texttt{IPaymentGateway} realized by \texttt{StripePaymentAdapter} and \texttt{VnPayGatewayAdapter}; \texttt{<<interface>>} \texttt{IMultimodalEncoder} realized by \texttt{ClipWhisperAdapter}) apply the \textbf{Dependency Inversion Principle (DIP)}.
+\end{itemize}
+
+\platediagram{core-02-design-class-diagram}{Core Design Class Diagram (51 classifiers: ORM Persistable entities, Money VO, Port Interfaces, Concrete Adapters).}{fig:core-design}
+
+\section{5-Layer Clean / Hexagonal Architecture}
+Figure~\ref{fig:core-layers} organizes the entire Core implementation into \textbf{6 aligned vertical functional slices} (Auth, Catalogue, Checkout/Cart, Payment, After-Sales/Return, and AI Discovery) spanning \textbf{5 strictly layered packages}:
+\begin{enumerate}[leftmargin=18pt]
+  \item \textbf{L1 \texttt{presentation.controller}:} Six thin controllers (\texttt{AuthController}, \texttt{CatalogueController}, \texttt{CheckoutController}, \texttt{PaymentWebhookController}, \texttt{AfterSalesController}, \texttt{AIAdvisorController}) handling request translation and invoking L2 services only.
+  \item \textbf{L2 \texttt{application.service}:} Six application services orchestrating transactions, RBAC authorization, and business rules BR01--BR15 through L3 ports.
+  \item \textbf{L3 \texttt{application.port}:} Six abstract interfaces (\texttt{IAccountRepository}, \texttt{ICatalogueRepository}, \texttt{ICartOrderRepository}, \texttt{IUnitOfWork}, \texttt{IPaymentGateway}, \texttt{IMultimodalSearchEngine}).
+  \item \textbf{L4 \texttt{infrastructure.adapter}:} Six concrete adapters (\texttt{SqlAccountRepository}, \texttt{SqlCatalogueRepository}, \texttt{SqlCartOrderRepository}, \texttt{SqlAlchemyUnitOfWork}, \texttt{StripeVnPayAdapter}, \texttt{ClipWhisperAdapter}) realizing L3 interfaces via UML \texttt{Realization} arrows pointing upward.
+  \item \textbf{L5a \texttt{application.dto} \& L5b \texttt{domain}:} Immutable runtime DTOs/Commands and the pure Domain Core with \textbf{zero outgoing layer dependencies}.
+\end{enumerate}
+
+\platediagram{core-04-layer-diagram}{Core 5-Layer Clean / Hexagonal Architecture Diagram (6 aligned columns, strict downward dependencies \& Dependency Inversion).}{fig:core-layers}
+
+\section{Runtime Sequence Diagrams}
+Figures~\ref{fig:core-seq-chk}--\ref{fig:core-seq-ai} verify that every runtime interaction strictly traverses the designed layers (\texttt{Controller} $\to$ \texttt{Service} $\to$ \texttt{Port} $\to$ \texttt{UnitOfWork}) without bypassing encapsulation.
+
+\diagram{11-sequence-checkout}{Sequence Diagram: UC04 Checkout \& Atomic Order Placement showing OPT idempotency check and LOOP sorted-SKU reservation.}{fig:core-seq-chk}
+
+\diagram{12-sequence-payment-webhook}{Sequence Diagram: UC05 Verified Payment Webhook Reconciliation and ALT Late-Capture Compensation (BR07--BR08).}{fig:core-seq-pay}
+
+\diagram{13-sequence-return-refund}{Sequence Diagram: UC13--UC14 Return Physical Inspection and ALT Equal-Price Exchange vs.\ Capped Refund (BR10--BR12).}{fig:core-seq-ret}
+
+\diagram{14-sequence-ai-discovery}{Sequence Diagram: UC19--UC21 Multimodal AI Search (OPT Voice/Image encoding + Live SKU Filtering) and Grounded RAG Advice (BR14--BR15).}{fig:core-seq-ai}
+
+\section{Component and Deployment Architecture}
+Figures~\ref{fig:core-comp} and~\ref{fig:core-deploy} specify the deployable runtime components and physical infrastructure nodes, separating synchronous storefront/API request processing from asynchronous Outbox/Inbox worker execution and encrypted database WAL backups.
+
+\diagram{15-component-diagram}{Component Architecture Diagram illustrating modular runtime units and dependency interfaces.}{fig:core-comp}
+
+\diagram{16-deployment-diagram}{Deployment Topology Diagram showing TLS termination, application/worker isolation, database node, backup vault, and signed webhook ingress.}{fig:core-deploy}

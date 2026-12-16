@@ -1,0 +1,74 @@
+\chapter{Domain Context, Requirements and Use Case Specification}
+
+\section{Business Problem and System Scope}
+Atelier Fashion is a direct-to-consumer fashion retailer offering ready-to-wear apparel garments, footwear, and leather accessories across multiple sizes, colours, and seasonal collections. Operational audits of legacy spreadsheet-driven retail workflows reveal four recurring systemic failure modes:
+\begin{enumerate}[leftmargin=18pt]
+  \item \textbf{Variant Overselling under Concurrency:} Uncoordinated checkout writes allow simultaneous customers to reserve the last unit of a high-demand SKU, causing stockouts and manual cancellations.
+  \item \textbf{Financial and State Drift:} Unverified or duplicated payment callbacks, combined with late payment captures arriving after a checkout hold expires, corrupt order revenue ledgers.
+  \item \textbf{Opaque After-Sales Inventory Accounting:} Returns credited before physical warehouse inspection mix damaged garments back into sellable stock or permit cumulative refunds exceeding net paid amounts after voucher discounts.
+  \item \textbf{Disconnected Discovery and Support:} Unfiltered text search recommends out-of-stock or unpublished SKUs, while ungrounded chat assistants hallucinate return and shipping rules.
+\end{enumerate}
+
+The \textbf{V6 Core Thesis Edition} addresses all four failure modes within a focused, complete system boundary (42 relational tables, 6 vertical architectural slices, and 16 native UML/ERD diagrams). Figure~\ref{fig:core-context} defines the system boundary and its six external actor groups.
+
+\diagram{05-context-diagram}{System Context Diagram defining the Atelier Fashion system boundary and external actor interactions.}{fig:core-context}
+
+\section{Stakeholders and Functional Requirements}
+Ten actor roles interact with the system across shopping, merchandising, warehouse operations, customer service, finance, management, system administration, and external payment/shipping/AI providers. Table~\ref{tab:core-fr} summarizes the core functional requirements grouped by domain module.
+
+\begin{table}[H]
+\centering
+\caption{Core Functional Requirements Grouped by Subsystem Module}\label{tab:core-fr}
+\small
+\begin{tabularx}{\linewidth}{P{18mm}P{34mm}Y}
+\toprule
+\textbf{ID} & \textbf{Module} & \textbf{Functional Specification} \\
+\midrule
+FR01--FR02 & Identity \& Access & Customer registration, salted PBKDF2 login, optional TOTP MFA, CSRF-protected sessions, RBAC for Staff/Admin, and multi-address management. \\
+FR03--FR05 & Fashion Catalogue & Hierarchical categories, seasonal collections, region-standardized size charts, polymorphic products (Apparel, Footwear, Accessory), and sellable SKU variants. \\
+FR06--FR08 & Cart, Voucher \& Checkout & Revision-tracked variant carts, single-use promotional vouchers, server-computed cryptographic checkout quotes, and atomic idempotent order placement. \\
+FR09--FR11 & Inventory \& Holds & Multi-warehouse stock balances (\cid{OnHand}, \cid{Reserved}, \cid{Damaged}), deterministic sorted-SKU locking, and 15-minute checkout reservation holds with automatic expiry. \\
+FR12--FR14 & Payment \& Fulfilment & Polymorphic payments (Card, E-Wallet, COD), HMAC-signed webhook verification, late-capture compensation, packing, shipment tracking, and delivery confirmation. \\
+FR15--FR18 & After-Sales \& Reviews & 14-day post-delivery return requests, warehouse physical inspection separating saleable vs.\ damaged units, equal-price SKU exchange, net-capped refunds, and verified-buyer reviews. \\
+FR19--FR21 & Multimodal AI \& RAG & Text/Voice (PhoWhisper)/Image (CLIP) hybrid search strictly filtered to live eligible SKUs, plus grounded store-policy Q\&A with citations and human support handoff. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Non-Functional Requirements and Business Rules (BR01--BR15)}
+Non-functional constraints enforce ACID serializability for stock reservations (NFR01), zero-trust HMAC webhook verification (NFR02), strict 5-layer Clean Architecture dependency boundaries verified statically via AST checks (NFR03), and full 3NF database integrity with foreign keys and \texttt{CHECK} constraints enabled (NFR04). Table~\ref{tab:core-br} codifies the fifteen authoritative business rules enforced end-to-end across UML models, database DDL, and Python services.
+
+\begin{longtable}{P{14mm}P{40mm}P{98mm}}
+\caption{Authoritative Business Rules (BR01--BR15) Enforced in V6 Core}\label{tab:core-br}\\
+\toprule
+\textbf{Rule} & \textbf{Invariant Name} & \textbf{Formal Enforcement Specification} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Rule} & \textbf{Invariant Name} & \textbf{Formal Enforcement Specification} \\
+\midrule
+\endhead
+BR01 & Idempotent Placement & Repeated order submission with the same \cid{(CustomerID, RequestKey)} replays the original committed order without duplicate charges or holds. \\
+BR02 & Quote Consent Hash & \cid{placeOrderAtomic()} recomputes server pricing and rejects submissions whose \cid{quote\_hash} diverges from the current cart revision (\cid{StaleQuoteError} / HTTP 409). \\
+BR03 & Sorted SKU Lock & Inventory balances are locked in ascending lexicographical \cid{SKU} order to prevent deadlocks; \cid{Reserved <= OnHand} is enforced in both Domain and SQLite \cid{CHECK}. \\
+BR04 & 15-Minute Hold Expiry & Unpaid orders expire after 15 minutes; \cid{expireUnpaidHolds()} releases active reservations back to available stock and moves the order to \cid{Expired}. \\
+BR05 & Voucher Integrity & Vouchers validate validity dates, minimum subtotal, global usage limit, and one redemption per customer via \cid{VoucherRedemption}. \\
+BR06 & Controlled Cancellation & Orders may be cancelled only in \cid{PendingPayment} or \cid{Confirmed}; active holds are released and confirmed orders enqueue an asynchronous refund command. \\
+BR07 & Signed Webhooks & Payment webhooks must pass constant-time HMAC signature verification before mutating any order or payment state. \\
+BR08 & Late-Pay Compensation & A verified capture arriving for an already \cid{Expired} or \cid{Cancelled} order NEVER revives the order; it marks payment \cid{Compensated} and enqueues a compensating refund. \\
+BR09 & 14-Day Return Window & Return requests are accepted only for \cid{Delivered} orders submitted within 14 days of \cid{DeliveredAt}. \\
+BR10 & Physical Inspection & Only physically inspected \cid{SaleableQty <= ReceivedQty} units are restocked to \cid{OnHand}; non-saleable units are recorded in \cid{Damaged}. \\
+BR11 & Equal-Price Exchange & Exchange remedies require prior inspection, equal unit price to the returned SKU, and live atomic stock reservation. \\
+BR12 & Net-Paid Refund Cap & Cumulative refunds on an order must never exceed \cid{Subtotal - DiscountTotal}, accounting for proportional voucher discounts. \\
+BR13 & Verified-Buyer Reviews & Reviews require a \cid{Delivered} order owned by the reviewer and are bound 1-to-1 to an \cid{OrderLineID}. \\
+BR14 & Live-Eligible AI Search & Multimodal AI retrieval filters candidates strictly against published products with active sellable SKUs. \\
+BR15 & Grounded Policy RAG & Policy advice must cite approved \cid{PolicyDocument} records; out-of-scope questions trigger \cid{handoff\_required = True}. \\
+\bottomrule
+\end{longtable}
+
+\section{Use Case Specification}
+Figure~\ref{fig:core-uc-gen} depicts the system-wide General Use Case Diagram covering all actors (with \texttt{Customer} specializing \texttt{Visitor}) and operational flows. Figure~\ref{fig:core-uc-det} refines the primary customer shopping and AI discovery flows, explicitly demonstrating UML 2.5 \texttt{<<Include>>} (mandatory sub-flows from base to included use case) and \texttt{<<Extend>>} (optional extensions pointing from extending use case to base extension points).
+
+\diagram{06-use-case-general}{General Use Case Diagram showing all actors, actor generalization, and 16 core use-case groups.}{fig:core-uc-gen}
+
+\diagram{07-use-case-customer-ai}{Detailed Customer Shopping \& AI Discovery Use Case Diagram illustrating UML 2.5 <<Include>> and <<Extend>> semantics.}{fig:core-uc-det}

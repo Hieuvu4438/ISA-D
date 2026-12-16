@@ -1,0 +1,21 @@
+\chapter{Behavioral Modeling and Unified Enterprise Analysis Class Model}
+
+\section{Cross-Functional Activity and State Modeling}
+Figures~\ref{fig:v6-act-chk} and~\ref{fig:v6-act-ret} formalize the two highest-risk business processes across organizational swimlanes: atomic checkout reservation (UC04) and physical return inspection with remedy execution (UC08, UC13--UC14). Figure~\ref{fig:v6-state} specifies the deterministic Order Fulfilment finite state machine including optimistic version locking and terminal exception states.
+
+\diagram{08-activity-checkout}{Swimlane Activity Diagram: Checkout Quote Consent, Sorted-SKU Locking, and Payment Capture.}{fig:v6-act-chk}
+
+\diagram{09-activity-return-remedy}{Swimlane Activity Diagram: Return Eligibility, Warehouse Physical Inspection, Exchange, and Refund.}{fig:v6-act-ret}
+
+\diagram{10-state-order-payment}{UML State Machine Diagram: Order Fulfilment Lifecycle with guard invariants and stock transitions.}{fig:v6-state}
+
+\section{Unified Enterprise Analysis Class Diagram (63 Classifiers)}
+In accordance with the academic requirement for a single comprehensive whole-system conceptual model, Figure~\ref{fig:v6-analysis} (rendered as a full-page vector A3 plate) integrates all five enterprise modules into one unified, zero-overlap \textbf{63-classifier Analysis Class Diagram} (57 domain classes + 6 enumerations, 68 typed relationships). It systematically showcases every canonical UML 2.5 structural modeling feature:
+\begin{itemize}[leftmargin=18pt]
+  \item \textbf{Four Complete Generalization Trees:} Abstract \texttt{Account} (3 concrete roles), abstract \texttt{Product} (3 fashion categories), abstract \texttt{Payment} (4 settlement channels including \texttt{BankTransferPayment}), and abstract \texttt{ReturnRemedy} (3 remedies including \texttt{StoreCreditRemedy}).
+  \item \textbf{Three Association Classes:} \texttt{InventoryBalance} (\texttt{ProductVariant} $\times$ \texttt{Warehouse}), \texttt{VoucherRedemption} (\texttt{Customer} $\times$ \texttt{Voucher}), and \texttt{PolicyCitation} (\texttt{AdviceSession} $\times$ \texttt{PolicyDocument}).
+  \item \textbf{Explicit Composition vs.\ Aggregation:} Strong lifecycle composition (\texttt{Order} $\blacklozenge\to$ \texttt{OrderLine}, \texttt{AddressSnapshot}; \texttt{PurchaseOrder} $\blacklozenge\to$ \texttt{PurchaseOrderLine}; \texttt{LoyaltyAccount} $\blacklozenge\to$ \texttt{LoyaltyTransaction}) contrasted with shared aggregation (\texttt{Collection} $\lozenge\to$ \texttt{Product}, \texttt{Lookbook} $\lozenge\to$ \texttt{ProductVariant}, \texttt{Wishlist} $\lozenge\to$ \texttt{ProductVariant}).
+  \item \textbf{Six Domain Enumerations:} \texttt{OrderStatus}, \texttt{PaymentStatus}, \texttt{ReturnStatus}, \texttt{StaffRole}, \texttt{ShipmentStatus}, and \texttt{LoyaltyTier}.
+\end{itemize}
+
+\platediagram{01-analysis-class-diagram}{Unified Enterprise Analysis Class Diagram (63 classifiers, 68 relationships, 4 inheritance trees, 3 association classes).}{fig:v6-analysis}

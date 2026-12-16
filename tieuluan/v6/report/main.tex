@@ -1,0 +1,163 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{graphicx,booktabs,longtable,tabularx,array,xcolor}
+\usepackage{amsmath,amssymb,enumitem,float,pdflscape}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption,listings,pdfpages,seqsplit}
+\newcommand{\cid}[1]{{\ttfamily\scriptsize\seqsplit{#1}}}
+\sloppy
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\definecolor{codebg}{RGB}{248,250,252}
+\definecolor{codeframe}{RGB}{203,213,225}
+\definecolor{codekw}{RGB}{15,76,129}
+\definecolor{codecmt}{RGB}{100,116,139}
+\definecolor{codestr}{RGB}{14,116,144}
+
+\lstset{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries\color{codekw},
+  commentstyle=\itshape\color{codecmt},
+  stringstyle=\color{codestr},
+  numbers=left,
+  numberstyle=\tiny\color{codecmt},
+  numbersep=6pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  tabsize=4,
+  xleftmargin=12pt,
+  framexleftmargin=10pt,
+  aboveskip=8pt,
+  belowskip=8pt,
+  extendedchars=true,
+  literate={\u2014}{{---}}1 {—}{{---}}1 {–}{{--}}1
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Atelier Fashion -- V6 Enterprise}
+\fancyhead[R]{\small Systems Analysis and Design}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{16pt}
+
+\newcommand{\diagram}[3]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{../diagrams/#1.png}
+    \caption{#2}\label{#3}
+  \end{figure}
+}
+
+\newcommand{\platediagram}[3]{%
+  \clearpage
+  \refstepcounter{figure}\label{#3}%
+  \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}#2}%
+  \includepdf[pages=1,fitpaper=true,pagecommand={%
+    \thispagestyle{empty}%
+    \begin{tikzpicture}[remember picture,overlay]
+      \node[anchor=south west,font=\small\bfseries] at ([xshift=12mm,yshift=6mm]current page.south west){Figure \thefigure: #2};
+      \node[anchor=south east,font=\small] at ([xshift=-12mm,yshift=6mm]current page.south east){\thepage};
+    \end{tikzpicture}%
+  }]{plates/#1.pdf}%
+}
+
+\begin{document}
+\hypersetup{
+  pdftitle={Atelier Fashion Ecommerce -- V6 Enterprise Full Edition},
+  pdfauthor={Vu Dinh Hieu -- B23DCCE036},
+  pdfsubject={Information System Analysis and Design}
+}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=1.2pt] ([xshift=12mm,yshift=-12mm]current page.north west) rectangle ([xshift=-12mm,yshift=12mm]current page.south east);
+  \draw[line width=.4pt] ([xshift=14mm,yshift=-14mm]current page.north west) rectangle ([xshift=-14mm,yshift=14mm]current page.south east);
+  \foreach \corner/\dx/\dy in {north west/1/-1,north east/-1/-1,south west/1/1,south east/-1/1}{
+    \draw[line width=.7pt] ([xshift=\dx*17mm,yshift=\dy*17mm]current page.\corner) -- ++(\dx*10mm,0) -- ++(0,\dy*2mm);
+    \draw[line width=.7pt] ([xshift=\dx*17mm,yshift=\dy*17mm]current page.\corner) -- ++(0,\dy*10mm) -- ++(\dx*2mm,0);
+  }
+\end{tikzpicture}
+\centering
+{\large\bfseries POSTS AND TELECOMMUNICATIONS\par INSTITUTE OF TECHNOLOGY\par}
+\vspace{3mm}
+{\large PTIT\par}
+\vspace{4mm}
+\rule{25mm}{.4pt}\quad $\diamond$\quad\rule{25mm}{.4pt}\par
+\vspace{6mm}
+\includegraphics[height=36mm]{assets/ptit-logo.jpg}\par
+\vspace{6mm}
+{\large\bfseries INFORMATION SYSTEM ANALYSIS\par AND DESIGN\par}
+\vspace{4mm}
+{\Large\bfseries COURSE REPORT -- VERSION 6 (ENTERPRISE FULL EDITION)\par}
+\vspace{5mm}
+{\huge\bfseries ATELIER FASHION\par}
+\vspace{2mm}
+{\LARGE\bfseries Enterprise Ecommerce Information System\par}
+\vspace{4mm}
+{\normalsize Unified Whole-System Modeling, 5-Module Decomposition (36 Native Diagrams),\par 67-Table 3NF Data Architecture, and 11-Column Clean Python Implementation\par}
+\vspace{8mm}
+\begin{tabular}{@{}ll@{}}
+\textbf{Lecturer / Giang vien:} & Tran Dinh Que\\[2.5mm]
+\textbf{Student / Sinh vien:} & Vu Dinh Hieu\\[2.5mm]
+\textbf{Student ID / MSV:} & B23DCCE036\\[2.5mm]
+\textbf{Class / Group:} & 03 / 02
+\end{tabular}\par
+\vfill
+{\large\bfseries Hanoi, 2026\par}
+\vspace{6mm}
+\end{titlepage}
+
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+
+\chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
+Modern omni-channel fashion retail demands end-to-end architectural coherence spanning identity and loyalty engagement, seasonal lookbook merchandising, multi-warehouse procurement and stock reservations, idempotent checkout and multi-provider payment reconciliation, signed carrier logistics, physical return inspection and multi-channel remedies, multimodal AI discovery, and governance auditability. This report documents the \textbf{Version 6 Enterprise Full Edition} of the \emph{Atelier Fashion Ecommerce Information System}.
+
+The specification encompasses \textbf{36 native Visual Paradigm diagrams} authored in \texttt{AtelierFashion\_V6.vpp} using standard Visual Paradigm UML/ERD notation and zero-overlap orthogonal routing: four unified whole-system vector A3 plates (63-classifier Analysis Class Diagram, 77-classifier Design Class Diagram, 67-table 3NF Physical Data Model ERD with 79 foreign keys, and 92-class 11-column $\times$ 5-layer Clean/Hexagonal Architecture Diagram), twelve behavioral and system architecture diagrams (System Context, General and Detailed Use Cases, Swimlane Activities, Order Lifecycle State Machine, four Runtime Sequence Diagrams, Component and Deployment Topologies), and twenty modular subsystem decomposition plates partitioning the enterprise into five cohesive bounded contexts (\texttt{M1}--\texttt{M5} $\times$ 4 synchronized architectural views).
+
+A self-contained, production-structured Python 3 reference implementation (\texttt{v6/code/}) realizes all eleven vertical architectural slices directly against the 67-table SQLite 3NF DDL (\texttt{database/schema.sql}) with \texttt{PRAGMA foreign\_keys = ON}. Automated verification confirms 10/10 passing tests covering static AST Clean Architecture boundary proofs, 67-table schema validation, domain invariants, and an end-to-end enterprise lifecycle spanning procurement POs, wishlist, atomic checkout, signed payment and carrier webhooks with Inbox deduplication, loyalty tier upgrades, support ticketing, and outbox batch dispatch.
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+\input{ch1_requirements}
+\input{ch2_analysis}
+\input{ch3_datamodel}
+\input{ch4_design}
+\input{ch5_modular_decomposition}
+\input{ch6_implementation_validation}
+
+\renewcommand{\bibname}{References}
+\begin{thebibliography}{99}
+\phantomsection\addcontentsline{toc}{chapter}{References}
+\bibitem{uml} Object Management Group. \emph{Unified Modeling Language (OMG UML), Version 2.5.1}. 2017.
+\bibitem{martin} Robert C. Martin. \emph{Clean Architecture: A Craftsman's Guide to Software Structure and Design}. Prentice Hall, 2017.
+\bibitem{evans} Eric Evans. \emph{Domain-Driven Design: Tackling Complexity in the Heart of Software}. Addison-Wesley, 2003.
+\bibitem{fowler} Martin Fowler. \emph{Patterns of Enterprise Application Architecture}. Addison-Wesley, 2002.
+\bibitem{shopify} Shopify Engineering. \emph{ProductVariant \& InventoryItem GraphQL Admin API}. 2026.
+\bibitem{stripe} Stripe Documentation. \emph{Payment Intents, Signed Webhooks, and Idempotent Requests}. 2026.
+\bibitem{clip} A. Radford et al. \emph{Learning Transferable Visual Models From Natural Language Supervision (CLIP)}. ICML 2021.
+\bibitem{phowhisper} VinAI Research. \emph{PhoWhisper: Automatic Speech Recognition for Vietnamese}. 2024.
+\bibitem{owasp} OWASP Foundation. \emph{Application Security Verification Standard (ASVS)}. 2025.
+\end{thebibliography}
+\end{document}

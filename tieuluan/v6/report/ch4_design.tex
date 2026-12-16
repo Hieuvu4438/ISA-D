@@ -1,0 +1,27 @@
+\chapter{Unified Enterprise Design, Layered Architecture and Runtime Models}
+
+\section{Unified Enterprise Design Class Diagram (77 Classifiers)}
+Figure~\ref{fig:v6-design} (full vector A3 plate) elevates the 63-classifier analysis model to a \textbf{77-classifier typed Design Class Diagram}, adding full visibility/type signatures, \texttt{<<ORM Persistable>>} persistence stereotypes, the immutable \texttt{<<valueObject>>} \texttt{Money}, technical reliability entities (\texttt{SessionToken}, \texttt{OutboxCommand}, \texttt{InboxEvent}, \texttt{AuditEvent}), and five \texttt{<<interface>>} external integration ports realized by seven concrete provider adapters (\texttt{StripePaymentAdapter}, \texttt{VnPayGatewayAdapter}, \texttt{GhnCarrierAdapter}, \texttt{ClipWhisperAdapter}, \texttt{SmtpPushNotifier}, etc.).
+
+\platediagram{02-design-class-diagram}{Unified Enterprise Design Class Diagram (77 classifiers, 84 relationships, typed signatures, Ports \& Concrete Adapters).}{fig:v6-design}
+
+\section{Unified 11-Column $\times$ 5-Layer Clean / Hexagonal Architecture (92 Classes)}
+Figure~\ref{fig:v6-layers} organizes the entire enterprise software system into \textbf{92 classes across 6 \texttt{<<layer>>} packages} aligned cleanly along \textbf{11 vertical functional columns}:
+(1) Auth/Account, (2) Catalogue/Merchandising, (3) Cart/Pricing, (4) Checkout/Order, (5) Payment Reconciliation, (6) Inventory/Procurement, (7) Fulfilment/Carrier, (8) After-Sales/Returns, (9) Loyalty/Support Engagement, (10) Multimodal AI Discovery/Advice, and (11) Outbox/Inbox/Admin Reporting. Strict downward dependencies and upward L4 $\dashrightarrow\triangleright$ L3 realizations enforce Robert C.\ Martin's Dependency Rule throughout the codebase.
+
+\platediagram{04-layer-diagram}{Unified Enterprise 5-Layer Clean / Hexagonal Architecture Diagram (92 classes across 6 <<layer>> packages, 11 aligned columns).}{fig:v6-layers}
+
+\section{Runtime Sequence, Component and Deployment Diagrams}
+Figures~\ref{fig:v6-seq-chk}--\ref{fig:v6-deploy} trace critical runtime interactions across the layered contracts and define the deployable components and physical network topology.
+
+\diagram{11-sequence-checkout}{Sequence Diagram: UC04 Checkout \& Atomic Order Placement (OPT idempotency + LOOP sorted-SKU lock).}{fig:v6-seq-chk}
+
+\diagram{12-sequence-payment-webhook}{Sequence Diagram: UC05 Signed Payment Webhook Reconciliation and ALT Late-Capture Compensation.}{fig:v6-seq-pay}
+
+\diagram{13-sequence-return-refund}{Sequence Diagram: UC13--UC14 Warehouse Inspection and ALT Equal-Price Exchange vs.\ Capped Refund.}{fig:v6-seq-ret}
+
+\diagram{14-sequence-ai-discovery}{Sequence Diagram: UC19--UC21 Multimodal AI Search and Grounded Policy Advice (RAG).}{fig:v6-seq-ai}
+
+\diagram{15-component-diagram}{Enterprise Component Architecture Diagram detailing runtime boundaries and gateway ports.}{fig:v6-comp}
+
+\diagram{16-deployment-diagram}{Enterprise Deployment Topology Diagram with TLS edge proxy, worker isolation, WAL vault, and signed webhook ingress.}{fig:v6-deploy}

@@ -1,0 +1,30 @@
+\chapter{Behavioral Workflow and Domain Analysis Modeling}
+
+\section{Cross-Functional Activity Workflows}
+Activity diagrams partition operational responsibilities across customer, internal staff, system services, and external payment gateways using native vertical swimlanes.
+
+\subsection{Checkout and Atomic Stock Reservation (UC04)}
+Figure~\ref{fig:core-act-chk} models the two-phase quote-and-place protocol. After the customer reviews the server-computed quote and confirms consent, the system validates the quote hash (\texttt{[quote valid]} vs.\ \texttt{[stale quote]}), locks inventory rows in deterministic sorted SKU order, verifies availability (\texttt{[all SKUs available]} vs.\ \texttt{[short stock]}), and commits \texttt{Order}, \texttt{OrderLine}, 15-minute \texttt{StockReservation}, and \texttt{OutboxCommand} records inside a single ACID transaction before initiating hosted payment.
+
+\diagram{08-activity-checkout}{Swimlane Activity Diagram for Checkout, Quote Consent Validation, and Atomic Stock Reservation (BR01--BR07).}{fig:core-act-chk}
+
+\subsection{Return Inspection, Exchange Allocation and Refund Execution (UC08, UC13--UC14)}
+Figure~\ref{fig:core-act-ret} traces post-delivery after-sales across four organizational roles: Customer, Customer Service, Warehouse Staff, and Finance Staff. Crucially, no stock restoration, exchange reservation, or monetary refund can occur until Warehouse Staff physically inspect the returned parcel and separate saleable units from damaged units (BR10).
+
+\diagram{09-activity-return-remedy}{Swimlane Activity Diagram for Return Eligibility, Warehouse Inspection, Equal-Price Exchange, and Refund Allocation (BR09--BR12).}{fig:core-act-ret}
+
+\section{Order Fulfilment State Machine}
+Figure~\ref{fig:core-state} formalizes the exact finite state machine governing \texttt{Order.status}. Terminal and exception states (\texttt{Cancelled}, \texttt{Expired}, \texttt{DeliveryFailed}) are explicitly separated from the happy-path fulfilment chain (\texttt{PendingPayment} $\to$ \texttt{Confirmed} $\to$ \texttt{Packing} $\to$ \texttt{Shipped} $\to$ \texttt{Delivered} $\to$ Final). Optimistic concurrency (\texttt{version} lock) guards the \texttt{Confirmed} $\to$ \texttt{Packing} boundary so simultaneous customer cancellation and warehouse packing cannot collide.
+
+\diagram{10-state-order-payment}{UML State Machine Diagram for the Order Fulfilment Lifecycle with guard conditions and stock actions.}{fig:core-state}
+
+\section{Core Analysis Class Diagram}
+The Core Analysis Class Diagram (Figure~\ref{fig:core-analysis}, rendered on the following full vector A3 plate) captures the conceptual domain model using \textbf{43 classifiers} (39 domain classes + 4 enumerations) without premature implementation details (no SQL types, no adapter classes, no framework noise). It demonstrates every essential UML 2.5 structural construct required by information systems analysis theory:
+\begin{itemize}[leftmargin=18pt]
+  \item \textbf{Four Disjoint Generalization Hierarchies:} Abstract \texttt{Account} $\to$ \{\texttt{Customer}, \texttt{StaffMember}, \texttt{Administrator}\}; abstract \texttt{Product} $\to$ \{\texttt{ApparelGarment}, \texttt{FootwearItem}, \texttt{FashionAccessory}\}; abstract \texttt{Payment} $\to$ \{\texttt{CardPayment}, \texttt{EWalletPayment}, \texttt{CashOnDelivery}\}; and abstract \texttt{ReturnRemedy} $\to$ \{\texttt{RefundRemedy}, \texttt{ExchangeRemedy}\}.
+  \item \textbf{Two Association Classes:} \texttt{InventoryBalance} (attributing the many-to-many link between \texttt{ProductVariant} and \texttt{Warehouse} with \texttt{onHand}, \texttt{reserved}, \texttt{damaged}, and \texttt{reorderPoint}) and \texttt{VoucherRedemption} (capturing the redemption timestamp and applied discount between \texttt{Customer} and \texttt{Voucher}).
+  \item \textbf{Composition vs.\ Aggregation:} Strong lifecycle ownership (filled diamond) binds \texttt{Order} $\blacklozenge\to$ \texttt{OrderLine}, \texttt{Order} $\blacklozenge\to$ \texttt{AddressSnapshot}, \texttt{Cart} $\blacklozenge\to$ \texttt{CartLine}, \texttt{SizeChart} $\blacklozenge\to$ \texttt{SizeMeasurement}, \texttt{Shipment} $\blacklozenge\to$ \texttt{TrackingEvent}, and \texttt{ReturnRequest} $\blacklozenge\to$ \texttt{ReturnLine}. Shared lifecycle grouping (hollow diamond) links \texttt{Collection} $\lozenge\to$ \texttt{Product}.
+  \item \textbf{Recursive Self-Association:} \texttt{Category} models arbitrary multi-level fashion taxonomy (\texttt{parent 0..1} $\to$ \texttt{subcategories 0..*}).
+\end{itemize}
+
+\platediagram{core-01-analysis-class-diagram}{Core Analysis Class Diagram (43 classifiers, 4 inheritance trees, 2 association classes, orthogonal routing).}{fig:core-analysis}

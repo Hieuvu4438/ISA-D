@@ -1,0 +1,43 @@
+\chapter{Modular Subsystem Decomposition (M1--M5 $\times$ 4 Architectural Views)}
+
+While the four unified whole-system plates in Chapters~2--4 satisfy the holistic architectural perspective, large-scale enterprise systems benefit from bounded-context decomposition for parallel team ownership, focused code reviews, and targeted oral defense inspection. Starting from the exact unified model in \texttt{AtelierFashion\_V6.vpp}, the system is partitioned into five cohesive functional modules (\textbf{M1--M5}), each rendered across all four synchronized native Visual Paradigm views (\textbf{Analysis}, \textbf{Design}, \textbf{Physical 3NF ERD}, and \textbf{5-Layer Slice}) for a total of \textbf{20 modular vector A3 plates}.
+
+\section{Module M1: Identity, Security and Customer Engagement}
+Covers \texttt{Account} generalization (\texttt{Customer}, \texttt{StaffMember}, \texttt{Administrator}), \texttt{SessionToken}, \texttt{Address}, \texttt{BodyProfile}, \texttt{LoyaltyAccount}/\texttt{LoyaltyTransaction}, \texttt{Wishlist}, \texttt{Notification}, and \texttt{SupportTicket}.
+
+\platediagram{m1-01-analysis-identity}{Module M1 (Identity \& Engagement) --- Analysis Class View.}{fig:m1-01}
+\platediagram{m1-02-design-identity}{Module M1 (Identity \& Engagement) --- Design Class View.}{fig:m1-02}
+\platediagram{m1-03-erd-identity}{Module M1 (Identity \& Engagement) --- Physical 3NF ERD View.}{fig:m1-03}
+\platediagram{m1-04-layers-identity}{Module M1 (Identity \& Engagement) --- 5-Layer Architecture Slice.}{fig:m1-04}
+
+\section{Module M2: Fashion Catalogue, Sizing and Merchandising}
+Covers recursive \texttt{Category}, \texttt{Collection}, \texttt{Lookbook}, \texttt{ProductMedia}, \texttt{SizeChart}/\texttt{SizeMeasurement}, polymorphic \texttt{Product} (\texttt{ApparelGarment}, \texttt{FootwearItem}, \texttt{FashionAccessory}), and \texttt{ProductVariant}.
+
+\platediagram{m2-01-analysis-catalogue}{Module M2 (Fashion Catalogue) --- Analysis Class View.}{fig:m2-01}
+\platediagram{m2-02-design-catalogue}{Module M2 (Fashion Catalogue) --- Design Class View.}{fig:m2-02}
+\platediagram{m2-03-erd-catalogue}{Module M2 (Fashion Catalogue) --- Physical 3NF ERD View.}{fig:m2-03}
+\platediagram{m2-04-layers-catalogue}{Module M2 (Fashion Catalogue) --- 5-Layer Architecture Slice.}{fig:m2-04}
+
+\section{Module M3: Inventory, Multi-Warehouse and Procurement}
+Covers \texttt{Warehouse}, \texttt{InventoryBalance}, \texttt{StockReservation}, append-only \texttt{StockMovement}, \texttt{Supplier}, \texttt{PurchaseOrder}, and \texttt{PurchaseOrderLine}.
+
+\platediagram{m3-01-analysis-inventory}{Module M3 (Inventory \& Procurement) --- Analysis Class View.}{fig:m3-01}
+\platediagram{m3-02-design-inventory}{Module M3 (Inventory \& Procurement) --- Design Class View.}{fig:m3-02}
+\platediagram{m3-03-erd-inventory}{Module M3 (Inventory \& Procurement) --- Physical 3NF ERD View.}{fig:m3-03}
+\platediagram{m3-04-layers-inventory}{Module M3 (Inventory \& Procurement) --- 5-Layer Architecture Slice.}{fig:m3-04}
+
+\section{Module M4: Cart, Checkout, Payment and Carrier Fulfilment}
+Covers \texttt{Cart}/\texttt{CartLine}, \texttt{Voucher}/\texttt{VoucherRedemption}, \texttt{Orders}/\texttt{OrderLine}/\texttt{AddressSnapshot}, 4-channel \texttt{Payment} hierarchy, \texttt{Carrier}, \texttt{Shipment}, and \texttt{TrackingEvent}.
+
+\platediagram{m4-01-analysis-commerce}{Module M4 (Commerce \& Fulfilment) --- Analysis Class View.}{fig:m4-01}
+\platediagram{m4-02-design-commerce}{Module M4 (Commerce \& Fulfilment) --- Design Class View.}{fig:m4-02}
+\platediagram{m4-03-erd-commerce}{Module M4 (Commerce \& Fulfilment) --- Physical 3NF ERD View.}{fig:m4-03}
+\platediagram{m4-04-layers-commerce}{Module M4 (Commerce \& Fulfilment) --- 5-Layer Architecture Slice.}{fig:m4-04}
+
+\section{Module M5: After-Sales Remedies, Multimodal AI and Audit Governance}
+Covers \texttt{ReturnRequest}/\texttt{ReturnLine}, \texttt{Inspection}, 3-subtype \texttt{ReturnRemedy}, \texttt{RefundAllocation}, \texttt{Review}, \texttt{PolicyDocument}, \texttt{AdviceSession}/\texttt{PolicyCitation}, \texttt{SearchIndex}/\texttt{ProductEmbedding}/\texttt{EvaluationRun}, \texttt{AIFeedback}, \texttt{OutboxCommand}, \texttt{InboxEvent}, and \texttt{AuditEvent}.
+
+\platediagram{m5-01-analysis-aftersales-ai}{Module M5 (After-Sales, AI \& Audit) --- Analysis Class View.}{fig:m5-01}
+\platediagram{m5-02-design-aftersales-ai}{Module M5 (After-Sales, AI \& Audit) --- Design Class View.}{fig:m5-02}
+\platediagram{m5-03-erd-aftersales-ai}{Module M5 (After-Sales, AI \& Audit) --- Physical 3NF ERD View.}{fig:m5-03}
+\platediagram{m5-04-layers-aftersales-ai}{Module M5 (After-Sales, AI \& Audit) --- 5-Layer Architecture Slice.}{fig:m5-04}

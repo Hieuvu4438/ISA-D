@@ -1,0 +1,54 @@
+\chapter{Verification, Traceability and Architectural Evaluation}
+
+\section{Automated Verification Suite Results}
+The V6 Core Python implementation was executed in an isolated environment using Python 3.13.5 and \texttt{pytest 9.1.0} against the real 42-table SQLite database (\texttt{PRAGMA foreign\_keys = ON}). All \textbf{13/13 automated tests} passed in 0.43 seconds, alongside the full end-to-end \texttt{run\_demo.py} lifecycle script. Table~\ref{tab:core-tests} records the exact verification breakdown.
+
+\begin{table}[H]
+\centering
+\caption{Automated Verification Results for V6 Core Edition (\texttt{python -m pytest -v})}\label{tab:core-tests}
+\small
+\begin{tabularx}{\linewidth}{P{42mm}P{18mm}P{16mm}Y}
+\toprule
+\textbf{Test Module} & \textbf{Tests} & \textbf{Result} & \textbf{Verified Guarantees} \\
+\midrule
+\cid{test\_architecture\_rules.py} & 3 & PASS & Python AST static proof: L5b \cid{domain} has 0 outward imports; L2/L3 \cid{application} never imports L1/L4; L1 \cid{presentation} never bypasses L2 services. \\
+\cid{test\_schema\_erd.py} & 2 & PASS & Loads all 42 ERD tables cleanly with \cid{PRAGMA foreign\_keys = ON}; verifies SQL \cid{CHECK (Reserved <= OnHand)} blocks oversell at DB engine level. \\
+\cid{test\_domain\_rules.py} & 5 & PASS & \cid{Money} immutability \& currency safety; polymorphic \cid{Account} and \cid{Product} hierarchies; \cid{InventoryBalance} holds; \cid{Order} state machine; \cid{Voucher} \& \cid{Inspection} invariants. \\
+\cid{test\_end\_to\_end\_flows.py} & 3 & PASS & Full BR01--BR15 scenarios across all 6 controllers: idempotent replay, stale quote 409, oversell rollback, 15m hold expiry, late-capture compensation, 14d return window, inspection restock, unequal exchange block, net-paid refund cap, verified review, voice AI search, and grounded RAG handoff. \\
+\midrule
+\textbf{Total / \cid{run\_demo.py}} & \textbf{13 + Demo} & \textbf{100\% PASS} & Full 5-layer executable proof verified in 0.43s. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{End-to-End Requirement Traceability Matrix}
+Table~\ref{tab:core-trace} closes the verification loop by tracing every core business rule from specification through UML diagrams, relational tables, Python services, and automated tests.
+
+\begin{table}[H]
+\centering
+\caption{End-to-End Traceability Matrix (Rule $\to$ Diagrams $\to$ ERD Tables $\to$ Python Code $\to$ Test)}\label{tab:core-trace}
+\footnotesize
+\begin{tabularx}{\linewidth}{P{14mm}P{28mm}P{34mm}P{38mm}Y}
+\toprule
+\textbf{Rules} & \textbf{UML Diagrams} & \textbf{ERD Tables} & \textbf{Python Service / Entity} & \textbf{Automated Test} \\
+\midrule
+BR01--BR03 & Fig.~\ref{fig:core-act-chk}, \ref{fig:core-seq-chk} & \cid{Orders}, \cid{OrderLine}, \cid{InventoryBalance} & \cid{CheckoutOrderService}, \cid{InventoryBalance} & \cid{test\_br01\_idempotency\_...} \\
+BR04--BR06 & Fig.~\ref{fig:core-state}, \ref{fig:core-seq-chk} & \cid{StockReservation}, \cid{Voucher}, \cid{VoucherRedemption} & \cid{CheckoutOrderService.expire\_unpaid\_holds()}, \cid{Order} & \cid{test\_br04\_hold\_expiry\_...} \\
+BR07--BR08 & Fig.~\ref{fig:core-seq-pay} & \cid{Payment}, \cid{CardPayment}, \cid{OutboxCommand} & \cid{PaymentReconciliationService}, \cid{StripePaymentAdapter} & \cid{test\_br04\_hold\_expiry\_...} \\
+BR09--BR12 & Fig.~\ref{fig:core-act-ret}, \ref{fig:core-seq-ret} & \cid{ReturnRequest}, \cid{Inspection}, \cid{RefundRemedy}, \cid{ExchangeRemedy} & \cid{ReturnRemedyService}, \cid{Inspection} & \cid{test\_br09\_to\_br15\_...} \\
+BR13 & Fig.~\ref{fig:core-analysis}, \ref{fig:core-design} & \cid{Review}, \cid{OrderLine} & \cid{ReturnRemedyService.submit\_verified\_review()} & \cid{test\_br09\_to\_br15\_...} \\
+BR14--BR15 & Fig.~\ref{fig:core-seq-ai} & \cid{Product}, \cid{PolicyDocument}, \cid{SearchIndex} & \cid{AIDiscoveryAdviceService}, \cid{ClipWhisperAdapter} & \cid{test\_br09\_to\_br15\_...} \\
+NFR03--04 & Fig.~\ref{fig:core-erd}, \ref{fig:core-layers} & All 42 tables & All 5 packages under \cid{src/atelier/} & \cid{test\_architecture\_rules.py}, \cid{test\_schema\_erd.py} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Architectural Defense and Trade-off Evaluation}
+\begin{itemize}[leftmargin=18pt]
+  \item \textbf{Table-per-Type vs.\ Single-Table Inheritance:} Choosing Table-per-Type for \texttt{Account}, \texttt{Product}, \texttt{Payment}, and \texttt{ReturnRemedy} adds one primary-key join on reads, but eliminates nullable sparse columns, enforces subtype-specific \texttt{NOT NULL} and \texttt{CHECK} constraints natively in SQL, and preserves strict 3NF purity.
+  \item \textbf{15-Minute Hold Window Trade-off:} Shortening the reservation hold below 10 minutes increases late-capture compensation events for slower e-wallet/bank transfers; extending it beyond 30 minutes allows idle carts to lock scarce seasonal fashion sizes during flash drops. Fifteen minutes balances conversion reliability with inventory velocity, while BR08 guarantees financial safety if a payment completes after expiry.
+  \item \textbf{Core Edition vs.\ Enterprise Full Edition:} This V6 Core Edition deliberately focuses on the 42 essential tables and 6 primary architectural slices needed to prove complete end-to-end fashion ecommerce correctness. Organizations requiring supplier procurement POs, multi-carrier logistics, loyalty tiers, wishlists, support ticketing, and inbox/audit governance can adopt the companion \textbf{V6 Enterprise Full Edition} (\texttt{tieuluan/v6/}), which extends this exact foundation seamlessly to 67 tables and 11 vertical slices without altering a single core invariant.
+\end{itemize}
+
+\section{Conclusion}
+The Atelier Fashion V6 Core Thesis Edition delivers a cohesive, theoretically sound, and experimentally verified information system specification. Every UML 2.5 diagram, physical 3NF table, Clean Architecture boundary, and Python reference class aligns 1-to-1, providing a clear, defensible blueprint from business requirements all the way to running tested software.

@@ -32,7 +32,7 @@ def send_vp_job(rows: List[List[object]], timeout: int = 90) -> str:
     error.unlink(missing_ok=True)
     if job.exists():
         raise RuntimeError(f"Previous job still queued: {job}")
-    payload = "\n".join("\t".join(str(c) for c in row) for row in rows)
+    payload = "\n".join("\t".join(esc(str(c)) for c in row) for row in rows)
     tmp.write_text(payload, encoding="utf-8")
     tmp.replace(job)
     deadline = time.time() + timeout

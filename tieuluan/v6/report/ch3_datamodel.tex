@@ -1,0 +1,39 @@
+\chapter{Unified Enterprise Physical Data Model (67-Table 3NF ERD)}
+
+\section{Relational Schema Architecture and 3NF Proof}
+The unified physical schema translates all 57 persistent enterprise concepts and associative links into \textbf{67 relational tables and 79 foreign keys} in strict Third Normal Form (3NF), generated 1-to-1 into executable SQLite DDL (\texttt{v6/code/database/schema.sql}).
+\begin{enumerate}[leftmargin=18pt]
+  \item \textbf{Zero Sparse Null Columns (Table-per-Type):} All four inheritance hierarchies (\texttt{Account}, \texttt{Product}, \texttt{Payment}, \texttt{ReturnRemedy}) use identifying subtype primary keys (\texttt{PRIMARY KEY, FOREIGN KEY ... ON DELETE CASCADE}).
+  \item \textbf{Composite Associative Keys:} Five many-to-many bridges (\texttt{InventoryBalance(WarehouseID, SKU)}, \texttt{CollectionProduct(CollectionID, ProductID)}, \texttt{LookbookItem(LookbookID, SKU)}, \texttt{WishlistItem(WishlistID, SKU)}, and \texttt{PolicyCitation(AdviceID, PolicyID)}) eliminate duplicates at the index level and satisfy 2NF.
+  \item \textbf{Historical Financial Immutability:} \texttt{AddressSnapshot}, \texttt{OrderLine}, \texttt{StockMovement}, \texttt{LoyaltyTransaction}, \texttt{RefundAllocation}, and \texttt{AuditEvent} are append-only/snapshot tables protecting financial and governance history from retroactive mutation.
+  \item \textbf{Engine-Enforced Invariants:} Declarative \texttt{CHECK} constraints prevent overselling (\texttt{Reserved <= OnHand}), negative prices, invalid ratings (\texttt{1..5}), and illegal inspection counts directly inside SQLite/PostgreSQL.
+\end{enumerate}
+
+Table~\ref{tab:v6-erd-summary} catalogs all 67 physical tables grouped by module.
+
+\begin{table}[H]
+\centering
+\caption{Complete 67-Table Enterprise Physical Data Model Inventory by Module}\label{tab:v6-erd-summary}
+\footnotesize
+\begin{tabularx}{\linewidth}{P{14mm}P{12mm}Y}
+\toprule
+\textbf{Module} & \textbf{Tables} & \textbf{Physical 3NF Table Names (\cid{v6/code/database/schema.sql})} \\
+\midrule
+M1 & 13 & \cid{Account}, \cid{Customer}, \cid{StaffMember}, \cid{Administrator}, \cid{SessionToken}, \cid{Address}, \cid{BodyProfile}, \cid{LoyaltyAccount}, \cid{LoyaltyTransaction}, \cid{Wishlist}, \cid{WishlistItem}, \cid{Notification}, \cid{SupportTicket}. \\
+M2 & 12 & \cid{Category}, \cid{Collection}, \cid{CollectionProduct}, \cid{Lookbook}, \cid{LookbookItem}, \cid{SizeChart}, \cid{SizeMeasurement}, \cid{Product}, \cid{ApparelGarment}, \cid{FootwearItem}, \cid{FashionAccessory}, \cid{ProductMedia}, \cid{ProductVariant} (shared anchor). \\
+M3 & 7 & \cid{Warehouse}, \cid{InventoryBalance}, \cid{StockReservation}, \cid{StockMovement}, \cid{Supplier}, \cid{PurchaseOrder}, \cid{PurchaseOrderLine}. \\
+M4 & 16 & \cid{Cart}, \cid{CartLine}, \cid{Voucher}, \cid{VoucherRedemption}, \cid{Orders}, \cid{OrderLine}, \cid{AddressSnapshot}, \cid{Payment}, \cid{CardPayment}, \cid{EWalletPayment}, \cid{CashOnDelivery}, \cid{BankTransferPayment}, \cid{Carrier}, \cid{Shipment}, \cid{TrackingEvent}. \\
+M5 & 19 & \cid{ReturnRequest}, \cid{ReturnLine}, \cid{Inspection}, \cid{ReturnRemedy}, \cid{RefundRemedy}, \cid{ExchangeRemedy}, \cid{StoreCreditRemedy}, \cid{RefundAllocation}, \cid{Review}, \cid{PolicyDocument}, \cid{AdviceSession}, \cid{PolicyCitation}, \cid{SearchIndex}, \cid{ProductEmbedding}, \cid{AIFeedback}, \cid{EvaluationRun}, \cid{OutboxCommand}, \cid{InboxEvent}, \cid{AuditEvent}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Unified 67-Table Physical Data Model Plate}
+Figure~\ref{fig:v6-erd} presents the complete 67-table Enterprise ERD rendered in native Visual Paradigm orange ERD notation on a full vector A3 plate.
+
+\platediagram{03-data-model-erd}{Unified Enterprise Physical Data Model (ERD) --- 67 Relational Tables \& 79 Foreign Keys in Strict 3NF.}{fig:v6-erd}
+
+\section{Executable Enterprise DDL Excerpt}
+Listing~\ref{lst:v6-ddl} displays enterprise procurement, loyalty, and webhook-deduplication DDL extracted directly from \texttt{v6/code/database/schema.sql}.
+
+\lstinputlisting[language=SQL,firstline=540,lastline=635,caption={Executable 3NF SQLite DDL excerpt for Enterprise governance, loyalty, and procurement tables from \texttt{v6/code/database/schema.sql}.},label={lst:v6-ddl}]{../code/database/schema.sql}

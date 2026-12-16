@@ -23,6 +23,7 @@ import javax.swing.Timer;
 public class FashionV6Plugin implements VPPlugin {
   static final Path ROOT = Paths.get("D:/PROJECTS/ISA-D/tieuluan");
   static final Path WORK = ROOT.resolve("automation/vp-v6-work");
+  Path currentExportDir = ROOT.resolve("diagrams/v6");
   Timer timer;
   boolean busy = false;
 
@@ -181,6 +182,17 @@ public class FashionV6Plugin implements VPPlugin {
         }
         writeDone("SAVE");
         busy = false;
+        return;
+      }
+      case "SET_EXPORT_DIR": {
+        currentExportDir = Paths.get(header[1]);
+        Files.createDirectories(currentExportDir);
+        writeDone("SET_EXPORT_DIR " + currentExportDir);
+        busy = false;
+        return;
+      }
+      case "BUILD_UML": {
+        buildUmlDiagram(lines, header);
         return;
       }
       case "BUILD_CLASS": {
@@ -737,6 +749,249 @@ public class FashionV6Plugin implements VPPlugin {
     finishTimer.start();
   }
 
+  void buildUmlDiagram(List<String> lines, String[] header) throws Exception {
+    // header: BUILD_UML \t exportBase \t diagramTypeConst \t diagramTitle \t modelPkgName \t saveVppPath
+    String exportBase = header[1];
+    String diagTypeConst = header[2];
+    String diagramTitle = header[3];
+    String modelPkgName = header[4];
+    String saveVppPath = header.length > 5 ? header[5] : "";
+
+    ApplicationManager app = ApplicationManager.instance();
+    IProject project = app.getProjectManager().getProject();
+    DiagramManager dm = app.getDiagramManager();
+    IModelElementFactory factory = IModelElementFactory.instance();
+
+    deleteExistingDiagramAndPackage(project, diagramTitle, modelPkgName);
+
+    IPackage rootPkg = factory.createPackage();
+    rootPkg.setName(modelPkgName);
+
+    String vpDiagType = (String) DiagramManager.class.getField("DIAGRAM_TYPE_" + diagTypeConst).get(null);
+    IDiagramUIModel d = dm.createDiagram(vpDiagType);
+    d.setName(diagramTitle);
+    configureDiagramOrthogonal(d);
+
+    Map<String, IShapeUIModel> shapes = new LinkedHashMap<>();
+    Map<String, IModelElement> modelMap = new LinkedHashMap<>();
+    Map<String, String> intendedNames = new LinkedHashMap<>();
+    Map<String, IActivityPartition> partitions = new LinkedHashMap<>();
+    Map<String, IActivitySwimlane2CompartmentUIModel> laneCells = new LinkedHashMap<>();
+    IActivitySwimlane2 swimlane = null;
+    IActivitySwimlane2NewUIModel laneShape = null;
+    List<String> partitionIds = new ArrayList<>();
+    List<String> cellIds = new ArrayList<>();
+    Map<String, IInteractionOperand> operandMap = new LinkedHashMap<>();
+
+    for (int i = 1; i < lines.size(); i++) {
+      String line = lines.get(i);
+      if (line.trim().isEmpty() || line.startsWith("#")) continue;
+      String[] v = line.split("\t", -1);
+      String rec = v[0];
+
+      if ("SWIMLANE".equals(rec)) {
+        // SWIMLANE \t x \t y \t w \t h
+        swimlane = factory.createActivitySwimlane2();
+        rootPkg.addChild(swimlane);
+        laneShape = (IActivitySwimlane2NewUIModel) dm.createDiagramElement(d, swimlane);
+        laneShape.setBounds(Integer.parseInt(v[1]), Integer.parseInt(v[2]), Integer.parseInt(v[3]), Integer.parseInt(v[4]));
+        laneShape.sendToBack();
+      } else if ("LANE".equals(rec)) {
+        // LANE \t key \t name \t x \t y \t w \t h
+        String key = v[1], name = unesc(v[2]);
+        int x = Integer.parseInt(v[3]), y = Integer.parseInt(v[4]), w = Integer.parseInt(v[5]), h = Integer.parseInt(v[6]);
+        IActivityPartition p = factory.createActivityPartition();
+        swimlane.addVerticalPartition(p);
+        swimlane.addChild(p);
+        p.setName(name);
+        partitions.put(key, p);
+        IActivityPartitionHeaderUIModel ph = (IActivityPartitionHeaderUIModel) dm.createDiagramElement(d, p);
+        ph.setHorizontal(false);
+        ph.setSwimlane(laneShape);
+        laneShape.addChild(ph);
+        ph.setBounds(x, y, w, 38);
+        ph.resetCaption();
+        partitionIds.add(ph.getId());
+        IActivitySwimlane2CompartmentUIModel cell = (IActivitySwimlane2CompartmentUIModel) dm.createDiagramElement(
+            d, IShapeTypeConstants.SHAPE_TYPE_ACTIVITY_SWIMLANE2_COMPARTMENT);
+        cell.setVerticalPartitionId(ph.getId());
+        laneShape.addChild(cell);
+        cell.setBounds(x, y + 38, w, h - 38);
+        laneCells.put(key, cell);
+        cellIds.add(cell.getId());
+      } else if ("FRAG".equals(rec)) {
+        // FRAG \t opKey \t operator(OPT|LOOP|ALT|BREAK) \t guard \t x \t y \t w \t h [\t guard2 \t splitYOffset]
+        String opKey = v[1];
+        String opType = v[2];
+        String guard1 = unesc(v[3]);
+        int x = Integer.parseInt(v[4]), y = Integer.parseInt(v[5]), w = Integer.parseInt(v[6]), h = Integer.parseInt(v[7]);
+        String guard2 = v.length > 8 ? unesc(v[8]) : "";
+        int splitOff = (v.length > 9 && !v[9].isEmpty()) ? Integer.parseInt(v[9]) : h / 2;
+
+        ICombinedFragment frag = factory.createCombinedFragment();
+        String opConst = (String) ICombinedFragment.class.getField("INTERACTION_OPERATOR_" + opType).get(null);
+        frag.setInteractionOperator(opConst);
+        ((IInteractionDiagramUIModel) d).getRootFrame(true).addChild(frag);
+        for (IShapeUIModel sh : shapes.values()) {
+          if (sh.getModelElement() instanceof IInteractionLifeLine) {
+            frag.addCoveredLifeLine((IInteractionLifeLine) sh.getModelElement());
+          }
+        }
+        IShapeUIModel fs = (IShapeUIModel) dm.createDiagramElement(d, frag);
+        fs.setBounds(x, y, w, h);
+
+        IInteractionOperand op1 = factory.createInteractionOperand();
+        IInteractionConstraint ic1 = factory.createInteractionConstraint();
+        ic1.setConstraint(guard1);
+        ic1.setName(guard1);
+        op1.setGuard(ic1);
+        frag.addOperand(op1);
+        operandMap.put(opKey, op1);
+
+        int op1H = guard2.isEmpty() ? (h - 28) : (splitOff - 28);
+        IShapeUIModel os1 = (IShapeUIModel) dm.createDiagramElement(d, op1);
+        fs.addChild(os1);
+        os1.setBounds(x + 4, y + 24, w - 8, Math.max(30, op1H));
+        os1.resetCaption();
+
+        if (!guard2.isEmpty()) {
+          IInteractionOperand op2 = factory.createInteractionOperand();
+          IInteractionConstraint ic2 = factory.createInteractionConstraint();
+          ic2.setConstraint(guard2);
+          ic2.setName(guard2);
+          op2.setGuard(ic2);
+          frag.addOperand(op2);
+          operandMap.put(opKey + "_2", op2);
+          IShapeUIModel os2 = (IShapeUIModel) dm.createDiagramElement(d, op2);
+          fs.addChild(os2);
+          os2.setBounds(x + 4, y + splitOff, w - 8, Math.max(30, h - splitOff - 4));
+          os2.resetCaption();
+        }
+        fs.resetCaption();
+      } else if ("NODE".equals(rec)) {
+        // NODE \t key \t vpType \t name \t x \t y \t w \t h \t parentOrLane \t stereo
+        String key = v[1], vpType = v[2], name = unesc(v[3]);
+        int x = Integer.parseInt(v[4]), y = Integer.parseInt(v[5]), w = Integer.parseInt(v[6]), h = Integer.parseInt(v[7]);
+        String parentKey = v.length > 8 ? v[8] : "";
+        String stereo = v.length > 9 ? v[9] : "";
+
+        IModelElement m = (IModelElement) IModelElementFactory.class.getMethod("create" + vpType).invoke(factory);
+        if ("InteractionLifeLine".equals(vpType)) {
+          ((IInteractionDiagramUIModel) d).getRootFrame(true).addChild(m);
+        } else if (!parentKey.isEmpty() && partitions.containsKey(parentKey)) {
+          swimlane.addChild(m);
+          partitions.get(parentKey).addContainedElement(m);
+        } else if (!parentKey.isEmpty() && modelMap.containsKey(parentKey)) {
+          modelMap.get(parentKey).addChild(m);
+        } else {
+          rootPkg.addChild(m);
+        }
+        m.setName(name);
+        if (!stereo.isEmpty()) {
+          try {
+            m.getClass().getMethod("addStereotype", String.class).invoke(m, stereo);
+          } catch (Throwable ignored) {}
+        }
+        IShapeUIModel s = (IShapeUIModel) dm.createDiagramElement(d, m);
+        if (!parentKey.isEmpty() && laneCells.containsKey(parentKey)) {
+          laneCells.get(parentKey).addChild(s);
+        } else if (!parentKey.isEmpty() && shapes.containsKey(parentKey)) {
+          shapes.get(parentKey).addChild(s);
+        }
+        s.setBounds(x, y, w, h);
+        if ("System".equals(vpType) || "Package".equals(vpType) || "Node".equals(vpType)) {
+          s.sendToBack();
+        }
+        s.resetCaption();
+        shapes.put(key, s);
+        modelMap.put(key, m);
+        intendedNames.put(key, name);
+      } else if ("EDGE".equals(rec)) {
+        // EDGE \t key \t vpType \t fromKey \t toKey \t label \t guardOrMsgKind \t seqNumOrOpKey \t points \t captionBounds
+        String key = v[1], vpType = v[2], fk = v[3], tk = v[4];
+        String label = v.length > 5 ? unesc(v[5]) : "";
+        String extra = v.length > 6 ? unesc(v[6]) : "";
+        String seqOrOp = v.length > 7 ? v[7] : "";
+        Point[] pts = v.length > 8 ? parsePoints(v[8]) : null;
+        String capBounds = v.length > 9 ? v[9] : "";
+
+        IModelElement fromM = modelMap.get(fk), toM = modelMap.get(tk);
+        IShapeUIModel fromS = shapes.get(fk), toS = shapes.get(tk);
+        if (fromM == null || toM == null) {
+          throw new IllegalArgumentException("Missing EDGE endpoints: " + fk + " -> " + tk);
+        }
+        IModelElement rel = (IModelElement) IModelElementFactory.class.getMethod("create" + vpType).invoke(factory);
+        ((IRelationship) rel).setFrom(fromM);
+        ((IRelationship) rel).setTo(toM);
+        if (!label.isEmpty()) rel.setName(label);
+
+        if (rel instanceof IControlFlow && !extra.isEmpty()) {
+          ((IControlFlow) rel).setGuard(extra);
+        }
+        if (rel instanceof IMessage) {
+          IMessage msg = (IMessage) rel;
+          ((IInteractionDiagramUIModel) d).getRootFrame(true).addChild(msg);
+          if (!seqOrOp.isEmpty()) {
+            String[] sp = seqOrOp.split("@", 2);
+            if (!sp[0].isEmpty()) msg.setSequenceNumber(sp[0]);
+            if (sp.length > 1 && operandMap.containsKey(sp[1])) {
+              operandMap.get(sp[1]).addMessage(msg);
+            }
+          }
+          if ("reply".equals(extra)) {
+            msg.setActionType(factory.createActionTypeReturn());
+          } else {
+            msg.setActionType(factory.createActionTypeCall());
+          }
+          msg.setAsynchronous("async".equals(extra));
+        }
+
+        IDiagramElement conn = dm.createConnector(d, rel, fromS, toS, pts);
+        if (conn instanceof IConnectorUIModel) {
+          IConnectorUIModel c = (IConnectorUIModel) conn;
+          if (!"Message".equals(vpType)) {
+            c.setConnectorStyle(IConnectorUIModel.CS_RECTI_LINEAR);
+            c.setConnectorLineJumps(IConnectorUIModel.CLJ_ARC);
+          }
+          c.setConnectorLabelOrientation(IConnectorUIModel.CLO_HORIZONTAL_ONLY);
+          c.setPaintThroughLabel(IDiagramUIModel.PAINT_CONNECTOR_THROUGH_LABEL_NO);
+        }
+        conn.resetCaption();
+        if (!capBounds.isEmpty()) {
+          String[] cb = capBounds.split(",");
+          conn.getCaptionUIModel().setBounds(Integer.parseInt(cb[0]), Integer.parseInt(cb[1]), Integer.parseInt(cb[2]), Integer.parseInt(cb[3]));
+        }
+      }
+    }
+
+    if (laneShape != null) {
+      laneShape.setVerticalPartitionIds(partitionIds.toArray(new String[0]));
+      laneShape.setHorizontalPartitionIds(new String[0]);
+      laneShape.setCompartmentIds(cellIds.toArray(new String[0]));
+    }
+
+    dm.openDiagram(d);
+
+    Timer finishTimer = new Timer(1200, ev -> {
+      try {
+        for (Map.Entry<String, String> ne : intendedNames.entrySet()) {
+          IModelElement me = modelMap.get(ne.getKey());
+          IShapeUIModel sh = shapes.get(ne.getKey());
+          if (me != null) me.setName(ne.getValue());
+          if (sh != null) sh.resetCaption();
+        }
+        saveAndExport(app, d, exportBase, saveVppPath);
+        writeDone("BUILD_UML " + exportBase);
+      } catch (Throwable ex) {
+        writeError(ex);
+      } finally {
+        busy = false;
+      }
+    });
+    finishTimer.setRepeats(false);
+    finishTimer.start();
+  }
+
   void saveAndExport(ApplicationManager app, IDiagramUIModel d, String exportBase, String saveVppPath) throws Exception {
     if (saveVppPath != null && !saveVppPath.isEmpty()) {
       File target = new File(saveVppPath);
@@ -746,7 +1001,7 @@ public class FashionV6Plugin implements VPPlugin {
       app.getProjectManager().saveProject();
     }
 
-    Path outDir = ROOT.resolve("diagrams/v6");
+    Path outDir = currentExportDir;
     Files.createDirectories(outDir);
 
     ExportDiagramAsImageOption pngOpt = new ExportDiagramAsImageOption(ExportDiagramAsImageOption.IMAGE_TYPE_PNG);

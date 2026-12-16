@@ -1,0 +1,30 @@
+\chapter{Physical Relational Data Model (3NF ERD)}
+
+\section{Class-to-Relational Transformation Rules}
+To translate the object-oriented domain model into a rock-solid relational schema free of update, insertion, and deletion anomalies, six deterministic transformation rules are applied:
+\begin{enumerate}[leftmargin=18pt]
+  \item \textbf{Table-per-Type (Class Table Inheritance):} Every abstract superclass (\texttt{Account}, \texttt{Product}, \texttt{Payment}, \texttt{ReturnRemedy}) maps to a base table, while each concrete subclass maps to a dedicated subtype table sharing the exact same Primary Key as an identifying \texttt{PRIMARY KEY, FOREIGN KEY ... ON DELETE CASCADE} (e.g., \texttt{CardPayment.PaymentID} $\to$ \texttt{Payment.PaymentID}). This eliminates sparse NULL columns inherent in Single-Table Inheritance while preserving referential integrity.
+  \item \textbf{Natural Key for Sellable Variants:} \texttt{ProductVariant} uses immutable \texttt{SKU VARCHAR(64)} as its primary key so inventory balances, cart lines, order lines, reservations, and exchange remedies reference human-auditable SKU identities directly without redundant surrogate joins.
+  \item \textbf{Composite Primary Keys for Associative Tables:} \texttt{InventoryBalance(WarehouseID, SKU)} and \texttt{CollectionProduct(CollectionID, ProductID)} materialize many-to-many relationships with composite primary keys preventing duplicate pairings at the database engine level.
+  \item \textbf{Immutable Historical Snapshots:} \texttt{AddressSnapshot(OrderID UNIQUE)} and \texttt{OrderLine(UnitPrice, SkuSnapshot, VariantSnapshot)} freeze customer shipping details and prices at order placement time so subsequent profile edits or catalogue repricing never retroactively alter accounting records.
+  \item \textbf{Declarative Database-Level Check Constraints:} Critical invariants are enforced inside SQL DDL so even direct SQL writes cannot corrupt state---for example, \texttt{CHECK (OnHand >= 0 AND Reserved >= 0 AND Reserved <= OnHand AND Damaged >= 0)} on \texttt{InventoryBalance} and \texttt{CHECK (SaleableQty <= AcceptedQty AND AcceptedQty <= ReceivedQty)} on \texttt{ReturnLine}.
+  \item \textbf{Transactional Outbox Persistence:} \texttt{OutboxCommand(OperationKey UNIQUE)} lives inside the exact same relational database as business aggregates, enabling atomic commit of domain state changes and outbound payment/notification commands without distributed two-phase commit (2PC).
+\end{enumerate}
+
+\section{Third Normal Form (3NF) Verification}
+Every table in the 42-table Core ERD satisfies 1NF, 2NF, and 3NF:
+\begin{itemize}[leftmargin=18pt]
+  \item \textbf{1NF (Atomicity):} Repeating groups are decomposed into child tables (\texttt{SizeMeasurement}, \texttt{CartLine}, \texttt{OrderLine}, \texttt{TrackingEvent}, \texttt{ReturnLine}).
+  \item \textbf{2NF (No Partial Dependencies):} In every composite-key table (\texttt{InventoryBalance(WarehouseID, SKU)} and \texttt{CollectionProduct(CollectionID, ProductID)}), all non-key attributes (\texttt{OnHand}, \texttt{Reserved}, \texttt{Damaged}, \texttt{ReorderPoint}, \texttt{SortOrder}) depend strictly on the full composite key.
+  \item \textbf{3NF (No Transitive Dependencies):} Subtype-specific attributes (e.g., \texttt{HeelHeightMm} for footwear vs.\ \texttt{FabricGsm} for apparel) are isolated into subtype tables, and shipping address attributes are separated into \texttt{Address} and \texttt{AddressSnapshot} rather than embedded transitively in \texttt{Orders}.
+\end{itemize}
+
+\section{Core Physical Data Model (42-Table ERD Plate)}
+Figure~\ref{fig:core-erd} renders the complete 42-table physical Data Model in native Visual Paradigm orange ERD notation, generated directly from the Core Design Model with zero duplicate foreign-key columns and zero box collisions.
+
+\platediagram{core-03-data-model-erd}{Core Physical Data Model (ERD) --- 42 Relational Tables in Strict 3NF (Native Visual Paradigm Notation).}{fig:core-erd}
+
+\section{Verified Physical SQLite DDL Excerpt}
+Listing~\ref{lst:core-ddl} shows an authentic excerpt pulled directly from the executable \texttt{v6-core/code/database/schema.sql} file (42 tables verified under SQLite \texttt{PRAGMA foreign\_keys = ON}).
+
+\lstinputlisting[language=SQL,firstline=150,lastline=268,caption={Executable 3NF SQLite DDL excerpt (\texttt{ProductVariant}, \texttt{InventoryBalance}, \texttt{Orders}, \texttt{OrderLine}, \texttt{AddressSnapshot}) from \texttt{v6-core/code/database/schema.sql}.},label={lst:core-ddl}]{../code/database/schema.sql}
