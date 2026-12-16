@@ -1,0 +1,43 @@
+\chapter{Core Modular Subsystem Decomposition (M1--M5 $\times$ 4 Views)}
+
+While Chapters~2--4 present the four unified whole-system plates of the V6 Core Thesis Edition, decomposing the Core system into five focused functional modules (\textbf{M1--M5}) makes every class, relational foreign key, and architectural slice immediately inspectable during oral defense and iterative development. Derived strictly from the exact same 42-table, 6-slice Core model in \texttt{AtelierFashion\_V6\_Core.vpp}, each module is rendered across all four synchronized Visual Paradigm views (\textbf{Analysis}, \textbf{Design}, \textbf{Physical 3NF ERD}, and \textbf{5-Layer Slice}) for a total of \textbf{20 Core modular vector A3 plates}.
+
+\section{Core Module M1: Identity, Access and Addresses}
+Covers the \texttt{Account} generalization hierarchy (\texttt{Customer}, \texttt{StaffMember}, \texttt{Administrator}), \texttt{SessionToken}, \texttt{Address}, \texttt{StaffRole}, and the \texttt{AuthController} $\to$ \texttt{AuthAccountService} $\to$ \texttt{IAccountRepository} / \texttt{IUnitOfWork} slice.
+
+\platediagram{core-m1-01-analysis-identity}{Core Module M1 (Identity \& Access) --- Analysis Class View.}{fig:core-m1-01}
+\platediagram{core-m1-02-design-identity}{Core Module M1 (Identity \& Access) --- Design Class View.}{fig:core-m1-02}
+\platediagram{core-m1-03-erd-identity}{Core Module M1 (Identity \& Access) --- Physical 3NF ERD View.}{fig:core-m1-03}
+\platediagram{core-m1-04-layers-identity}{Core Module M1 (Identity \& Access) --- 5-Layer Architecture Slice.}{fig:core-m1-04}
+
+\section{Core Module M2: Fashion Catalogue and Sizing}
+Covers recursive \texttt{Category}, \texttt{Collection} (\texttt{CollectionProduct}), \texttt{SizeChart}/\texttt{SizeMeasurement}, polymorphic \texttt{Product} (\texttt{ApparelGarment}, \texttt{FootwearItem}, \texttt{FashionAccessory}), \texttt{ProductVariant}, and the \texttt{CatalogueController} slice.
+
+\platediagram{core-m2-01-analysis-catalogue}{Core Module M2 (Fashion Catalogue \& Sizing) --- Analysis Class View.}{fig:core-m2-01}
+\platediagram{core-m2-02-design-catalogue}{Core Module M2 (Fashion Catalogue \& Sizing) --- Design Class View.}{fig:core-m2-02}
+\platediagram{core-m2-03-erd-catalogue}{Core Module M2 (Fashion Catalogue \& Sizing) --- Physical 3NF ERD View.}{fig:core-m2-03}
+\platediagram{core-m2-04-layers-catalogue}{Core Module M2 (Fashion Catalogue \& Sizing) --- 5-Layer Architecture Slice.}{fig:core-m2-04}
+
+\section{Core Module M3: Inventory and Atomic Stock Holds}
+Covers \texttt{Warehouse}, the \texttt{InventoryBalance} association class (\texttt{WarehouseID, SKU}), \texttt{StockReservation} (15-minute atomic holds), \texttt{Orders}, and \texttt{OutboxCommand}.
+
+\platediagram{core-m3-01-analysis-inventory}{Core Module M3 (Inventory \& Atomic Stock Holds) --- Analysis Class View.}{fig:core-m3-01}
+\platediagram{core-m3-02-design-inventory}{Core Module M3 (Inventory \& Atomic Stock Holds) --- Design Class View.}{fig:core-m3-02}
+\platediagram{core-m3-03-erd-inventory}{Core Module M3 (Inventory \& Atomic Stock Holds) --- Physical 3NF ERD View.}{fig:core-m3-03}
+\platediagram{core-m3-04-layers-inventory}{Core Module M3 (Inventory \& Atomic Stock Holds) --- 5-Layer Architecture Slice.}{fig:core-m3-04}
+
+\section{Core Module M4: Cart, Checkout, Payment and Shipment}
+Covers \texttt{Cart}/\texttt{CartLine}, \texttt{Voucher}/\texttt{VoucherRedemption}, \texttt{Orders}/\texttt{OrderLine}/\texttt{AddressSnapshot}, polymorphic \texttt{Payment} (\texttt{CardPayment}, \texttt{EWalletPayment}, \texttt{CashOnDelivery}), \texttt{Shipment}/\texttt{TrackingEvent}, \texttt{IPaymentGateway}, and the \texttt{CheckoutController} + \texttt{PaymentWebhookController} slices.
+
+\platediagram{core-m4-01-analysis-commerce}{Core Module M4 (Checkout, Payment \& Shipment) --- Analysis Class View.}{fig:core-m4-01}
+\platediagram{core-m4-02-design-commerce}{Core Module M4 (Checkout, Payment \& Shipment) --- Design Class View.}{fig:core-m4-02}
+\platediagram{core-m4-03-erd-commerce}{Core Module M4 (Checkout, Payment \& Shipment) --- Physical 3NF ERD View.}{fig:core-m4-03}
+\platediagram{core-m4-04-layers-commerce}{Core Module M4 (Checkout, Payment \& Shipment) --- 5-Layer Architecture Slice.}{fig:core-m4-04}
+
+\section{Core Module M5: Returns, Reviews and AI Discovery}
+Covers \texttt{ReturnRequest}/\texttt{ReturnLine}, physical \texttt{Inspection}, polymorphic \texttt{ReturnRemedy} (\texttt{RefundRemedy}, \texttt{ExchangeRemedy}), verified \texttt{Review}, \texttt{PolicyDocument}, \texttt{SearchIndex}, \texttt{IMultimodalEncoder}/\texttt{ClipWhisperAdapter}, and the \texttt{AfterSalesController} + \texttt{AIAdvisorController} slices.
+
+\platediagram{core-m5-01-analysis-aftersales-ai}{Core Module M5 (Returns, Reviews \& AI Discovery) --- Analysis Class View.}{fig:core-m5-01}
+\platediagram{core-m5-02-design-aftersales-ai}{Core Module M5 (Returns, Reviews \& AI Discovery) --- Design Class View.}{fig:core-m5-02}
+\platediagram{core-m5-03-erd-aftersales-ai}{Core Module M5 (Returns, Reviews \& AI Discovery) --- Physical 3NF ERD View.}{fig:core-m5-03}
+\platediagram{core-m5-04-layers-aftersales-ai}{Core Module M5 (Returns, Reviews \& AI Discovery) --- 5-Layer Architecture Slice.}{fig:core-m5-04}

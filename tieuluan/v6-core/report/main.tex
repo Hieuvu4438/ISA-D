@@ -130,7 +130,7 @@
 \chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
 Direct-to-consumer fashion ecommerce imposes strict transactional consistency across size/colour SKU variants, multi-warehouse inventory reservations, asynchronous payment webhooks, physical return inspections, and multimodal product discovery. This report presents the \textbf{Version 6 Core Thesis Edition} of the \emph{Atelier Fashion Ecommerce Information System}---a concise, complete, and publication-ready engineering specification balanced for end-to-end academic defense without losing any theoretical UML or database rigor.
 
-All 16 system diagrams are authored natively in Visual Paradigm Community Edition 18.0 (\texttt{AtelierFashion\_V6\_Core.vpp}) using Visual Paradigm standard notation and zero-overlap orthogonal routing: System Context, General and Detailed Use Cases (with UML 2.5 \texttt{<<Include>>} and \texttt{<<Extend>>}), Swimlane Activity Diagrams, Order Lifecycle State Machine, four Layered Sequence Diagrams, Component and Deployment Topologies, and four full-page vector A3 architectural plates (43-classifier Analysis Class Diagram, 51-classifier Design Class Diagram, 42-table 3NF Physical Data Model ERD, and 6-column $\times$ 5-layer Clean/Hexagonal Architecture Diagram).
+All 36 system diagrams are authored natively in Visual Paradigm Community Edition 18.0 (\texttt{AtelierFashion\_V6\_Core.vpp}) using Visual Paradigm standard notation and zero-overlap orthogonal routing: four unified whole-system vector A3 plates (43-classifier Analysis Class Diagram, 51-classifier Design Class Diagram, 42-table 3NF Physical Data Model ERD, and 6-column $\times$ 5-layer Clean/Hexagonal Architecture Diagram), twenty modular subsystem plates decomposing the Core system into five cohesive modules (\texttt{M1}--\texttt{M5} $\times$ 4 synchronized architectural views), and twelve behavioral/system diagrams (System Context, General and Detailed Use Cases with UML 2.5 \texttt{<<Include>>} and \texttt{<<Extend>>}, Swimlane Activity Diagrams, Order Lifecycle State Machine, four Layered Sequence Diagrams, Component and Deployment Topologies).
 
 To demonstrate direct model-to-code realizability during oral defense, the specification is paired with a clean, self-contained Python 3 reference implementation (\texttt{v6-core/code/}) executing against the exact 42-table SQLite 3NF DDL (\texttt{database/schema.sql}) with \texttt{PRAGMA foreign\_keys = ON}. Automated verification confirms 13/13 passing tests covering static AST Clean Architecture boundary checks, database constraint enforcement, domain polymorphism, business rules BR01--BR15, and an end-to-end executable demonstration.
 
@@ -144,6 +144,7 @@ To demonstrate direct model-to-code realizability during oral defense, the speci
 \input{ch2_analysis}
 \input{ch3_datamodel}
 \input{ch4_design}
+\input{ch5_modular_decomposition}
 \input{ch5_implementation}
 \input{ch6_validation_evaluation}
 

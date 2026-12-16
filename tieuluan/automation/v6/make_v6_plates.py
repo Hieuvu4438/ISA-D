@@ -91,6 +91,23 @@ def main() -> None:
         ("core-03-data-model-erd", "Atelier Fashion V6 Core — Physical 3NF Data Model (ERD)", "42 relational tables (Table-per-Type inheritance, composite keys, associative tables, CHECK & FK invariants)"),
         ("core-04-layer-diagram", "Atelier Fashion V6 Core — 5-Layer Clean / Hexagonal Architecture", "6 aligned vertical slices x 5 layers (Controllers -> Services -> Ports <- Adapters -> DTOs & Pure Domain)"),
     ]
+    core_mod_titles = [
+        ("core-m1", "Core Module M1: Identity, Access & Addresses", "identity"),
+        ("core-m2", "Core Module M2: Fashion Catalogue & Sizing", "catalogue"),
+        ("core-m3", "Core Module M3: Inventory & Atomic Stock Holds", "inventory"),
+        ("core-m4", "Core Module M4: Cart, Checkout, Payment & Shipment", "commerce"),
+        ("core-m5", "Core Module M5: Returns, Reviews & AI Discovery", "aftersales-ai"),
+    ]
+    view_names = [
+        ("01-analysis", "Analysis Class View"),
+        ("02-design", "Design Class View"),
+        ("03-erd", "Physical 3NF Data Model View"),
+        ("04-layers", "5-Layer Architecture View"),
+    ]
+    for mcode, mtitle, msuf in core_mod_titles:
+        for vcode, vtitle in view_names:
+            base = f"{mcode}-{vcode}-{msuf}"
+            core_items.append((base, f"Atelier Fashion V6 Core — {mtitle} ({vtitle})", f"Core modular decomposition slice from AtelierFashion_V6_Core.vpp ({base})"))
     for base, title, sub in core_items:
         make_plate(core_diag / f"{base}.pdf", core_diag / f"{base}.png", core_plates / f"{base}.pdf", title, sub)
     print(f"[OK] Generated {len(core_items)} vector A3 plates for v6-core")
