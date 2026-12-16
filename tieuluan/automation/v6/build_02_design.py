@@ -19,21 +19,8 @@ EXPORT_BASE = "02-design-class-diagram"
 DIAGRAM_TITLE = "V6 | 02 - Design Class Diagram"
 MODEL_PKG = "V6_02_Design_Model"
 
-ZONE_COLORS = {
-    "identity":   "#AEDCF2",
-    "catalogue":  "#B5E2F5",
-    "inventory":  "#BBE3E8",
-    "order":      "#9FD4F0",
-    "payment":    "#B5D8F2",
-    "fulfilment": "#BFE3ED",
-    "aftersales": "#C4DDF2",
-    "engagement": "#C9E4F5",
-    "ai":         "#D1E3F8",
-    "tech":       "#D4EFE5",  # Soft mint-teal for Technical Persistence (Session/Outbox/Inbox/Audit/Embeddings)
-    "vo":         "#E8DFF7",  # Soft lavender for <<valueObject>> Money
-    "pattern":    "#FDEBD0",  # Warm sand for <<interface>> & <<adapter>> Design Patterns
-    "enum":       "#FFF7D6",  # Cream yellow for <<enumeration>>
-}
+# Use Visual Paradigm native default colors (empty string = VP default blue)
+ZONE_COLORS = {k: "" for k in ("identity", "catalogue", "inventory", "order", "payment", "fulfilment", "aftersales", "engagement", "ai", "tech", "vo", "pattern", "enum")}
 
 # Clean 9-row x 10-col grid optimized to keep related clusters adjacent & minimize crossings!
 GRID_POS: Dict[str, Tuple[int, int]] = {

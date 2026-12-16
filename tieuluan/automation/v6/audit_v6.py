@@ -20,13 +20,23 @@ import build_01_analysis as b1
 import build_02_design as b2
 import build_03_erd as b3
 import build_04_layers as b4
+import build_modules as bm
 
 EXPECTED_DIAGRAMS = [
     ("01-analysis-class-diagram", b1.DIAGRAM_TITLE, "ClassDiagram"),
-    ("02-design-class-diagram",   b2.DIAGRAM_TITLE, "ERDiagram" if False else "ClassDiagram"),
+    ("02-design-class-diagram",   b2.DIAGRAM_TITLE, "ClassDiagram"),
     ("03-data-model-erd",         b3.DIAGRAM_TITLE, "ERDiagram"),
     ("04-layer-diagram",          b4.DIAGRAM_TITLE, "ClassDiagram"),
 ]
+for _m in bm.MODULES:
+    _short = _m["title"].split(" - ", 1)[1]
+    _uid = _m["id"].upper()
+    EXPECTED_DIAGRAMS.extend([
+        (f"{_m['id']}-01-analysis-{_m['slug']}", f"V6 | {_uid} Analysis - {_short}", "ClassDiagram"),
+        (f"{_m['id']}-02-design-{_m['slug']}",   f"V6 | {_uid} Design - {_short}", "ClassDiagram"),
+        (f"{_m['id']}-03-erd-{_m['slug']}",      f"V6 | {_uid} Data Model (ERD) - {_short}", "ERDiagram"),
+        (f"{_m['id']}-04-layers-{_m['slug']}",   f"V6 | {_uid} Layered Architecture - {_short}", "ClassDiagram"),
+    ])
 
 
 def inspect_vpp_sqlite(vpp_path: Path):

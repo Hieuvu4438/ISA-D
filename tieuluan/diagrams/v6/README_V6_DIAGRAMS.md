@@ -1,60 +1,57 @@
-# Atelier Fashion E-Commerce — V6 Enterprise Diagrams Suite
+# Atelier Fashion E-Commerce — V6 Enterprise Diagrams Suite (Unified + 5 Modules)
 
-**Visual Paradigm Project:** [`AtelierFashion_V6.vpp`](../AtelierFashion_V6.vpp) (Visual Paradigm Community Edition 18.0, native editable UML & ERD elements)
+**Visual Paradigm Project:** [`AtelierFashion_V6.vpp`](../AtelierFashion_V6.vpp) (Visual Paradigm Community Edition 18.0, native editable UML & ERD elements, **100% Visual Paradigm default colors**: classic blue for UML Classes & Packages, classic orange for ERD Tables).
 
-All four core architectural diagrams have been completely redesigned from first principles as **unified, whole-system diagrams** (non-fragmented, covering 100% of the Atelier Fashion E-Commerce enterprise domain), engineered with two-pass native Visual Paradigm size measurement and obstacle-avoiding orthogonal channel routing (**zero box overlaps, zero edge-over-box collisions, arc line jumps on crossings**).
+To support both **macro system comprehension** (whole-system architecture) and **chapter-level thesis presentation** (clean A4/A3 modular views), the V6 suite provides **24 native Visual Paradigm diagrams** derived from a single source of truth ([`domain_spec.py`](../../automation/v6/domain_spec.py)) with **zero box overlaps** and **zero edge-over-box collisions**:
 
-## 1. Unified Analysis Class Diagram (`V6 | 01 - Analysis Class Diagram`)
-- **Deliverables:** [`01-analysis-class-diagram.png`](01-analysis-class-diagram.png) · [`01-analysis-class-diagram.svg`](01-analysis-class-diagram.svg) · [`01-analysis-class-diagram.pdf`](01-analysis-class-diagram.pdf)
-- **Scope:** **63 classifiers** (57 conceptual business classes + 6 domain `<<enumeration>>`s) and **68 semantic relationships** — strictly free of database foreign keys and technical plumbing (`SessionToken`, `Outbox`, `Inbox`).
-- **Complete ISA-D / UML 2.5 Coverage:**
-  - **4 Abstract Classes & 4 Generalization Hierarchies (`──▷`):**
-    1. `Account` *(abstract)* ← `Administrator`, `StaffMember`, `Customer`
-    2. `Product` *(abstract)* ← `ApparelGarment`, `FootwearItem`, `FashionAccessory`
-    3. `Payment` *(abstract)* ← `CardPayment`, `EWalletPayment`, `BankTransferPayment`, `CashOnDelivery`
-    4. `ReturnRemedy` *(abstract)* ← `RefundRemedy`, `ExchangeRemedy`, `StoreCreditRemedy`
-  - **12 Compositions (`◆──`):** `Product◆ProductVariant`, `Product◆ProductMedia`, `SizeChart◆SizeMeasurement`, `PurchaseOrder◆PurchaseOrderLine`, `LoyaltyAccount◆LoyaltyTransaction`, `Cart◆CartLine`, `Order◆OrderLine`, `Order◆AddressSnapshot`, `Shipment◆TrackingEvent`, `ReturnRequest◆ReturnLine`, `ReturnLine◆Inspection`, `RefundRemedy◆RefundAllocation`.
-  - **4 Aggregations (`◇──`):** `Category◇Product`, `Collection◇Product`, `Lookbook◇ProductVariant`, `Wishlist◇ProductVariant`.
-  - **1 Reflexive (Self) Association:** `Category` (`parent 0..1` ↔ `0..* subcategories`).
-  - **2 Association Classes (`- - -`):** `InventoryBalance` (on `ProductVariant` ↔ `Warehouse`) and `VoucherRedemption` (on `Customer` ↔ `Voucher`).
-  - **6 Domain Enumerations (`<<enumeration>>`):** `OrderStatus`, `PaymentStatus`, `ReturnStatus`, `ShipmentStatus`, `StaffRole`, `LoyaltyTier`.
-  - **Enterprise Fashion Enhancements:** Multi-warehouse inventory, suppliers & purchase orders, seasonal collections & lookbooks, garment polymorphism, structured size charts & customer body profiles, tiered loyalty & wishlists, vouchers & redemptions, multi-method Vietnam/luxury payments, carrier tracking, physical return inspections, equal-price exchanges, store credit, ordinal refund allocations, verified fit reviews, support tickets, and AI policy advice & search feedback.
+---
 
-## 2. Unified Design Class Diagram (`V6 | 02 - Design Class Diagram`)
-- **Deliverables:** [`02-design-class-diagram.png`](02-design-class-diagram.png) · [`02-design-class-diagram.svg`](02-design-class-diagram.svg) · [`02-design-class-diagram.pdf`](02-design-class-diagram.pdf)
-- **Scope:** **77 classifiers** (63 `<<ORM Persistable>>` entities + 1 `<<valueObject>> Money` + 3 `<<interface>>` gateway contracts + 4 `<<adapter>>` implementations + 6 `<<enumeration>>`s) and **84 relationships**.
-- **Design-Level Rigor:**
-  - Full UML visibility (`-` attributes, `+` operations), concrete platform types (`long`, `String`, `int`, `Decimal`, `Money`, `Timestamp`, `boolean`, `List<T>`, `Map<K,V>`), typed parameters and return types.
-  - Abstract operations (`{abstract}`) overridden polymorphically in concrete subclasses (`displayName()`, `specifications()`, `paymentChannel()`, `execute()`).
-  - Design-phase technical persistence entities added: `SessionToken`, `AuditEvent`, `OutboxCommand`, `InboxEvent`, `ProductEmbedding`, `EvaluationRun`.
-  - Design pattern **Interfaces & Realizations (`- - ▷`)**: `IPaymentGateway` ◁-- `StripePaymentAdapter`, `VnPayGatewayAdapter`; `ICarrierGateway` ◁-- `GhnCarrierAdapter`; `IMultimodalEncoder` ◁-- `ClipWhisperAdapter`.
-  - Stereotyped **Dependencies (`- - >`)**: `<<use>>`, `<<dispatch>>`, `<<reconcile>>`.
+## Part A — 4 Unified Whole-System Diagrams
 
-## 3. Unified Data Model / Physical 3NF ERD (`V6 | 03 - Data Model (ERD)`)
-- **Deliverables:** [`03-data-model-erd.png`](03-data-model-erd.png) · [`03-data-model-erd.svg`](03-data-model-erd.svg) · [`03-data-model-erd.pdf`](03-data-model-erd.pdf)
-- **Scope:** **67 native orange Visual Paradigm `IDBTable` entities** and **79 Crow's Foot foreign key relationships** (100% 1-to-1 mapped from every `<<ORM Persistable>>` class in Diagram 2, normalized to 3NF).
-- **Physical Database Modeling Standards:**
-  - **Table-per-Subclass Inheritance Strategy:** All 4 inheritance trees (`Account`, `Product`, `Payment`, `ReturnRemedy`) mapped with shared PK=FK solid identifying `1 -> 0..1` subtype relationships.
-  - **M:N Resolution via 3NF Junction Tables (Composite PKs):** `CollectionProduct`, `LookbookItem`, `WishlistItem`, `InventoryBalance`, `VoucherRedemption`, `PolicyCitation`.
-  - **SQL Safe Naming & Physical Types:** `Orders` (avoids SQL keyword `ORDER`), `bigint(19)`, `varchar(n)`, `decimal(19, 0)`, `integer(10)`, `timestamp`, `bit`.
-  - **Full Constraint Notation:** Gold PK keys, green FK icons, red `U` unique constraints, grey `N` nullable flags, solid identifying vs. dashed non-identifying IE/Crow's Foot connectors, and reflexive `Category.ParentCategoryID`.
+| # | Visual Paradigm Diagram Name | PNG | SVG | PDF | Scale & Highlights |
+|---|---|---|---|---|---|
+| 1 | `V6 | 01 - Analysis Class Diagram` | [PNG](01-analysis-class-diagram.png) | [SVG](01-analysis-class-diagram.svg) | [PDF](01-analysis-class-diagram.pdf) | 63 classifiers, 68 rels · 4 abstract trees, 12 compositions, 4 aggregations, 1 reflexive `Category`, 2 association classes, 6 enums |
+| 2 | `V6 | 02 - Design Class Diagram` | [PNG](02-design-class-diagram.png) | [SVG](02-design-class-diagram.svg) | [PDF](02-design-class-diagram.pdf) | 77 classifiers, 84 rels · 63 `<<ORM Persistable>>`, `<<valueObject>> Money`, 6 technical persistence classes, 3 `<<interface>>` + 4 `<<adapter>>` (`--▷`), stereotyped dependencies |
+| 3 | `V6 | 03 - Data Model (ERD)` | [PNG](03-data-model-erd.png) | [SVG](03-data-model-erd.svg) | [PDF](03-data-model-erd.pdf) | 67 native orange `IDBTable` tables, 79 Crow's Foot FKs · 3NF, 4 Table-per-Subclass trees, 6 M:N junction tables, `PK`/`FK`/`U`/`N`, SQL types |
+| 4 | `V6 | 04 - Layered Architecture Diagram` | [PNG](04-layer-diagram.png) | [SVG](04-layer-diagram.svg) | [PDF](04-layer-diagram.pdf) | 92 classes in 6 `<<layer>>` packages (`L1`–`L5`) · Strict downward deps, DIP (`L4 --▷ L3`), 0 outgoing deps from `domain` |
 
-## 4. Unified Layered Architecture Diagram (`V6 | 04 - Layered Architecture Diagram`)
-- **Deliverables:** [`04-layer-diagram.png`](04-layer-diagram.png) · [`04-layer-diagram.svg`](04-layer-diagram.svg) · [`04-layer-diagram.pdf`](04-layer-diagram.pdf)
-- **Scope:** **92 classes across 6 native UML `<<layer>>` packages** and **65 clean architectural connectors** implementing 5-Layer Clean/Hexagonal Architecture:
-  1. **`L1 | presentation.controller`** (11 typed REST/API Controllers)
-  2. **`L2 | application.service`** (11 Application Services & Outbox/Inbox Coordinator)
-  3. **`L3 | application.port`** (11 `<<interface>>` Repository & External Gateway Contracts)
-  4. **`L4 | infrastructure.adapter`** (11 Concrete SQL Repositories & Provider Adapters realizing L3 via `--▷`)
-  5. **`L5a | application.dto`** (8 Runtime `<<DTO>>` / Command / Principal contracts)
-  6. **`L5b | domain`** (40 Core `<<ORM Persistable>>` Domain Entities & `Money` Value Object with 4 internal inheritance trees and **zero outgoing dependencies**)
-- **Architectural Invariants Verified:** Strictly downward dependencies (`L1 -> L2 -> L3`), Dependency Inversion (`L4 --▷ L3`), zero controller-to-repository bypasses, zero circular dependencies, and zero outgoing dependencies from `domain`.
+---
 
-## How to Open & Edit in Visual Paradigm
-1. Open `D:\PROJECTS\ISA-D\tieuluan\diagrams\AtelierFashion_V6.vpp` in **Visual Paradigm Community Edition 18.0**.
-2. In **Diagram Navigator**, open the 4 diagrams prefixed with **`V6 |`**:
-   - `V6 | 01 - Analysis Class Diagram`
-   - `V6 | 02 - Design Class Diagram`
-   - `V6 | 03 - Data Model (ERD)`
-   - `V6 | 04 - Layered Architecture Diagram`
-3. All earlier V5 diagrams remain preserved in the same project for full backward traceability.
+## Part B — 20 Modular Subsystem Diagrams (5 Modules × 4 Views)
+
+Every module below is a clean, self-contained slice of the unified system (preserving boundary anchor entities so each diagram reads clearly on its own while staying 100% consistent with Part A):
+
+### Module M1 — Identity, Access, CRM & Loyalty
+*Scope:* `Account` (`Administrator`, `StaffMember`, `Customer`), `SessionToken`, `AuditEvent`, `Address`, `BodyProfile`, `LoyaltyAccount`, `LoyaltyTransaction`, `Wishlist`, `WishlistItem`, `Notification`, `SupportTicket`, `StaffRole`, `LoyaltyTier` + Auth/Engagement/Admin layers.
+- **Analysis:** `V6 | M1 Analysis - Identity, Access, CRM & Loyalty` → [PNG](m1-01-analysis-identity.png) · [SVG](m1-01-analysis-identity.svg) · [PDF](m1-01-analysis-identity.pdf)
+- **Design:** `V6 | M1 Design - Identity, Access, CRM & Loyalty` → [PNG](m1-02-design-identity.png) · [SVG](m1-02-design-identity.svg) · [PDF](m1-02-design-identity.pdf)
+- **Data Model (ERD):** `V6 | M1 Data Model (ERD) - Identity, Access, CRM & Loyalty` → [PNG](m1-03-erd-identity.png) · [SVG](m1-03-erd-identity.svg) · [PDF](m1-03-erd-identity.pdf)
+- **Layers:** `V6 | M1 Layered Architecture - Identity, Access, CRM & Loyalty` → [PNG](m1-04-layers-identity.png) · [SVG](m1-04-layers-identity.svg) · [PDF](m1-04-layers-identity.pdf)
+
+### Module M2 — Catalogue, Merchandising & Sizing
+*Scope:* `Category` (self-referencing hierarchy), `Collection`, `CollectionProduct`, `Lookbook`, `LookbookItem`, `Product` (`ApparelGarment`, `FootwearItem`, `FashionAccessory`), `ProductMedia`, `SizeChart`, `SizeMeasurement`, `ProductVariant` + Catalogue layers.
+- **Analysis:** `V6 | M2 Analysis - Catalogue, Merchandising & Sizing` → [PNG](m2-01-analysis-catalogue.png) · [SVG](m2-01-analysis-catalogue.svg) · [PDF](m2-01-analysis-catalogue.pdf)
+- **Design:** `V6 | M2 Design - Catalogue, Merchandising & Sizing` → [PNG](m2-02-design-catalogue.png) · [SVG](m2-02-design-catalogue.svg) · [PDF](m2-02-design-catalogue.pdf)
+- **Data Model (ERD):** `V6 | M2 Data Model (ERD) - Catalogue, Merchandising & Sizing` → [PNG](m2-03-erd-catalogue.png) · [SVG](m2-03-erd-catalogue.svg) · [PDF](m2-03-erd-catalogue.pdf)
+- **Layers:** `V6 | M2 Layered Architecture - Catalogue, Merchandising & Sizing` → [PNG](m2-04-layers-catalogue.png) · [SVG](m2-04-layers-catalogue.svg) · [PDF](m2-04-layers-catalogue.pdf)
+
+### Module M3 — Inventory, Multi-Warehouse & Procurement
+*Scope:* `Warehouse`, `InventoryBalance` *(AssociationClass / M:N)*, `StockReservation`, `StockMovement`, `Supplier`, `PurchaseOrder`, `PurchaseOrderLine` (anchored to `ProductVariant`, `Order`, `StaffMember`) + Warehouse/Inventory layers.
+- **Analysis:** `V6 | M3 Analysis - Inventory, Multi-Warehouse & Procurement` → [PNG](m3-01-analysis-inventory.png) · [SVG](m3-01-analysis-inventory.svg) · [PDF](m3-01-analysis-inventory.pdf)
+- **Design:** `V6 | M3 Design - Inventory, Multi-Warehouse & Procurement` → [PNG](m3-02-design-inventory.png) · [SVG](m3-02-design-inventory.svg) · [PDF](m3-02-design-inventory.pdf)
+- **Data Model (ERD):** `V6 | M3 Data Model (ERD) - Inventory, Multi-Warehouse & Procurement` → [PNG](m3-03-erd-inventory.png) · [SVG](m3-03-erd-inventory.svg) · [PDF](m3-03-erd-inventory.pdf)
+- **Layers:** `V6 | M3 Layered Architecture - Inventory, Multi-Warehouse & Procurement` → [PNG](m3-04-layers-inventory.png) · [SVG](m3-04-layers-inventory.svg) · [PDF](m3-04-layers-inventory.pdf)
+
+### Module M4 — Cart, Checkout, Payment & Fulfilment
+*Scope:* `Cart`, `CartLine`, `Voucher`, `VoucherRedemption` *(AssociationClass)*, `Order`/`Orders`, `OrderLine`, `AddressSnapshot`, `Payment` (`CardPayment`, `EWalletPayment`, `BankTransferPayment`, `CashOnDelivery`), `Carrier`, `Shipment`, `TrackingEvent`, `OutboxCommand`, `InboxEvent`, `IPaymentGateway`/`ICarrierGateway` adapters + Cart/Checkout/Payment/Fulfilment layers.
+- **Analysis:** `V6 | M4 Analysis - Cart, Checkout, Payment & Fulfilment` → [PNG](m4-01-analysis-commerce.png) · [SVG](m4-01-analysis-commerce.svg) · [PDF](m4-01-analysis-commerce.pdf)
+- **Design:** `V6 | M4 Design - Cart, Checkout, Payment & Fulfilment` → [PNG](m4-02-design-commerce.png) · [SVG](m4-02-design-commerce.svg) · [PDF](m4-02-design-commerce.pdf)
+- **Data Model (ERD):** `V6 | M4 Data Model (ERD) - Cart, Checkout, Payment & Fulfilment` → [PNG](m4-03-erd-commerce.png) · [SVG](m4-03-erd-commerce.svg) · [PDF](m4-03-erd-commerce.pdf)
+- **Layers:** `V6 | M4 Layered Architecture - Cart, Checkout, Payment & Fulfilment` → [PNG](m4-04-layers-commerce.png) · [SVG](m4-04-layers-commerce.svg) · [PDF](m4-04-layers-commerce.pdf)
+
+### Module M5 — After-Sales, Reverse Logistics & AI Advisory
+*Scope:* `ReturnRequest`, `ReturnLine`, `Inspection`, `ReturnRemedy` (`RefundRemedy`, `ExchangeRemedy`, `StoreCreditRemedy`), `RefundAllocation`, `Review`, `PolicyDocument`, `PolicyCitation`, `AdviceSession`, `SearchIndex`, `ProductEmbedding`, `EvaluationRun`, `AIFeedback`, `IMultimodalEncoder`/`ClipWhisperAdapter` + After-Sales & AI Advisory layers.
+- **Analysis:** `V6 | M5 Analysis - After-Sales, Reverse Logistics & AI Advisory` → [PNG](m5-01-analysis-aftersales-ai.png) · [SVG](m5-01-analysis-aftersales-ai.svg) · [PDF](m5-01-analysis-aftersales-ai.pdf)
+- **Design:** `V6 | M5 Design - After-Sales, Reverse Logistics & AI Advisory` → [PNG](m5-02-design-aftersales-ai.png) · [SVG](m5-02-design-aftersales-ai.svg) · [PDF](m5-02-design-aftersales-ai.pdf)
+- **Data Model (ERD):** `V6 | M5 Data Model (ERD) - After-Sales, Reverse Logistics & AI Advisory` → [PNG](m5-03-erd-aftersales-ai.png) · [SVG](m5-03-erd-aftersales-ai.svg) · [PDF](m5-03-erd-aftersales-ai.pdf)
+- **Layers:** `V6 | M5 Layered Architecture - After-Sales, Reverse Logistics & AI Advisory` → [PNG](m5-04-layers-aftersales-ai.png) · [SVG](m5-04-layers-aftersales-ai.svg) · [PDF](m5-04-layers-aftersales-ai.pdf)

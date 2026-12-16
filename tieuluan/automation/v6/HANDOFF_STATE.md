@@ -28,11 +28,12 @@ Redesign the 4 core unified (whole-system, non-fragmented) diagrams for **Atelie
 - [x] Step 1: Explored domain, report-v5, backend models, reference PDFs, and VP OpenAPI
 - [x] Step 2: Designed complete enterprise fashion e-commerce architecture
 - [x] Step 3: Compiled & loaded `FashionV6Plugin` and built `vp_engine.py`
-- [x] Step 4: Built & visually verified `01-analysis-class-diagram` (63 classifiers, 0 overlaps, 0 edge-box collisions)
-- [x] Step 5: Built & visually verified `02-design-class-diagram` (77 classifiers, 0 overlaps, 0 edge-box collisions)
-- [x] Step 6: Built & visually verified `03-data-model-erd` (67 native orange VP ERD tables, 0 overlaps, 0 edge-box collisions)
-- [x] Step 7: Built & visually verified `04-layer-diagram` (92 classes across 6 layer packages, 0 overlaps, 0 upward deps)
-- [x] Step 8: Automated cross-diagram audit passed 100% + git commit & push completed
+- [x] Step 4: Built & verified `01-analysis-class-diagram` (63 classifiers, VP default blue, 0 overlaps, 0 edge-box collisions)
+- [x] Step 5: Built & verified `02-design-class-diagram` (77 classifiers, VP default blue, 0 overlaps, 0 edge-box collisions)
+- [x] Step 6: Built & verified `03-data-model-erd` (67 native orange VP ERD tables, 0 overlaps, 0 edge-box collisions)
+- [x] Step 7: Built & verified `04-layer-diagram` (92 classes across 6 layer packages, VP default blue, 0 overlaps, 0 upward deps)
+- [x] Step 8: Decomposed whole system into 5 cohesive modules x 4 views = 20 modular diagrams (M1-M5, VP default colors) via `build_modules.py`
+- [x] Step 9: Visual QA on unified & modular diagrams + full 24-diagram automated audit passed 100% + git commit & push completed
 
 ## Instructions for Codex Fallback (if needed)
 If Antigravity pauses due to quota, Codex in `D:\PROJECTS\ISA-D` (YOLO mode) can continue directly:

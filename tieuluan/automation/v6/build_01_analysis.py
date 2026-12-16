@@ -16,19 +16,8 @@ EXPORT_BASE = "01-analysis-class-diagram"
 DIAGRAM_TITLE = "V6 | 01 - Analysis Class Diagram"
 MODEL_PKG = "V6_01_Analysis_Model"
 
-# Subtle professional color palette by architectural zone (matches VP blue aesthetic with gentle visual grouping)
-ZONE_COLORS = {
-    "identity":   "#AEDCF2",  # Sky blue
-    "catalogue":  "#B5E2F5",  # Crisp cyan-blue
-    "inventory":  "#BBE3E8",  # Soft teal-blue
-    "order":      "#9FD4F0",  # Core commerce blue
-    "payment":    "#B5D8F2",  # Steel sky blue
-    "fulfilment": "#BFE3ED",  # Pale aqua
-    "aftersales": "#C4DDF2",  # Periwinkle sky
-    "engagement": "#C9E4F5",  # Light azure
-    "ai":         "#D1E3F8",  # Soft indigo-sky
-    "enum":       "#FFF7D6",  # Warm cream for <<enumeration>>
-}
+# Use Visual Paradigm native default colors (empty string = VP default blue)
+ZONE_COLORS = {k: "" for k in ("identity", "catalogue", "inventory", "order", "payment", "fulfilment", "aftersales", "engagement", "ai", "enum")}
 
 # Exact (row, col) grid coordinates for every classifier (8 rows x 8 cols)
 GRID_POS: Dict[str, Tuple[int, int]] = {

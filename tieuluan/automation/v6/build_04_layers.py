@@ -22,23 +22,9 @@ EXPORT_BASE = "04-layer-diagram"
 DIAGRAM_TITLE = "V6 | 04 - Layered Architecture Diagram"
 MODEL_PKG = "V6_04_Layered_Architecture"
 
-# Colors: subtle harmonious pastel package backgrounds + crisp class cards
-PKG_COLORS = {
-    "pkg_l1":     "#D6EAF8",  # Presentation blue tint
-    "pkg_l2":     "#D1F2EB",  # Application teal tint
-    "pkg_l3":     "#FCF3CF",  # Port contract warm amber tint
-    "pkg_l4":     "#D5F5E3",  # Infrastructure mint tint
-    "pkg_dto":    "#EBDEF0",  # Runtime DTO soft lavender tint
-    "pkg_domain": "#D4E6F1",  # Domain core slate-blue tint
-}
-CLS_COLORS = {
-    "pkg_l1":     "#AED6F1",
-    "pkg_l2":     "#A3E4D7",
-    "pkg_l3":     "#F9E79F",
-    "pkg_l4":     "#A9DFBF",
-    "pkg_dto":    "#D7BDE2",
-    "pkg_domain": "#A9CCE3",
-}
+# Use Visual Paradigm native default colors (empty string = VP default blue)
+PKG_COLORS = {k: "" for k in ("pkg_l1", "pkg_l2", "pkg_l3", "pkg_l4", "pkg_dto", "pkg_domain")}
+CLS_COLORS = {k: "" for k in ("pkg_l1", "pkg_l2", "pkg_l3", "pkg_l4", "pkg_dto", "pkg_domain")}
 
 # 11 aligned columns across L1..L4 so adjacent-layer arrows are short, vertical, and crystal clear!
 # Each class: (key, name, pkg, col, abstract, stereos, attrs, ops, hide_members)
